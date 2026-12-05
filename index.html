@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ff735f">
+  <title>礼金 · 推广数据</title>
+  <style>
+    :root{--accent:#ed554c;--ink:#282a30;--muted:#737780;--line:#eff0f2;--soft:#f7f8fa;--orange:#ff9862;--radius:18px}
+    *{box-sizing:border-box}body{margin:0;background:#eeece9;color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}button,input,select{font:inherit}button{cursor:pointer}button,a,input,select,summary{-webkit-tap-highlight-color:transparent}button{border:0;background:none;color:inherit}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #c44c32;outline-offset:3px}button:disabled{cursor:not-allowed;opacity:.45}a{color:inherit}h1,h2,h3,p{margin:0}h2{font-size:18px;letter-spacing:.2px}h3{font-size:16px}small{font-size:11px}input,select{min-width:0}button:active{opacity:.75}
+    .app{max-width:480px;min-height:100vh;margin:auto;background:#f6f6f7;position:relative;padding-bottom:32px;box-shadow:0 0 60px #2424240a}.masthead{height:129px;padding:27px 22px 0;background:linear-gradient(116deg,#ff655e,#ffb779 95%);color:white}.nav{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:44px}.nav h1{font-size:23px;font-weight:650;position:absolute;left:50%;transform:translateX(-50%)}.nav .demo{font-size:11px;opacity:.9}.content{margin:-27px 16px 0;position:relative;display:grid;gap:14px}.card{background:white;border-radius:var(--radius);padding:20px;box-shadow:0 3px 16px #22222203}.heading{display:flex;justify-content:space-between;align-items:center;gap:10px}.title{display:flex;align-items:center;gap:9px}.title:before{content:"";width:4px;height:18px;border-radius:2px;background:var(--accent)}.text-button{font-size:12px;color:var(--accent);min-height:36px;padding:4px 0 4px 8px;white-space:nowrap}.badge{color:#8b6c50;background:#fcf6ec;border-radius:5px;font-size:10px;padding:3px 6px}.promotion-card{padding:12px 18px 14px}.promotion-card h2{font-size:17px}.promotion-card .text-button{min-height:28px;font-size:11px}.periods{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:3px;background:var(--soft);border-radius:8px;margin-top:10px}.periods button{min-height:30px;border-radius:6px;color:#777c85;font-size:12px}.periods button[aria-pressed="true"]{background:white;color:var(--accent);font-weight:600;box-shadow:0 1px 5px #24242408}.promotion-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 0 12px;text-align:center}.promotion-metrics p{font-size:12px;color:var(--muted);margin-bottom:4px}.promotion-metrics strong{font-size:20px;line-height:1.25;font-variant-numeric:tabular-nums;font-weight:650;letter-spacing:-.6px;white-space:nowrap}.promotion-metrics small{font-size:10px;font-weight:400;margin-left:2px;letter-spacing:0}.promotion-metrics .estimated{color:var(--accent)}.quota{background:#f5f5f5;border-radius:5px;padding:12px 10px}.quota-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.quota-row>div+div{border-left:1px solid #ccc;padding-left:10px}.quota-row>div>span{display:block;font-size:11px;color:#979797;margin-bottom:8px;white-space:nowrap}.quota-row p{white-space:nowrap;line-height:1.4;font-variant-numeric:tabular-nums}.quota-row strong{font-size:18px;font-weight:500;letter-spacing:-.5px}.quota-row small{font-size:12px;color:#282a30}.quota-row>div+div strong{font-size:13px}.quota-row>div+div small{font-size:10px}.create{padding:0;overflow:hidden}.create-head{padding:19px 20px 0}.platforms{display:grid;grid-template-columns:repeat(4,1fr);margin:17px 20px 0;padding:4px;background:#f7f7f8;border:1px solid #f0f0f2;border-radius:24px}.platforms button{min-height:36px;border-radius:20px;font-size:15px;color:#81848a}.platforms button[aria-pressed="true"]{background:linear-gradient(110deg,#ff9667,#ff655f);color:white;font-weight:600}.methods{display:flex;margin:19px 20px 0;border-bottom:1px solid var(--line)}.methods button{flex:1;min-height:47px;color:#888d95;font-size:15px;position:relative}.methods button[aria-selected="true"]{color:var(--ink);font-weight:650}.methods button[aria-selected="true"]:after{content:"";position:absolute;width:25px;height:3px;bottom:-1px;left:calc(50% - 12px);background:var(--accent);border-radius:2px}.form-body{padding:24px 20px 20px}.step{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px}.step-label{display:flex;gap:9px;align-items:center;font-size:16px;font-weight:650}.step-label b{font-size:12px;color:var(--accent);font-weight:600}.subtle{color:var(--muted);font-size:11px}.field-label{display:block;font-size:12px;margin-bottom:8px;color:#666c75}.field,input[type="url"],input[type="text"],input[type="number"]{background:var(--soft);border:1px solid transparent;border-radius:9px;padding:13px;width:100%;color:var(--ink);min-height:46px}input::placeholder{color:#a1a5ad;font-size:13px}.product-entry{display:flex;gap:9px}.product-entry input{flex:1}.product-entry button{flex:none;border-radius:9px;background:#fff0ec;color:var(--accent);font-weight:600;padding:0 15px;min-height:46px}.inline-message{color:#b84035;font-size:12px;min-height:18px;margin-top:7px}.product-confirmed{padding:11px 13px;background:#f0f8f4;border-radius:9px;font-size:12px;color:#39745a;margin-top:8px;display:flex;justify-content:space-between;gap:8px}.step-two{margin-top:24px;padding-top:23px;border-top:1px dashed #e3e5e8}.money-inputs{display:grid;grid-template-columns:1fr 14px 1fr;align-items:center;gap:8px}.money-inputs label{font-size:12px;color:#666c75}.money-inputs input{margin-top:7px}.multiply{text-align:center;color:#969aa2;padding-top:22px}.form-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:18px}.form-row label{font-size:13px}.form-row input{width:94px;padding:9px 11px;min-height:38px;text-align:right}.row-end{display:flex;align-items:center;gap:7px;color:#7c8189;font-size:12px}.total{color:var(--accent);font-size:12px;font-weight:600}.submit{width:100%;min-height:47px;border-radius:24px;background:linear-gradient(105deg,#ff9564,#ff665f);color:#fff;font-size:15px;font-weight:600;margin-top:23px}.form-foot{text-align:center;font-size:10px;color:#9a9da4;margin-top:10px}.managed{padding:21px 20px}.managed p{font-size:13px;line-height:1.9;color:var(--muted);margin-top:10px}.managed .submit{margin-top:20px}.endnote{text-align:center;color:#a2a5ad;font-size:11px;margin:3px 0}.visually-hidden{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}dialog{border:0;border-radius:20px;padding:0;width:min(440px,calc(100vw - 28px));max-height:85vh;color:var(--ink);box-shadow:0 15px 80px #0003}dialog::backdrop{background:#24273070;backdrop-filter:blur(3px)}.dialog-head{display:flex;align-items:center;justify-content:space-between;padding:19px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:white;z-index:1}.dialog-head h2{font-size:17px}.close{min-width:44px;min-height:38px;font-size:13px;color:var(--muted)}.dialog-body{padding:18px 20px 22px}.dialog-body p{color:var(--muted);font-size:13px;line-height:1.9}.dialog-body h3{font-size:14px;margin:14px 0 7px}.dialog-body h3:first-child{margin-top:0}.detail-record{padding:15px 0;border-bottom:1px solid var(--line)}.record-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;margin-bottom:5px}.empty{text-align:center;padding:35px 10px;color:var(--muted);font-size:13px}.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#292b32ed;color:white;border-radius:10px;padding:12px 20px;font-size:12px;z-index:20;max-width:calc(100vw - 40px);width:max-content;box-shadow:0 6px 30px #0002}.agreement{font-size:12px;color:var(--muted);line-height:1.9}.agreement strong{color:var(--accent)}[hidden]{display:none!important}
+    .estimate-label{display:flex;justify-content:center;align-items:center;gap:2px;min-height:24px}.promotion-metrics>div>p{min-height:24px;display:flex;align-items:center;justify-content:center}.info-button{width:24px;min-width:24px;height:24px;padding:4px;display:inline-flex;align-items:center;justify-content:center;color:#7e8188;flex:none;overflow:visible}.info-button svg{display:block;width:16px;height:16px;flex:none;fill:currentColor;overflow:visible}.history-button{min-height:34px;padding:6px 15px;color:white;background:#ff565c;border-radius:20px;font-size:13px;white-space:nowrap}.condition-row{border-top:1px dashed #d8dade;padding-top:16px;margin-top:16px;min-height:54px}.required{color:#eb5255}.scope-label{font-size:13px}.scope-option{position:relative;display:flex;align-items:center;cursor:pointer}.scope-option input{position:absolute;opacity:0;width:100%;height:100%;margin:0}.scope-option>span{padding:8px 12px;border:1px solid #ec5c60;border-radius:6px;background:#fff0ee;color:#e3565c;font-size:13px}.scope-option input:focus-visible+span{outline:3px solid #c44c32;outline-offset:3px}.validity-section{margin:24px -20px 0;padding:24px 20px 0;border-top:12px solid #f6f6f7}.validity-block{padding:8px 0 18px}.validity-block+.validity-block{border-top:1px dashed #d8dade;padding-top:18px}.validity-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:12px}.time-range{font-size:9px;color:#999;white-space:nowrap;letter-spacing:-.2px}.time-options{display:grid;grid-template-columns:1fr 1fr 1fr 1.6fr;gap:8px}.time-options button{font-size:13px;padding:9px 2px;background:#f6f6f7;border:1px solid transparent;border-radius:5px;white-space:nowrap;min-height:38px}.time-options button[aria-pressed="true"]{background:#fff0ee;border-color:#ec5c60;color:#e3565c}.datetime-field{display:block;margin-bottom:15px;font-size:13px}.datetime-field input{display:block;width:100%;min-height:44px;margin-top:7px;border:1px solid #dddfe3;border-radius:7px;padding:8px;font-size:14px}.original-platform-content{min-height:330px;padding:50px 20px;text-align:center;font-size:14px;color:#90949b}.dialog-body .estimate-formula{font-size:14px;color:var(--ink);padding:8px 0 14px}.submit{background:#ff999d}.form-foot{font-size:11px}.promotion-metrics small{margin-left:1px}
+    .orders-link{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:20px;padding:10px 18px;border-radius:22px;background:#ff565c;color:#fff;text-decoration:none;font-size:14px;font-weight:600}.dialog-body .estimate-note{font-size:13px;line-height:1.8;color:var(--muted)}
+    @media(min-width:700px){.app{margin:28px auto;border-radius:26px;overflow:hidden;min-height:calc(100vh - 56px)}body{background:#eeece9}.masthead{height:136px}}
+    @media(max-width:360px){.content{margin-left:12px;margin-right:12px}.promotion-card{padding:12px 14px 14px}.promotion-card h2{font-size:16px}.promotion-metrics strong{font-size:17px}.promotion-metrics small{font-size:9px}.promotion-metrics p{font-size:11px}.quota{padding:8px 10px}.quota-row{gap:8px}.quota-row>div+div{padding-left:8px}.quota-row>div>span{font-size:10px}.quota-row strong{font-size:16px}.quota-row>div+div strong{font-size:10px}.quota-row small{font-size:11px}.quota-row>div+div small{font-size:9px}.estimate-label{gap:0}.info-button{width:24px;padding:4px}.validity-section{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}.validity-heading{flex-wrap:wrap;gap:3px}.time-range{font-size:9px}.time-options{gap:5px}.time-options button{font-size:12px}.create-head{padding:17px 16px 0}.platforms{margin-left:16px;margin-right:16px}.form-body{padding-left:16px;padding-right:16px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="masthead"><nav class="nav" aria-label="页面导航"><span class="demo">演示数据</span><h1>礼金</h1></nav></header>
+    <main class="content">
+      <section class="card promotion-card" aria-labelledby="promotion-title">
+        <div class="heading"><div class="title"><h2 id="promotion-title">礼金推广数据</h2></div></div>
+        <div class="periods" role="group" aria-label="推广数据时间范围">
+          <button data-period="today" aria-pressed="true">今日</button><button data-period="yesterday" aria-pressed="false">昨日</button><button data-period="last-month" aria-pressed="false">上月</button><button data-period="month" aria-pressed="false">本月</button>
+        </div>
+        <div class="promotion-metrics" aria-live="polite" aria-atomic="true"><div><p>有效订单数</p><strong><span id="order-count">12</span><small>单</small></strong></div><div><p>核销金额</p><strong><span id="redemption-value">0.00</span><small>元</small></strong></div><div><p class="estimate-label">预估收益<button class="info-button" id="estimate-info" aria-label="预估收益说明"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" focusable="false" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"/><path d="M623.6 316.7C593.6 290.4 554 276 512 276s-81.6 14.5-111.6 40.7C369.2 344 352 380.7 352 420v7.6c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V420c0-44.1 43.1-80 96-80s96 35.9 96 80c0 31.1-22 59.6-56.1 72.7-21.2 8.1-39.2 22.3-52.1 40.9-13.1 19-19.9 41.8-19.9 64.9V620c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8v-22.7a48.3 48.3 0 0130.9-44.8c59-22.7 97.1-74.7 97.1-132.5.1-39.3-17.1-76-48.3-103.3zM472 732a40 40 0 1080 0 40 40 0 10-80 0z"/></svg></button></p><strong class="estimated"><span id="estimate-value">0.00</span><small>元</small></strong></div></div>
+        <div class="quota"><div class="quota-row"><div><span>今日淘宝发放额度</span><p><strong>80</strong><small>个/</small><strong>100</strong><small>个</small></p></div><div><span>今日淘宝礼金额度</span><p><strong>800.00</strong><small>元/</small><strong>1000.00</strong><small>元</small></p></div></div></div>
+      </section>
+      <section class="card create" id="create" aria-labelledby="create-title">
+        <div class="heading create-head"><div class="title"><h2 id="create-title">创建礼金</h2></div><button class="history-button" id="history-button">创建记录</button></div>
+        <div class="platforms" role="group" aria-label="礼金平台"><button aria-pressed="true" data-platform="淘宝">淘宝</button><button aria-pressed="false" data-platform="京东">京东</button><button aria-pressed="false" data-platform="拼多多">拼多多</button><button aria-pressed="false" data-platform="唯品会">唯品会</button></div>
+        <div id="taobao-content"><div class="methods" role="tablist" aria-label="创建方式"><button id="manual-tab" role="tab" aria-selected="true" aria-controls="manual-panel">手动创建</button><button id="managed-tab" role="tab" aria-selected="false" aria-controls="managed-panel" tabindex="-1">礼金托管</button></div>
+        <form class="form-body" id="manual-panel" role="tabpanel" aria-labelledby="manual-tab">
+          <div class="step"><div class="step-label"><b>STEP 01</b><span>选定商品</span></div></div>
+          <label for="product-input" class="visually-hidden">商品口令或链接</label><div class="product-entry"><input id="product-input" type="text" placeholder="复制商品口令或链接到此" autocomplete="off" required><button type="button" id="product-button">确认商品</button></div>
+          <div id="product-error" class="inline-message" role="status"></div><div id="product-confirmed" class="product-confirmed" hidden><span>已选演示商品 · 日用好物组合装</span><span id="product-platform">淘宝</span></div>
+          <div class="step step-two"><div class="step-label"><b>STEP 02</b><span>设置礼金</span></div><span class="total">总礼金 ¥<span id="total-money">0.00</span></span></div>
+          <div class="money-inputs"><label for="gift-amount">单个礼金（元）<input id="gift-amount" type="number" min="1" step="0.01" placeholder="最低 1 元" required></label><span class="multiply" aria-hidden="true">×</span><label for="gift-count">礼金份数（份）<input id="gift-count" type="number" min="1" step="1" placeholder="至少 1 份" required></label></div>
+          <div class="form-row condition-row"><label for="min-payment">实付金额≥</label><div class="row-end"><input id="min-payment" type="number" min="0" step="0.01" placeholder="选填"><span>元</span></div></div>
+          <div class="form-row condition-row"><label for="per-user"><span class="required">*</span> 每个用户最多可领</label><div class="row-end"><input id="per-user" type="number" min="1" step="1" value="1" required><span>个</span></div></div>
+          <div class="form-row condition-row"><span class="scope-label"><span class="required">*</span> 礼金范围</span><label class="scope-option"><input type="radio" name="gift-scope" value="self" checked required><span>帮自己包</span></label></div>
+          <section class="validity-section" aria-labelledby="validity-title"><div class="step"><div class="step-label"><b>STEP 03</b><h3 id="validity-title">设置有效期</h3></div></div>
+            <div class="validity-block"><div class="validity-heading"><span>领取时间</span><span class="time-range" id="claim-range">2026.12.05 11:17–2026.12.05 23:59</span></div><div class="time-options" role="group" aria-label="领取时间"><button type="button" data-time-kind="claim" data-days="1" aria-pressed="true">当天</button><button type="button" data-time-kind="claim" data-days="7" aria-pressed="false">7天</button><button type="button" data-time-kind="claim" data-days="15" aria-pressed="false">15天</button><button type="button" data-time-kind="claim" data-days="custom" aria-pressed="false">自定义时间</button></div></div>
+            <div class="validity-block"><div class="validity-heading"><span>使用时间</span><span class="time-range" id="use-range">2026.12.05 11:17–2026.12.05 23:59</span></div><div class="time-options" role="group" aria-label="使用时间"><button type="button" data-time-kind="use" data-days="1" aria-pressed="false">1天内</button><button type="button" data-time-kind="use" data-days="3" aria-pressed="false">3天内</button><button type="button" data-time-kind="use" data-days="7" aria-pressed="false">7天内</button><button type="button" data-time-kind="use" data-days="custom" aria-pressed="true">自定义时间</button></div></div>
+          </section>
+          <p id="form-error" class="inline-message" role="alert"></p><button class="submit" type="submit">创建礼金</button><p class="form-foot">历史生成记录及使用情况可在「记录」中查看</p>
+        </form>
+        <div id="managed-panel" class="managed" role="tabpanel" aria-labelledby="managed-tab" hidden><h3>礼金托管</h3><p>托管创建与额度占用规则尚未确认。本原型暂展示入口，可切回手动创建体验礼金设置。</p><button class="submit" type="button" id="return-manual">切换至手动创建</button></div></div>
+        <div id="original-platform-content" class="original-platform-content" hidden>与原逻辑一样</div>
+      </section>
+      <p class="endnote">演示原型 · 数据截至 2026 年 12 月 5 日</p>
+    </main>
+  </div>
+  <dialog id="estimate-dialog" aria-labelledby="estimate-title"><div class="dialog-head"><h2 id="estimate-title">预估收益说明</h2><button class="close" data-close>关闭</button></div><div class="dialog-body"><p class="estimate-formula">预估收益=佣金+补贴-托管/手动礼金</p><p class="estimate-note">预估收益仅供参考，请以订单实际结算收益为准。具体收益可前往「我的订单」查看。</p><a class="orders-link" href="my-orders.html">查看我的订单</a></div></dialog>
+  <dialog id="time-dialog" aria-labelledby="time-title"><div class="dialog-head"><h2 id="time-title">设置领取时间</h2><button class="close" data-close>取消</button></div><form class="dialog-body" id="time-form"><label class="datetime-field" for="time-start">开始时间<input id="time-start" type="datetime-local" required></label><label class="datetime-field" for="time-end">结束时间<input id="time-end" type="datetime-local" required></label><p class="inline-message" id="time-error" role="alert"></p><button class="submit" type="submit">确定</button></form></dialog>
+  <dialog id="history-dialog" aria-labelledby="history-title"><div class="dialog-head"><h2 id="history-title">创建记录</h2><button class="close" data-close>关闭</button></div><div class="dialog-body" id="history-list"></div></dialog>
+  <dialog id="success-dialog" aria-labelledby="success-title"><div class="dialog-head"><h2 id="success-title">演示礼金已创建</h2><button class="close" data-close>完成</button></div><div class="dialog-body"><p id="success-summary"></p><h3>推广链接预览</h3><label for="share-link" class="visually-hidden">演示推广链接</label><input id="share-link" class="field" readonly><p class="subtle" style="margin-top:9px">此链接仅作原型展示，不能用于真实推广。记录仅保留在当前页面，刷新后重置。</p><button id="copy-button" class="submit">复制演示链接</button></div></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script>
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const money = cents => (cents / 100).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    const demoToday = '2026-12-05';
+    function distribute(total, parts) {
+      const denominator = parts.reduce((a,b) => a+b,0);
+      const values = parts.map(weight => Math.floor(total * weight / denominator));
+      values[values.length-1] += total - values.reduce((a,b) => a+b,0);
+      return values;
+    }
+    function demoOrders(count, commission, gift, month) {
+      const weights=Array.from({length:count},(_,i) => 20 + (i*17%43));
+      const commissions=distribute(commission,weights), gifts=distribute(gift,weights.map((w,i) => w*(0.25+(i%4)*0.03)));
+      return weights.map((_,i) => ({paid:month+'-'+String(month==='2026-12'?(i<12?5:i<21?4:1+i%3):1+i%30).padStart(2,'0'),commission:commissions[i]-Math.round(commissions[i]*0.1),subsidy:Math.round(commissions[i]*0.1),gift:gifts[i],valid:true}));
+    }
+    const promotionOrders=[...demoOrders(46,184840,58000,'2026-12'),...demoOrders(58,243060,80100,'2026-11'),{paid:demoToday,commission:500,subsidy:0,gift:200,valid:false}];
+    const periods={today:{start:demoToday,end:demoToday},yesterday:{start:'2026-12-04',end:'2026-12-04'},'last-month':{start:'2026-11-01',end:'2026-11-30'},month:{start:'2026-12-01',end:demoToday}};
+    let range=periods.today;
+    let platform = '淘宝';
+    let productConfirmed = false;
+    let createdRecords = [];
+    let toastTimer;
+    function toast(message) { $('toast').textContent=message; $('toast').hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(() => $('toast').hidden=true,2800); }
+    function renderPromotion() {
+      const rows=promotionOrders.filter(row => row.valid && row.paid>=range.start && row.paid<=range.end);
+      const sum=rows.reduce((sum,row) => ({gift:sum.gift+row.gift,net:sum.net+row.commission+row.subsidy-row.gift}),{gift:0,net:0});
+      $('order-count').textContent=rows.length; $('redemption-value').textContent=money(sum.gift); $('estimate-value').textContent=money(sum.net);
+    }
+    document.querySelectorAll('[data-period]').forEach(button => button.addEventListener('click', () => {
+      const period=button.dataset.period;
+      range=periods[period];
+      document.querySelectorAll('[data-period]').forEach(b => b.setAttribute('aria-pressed',String(b===button))); renderPromotion();
+    }));
+    document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click',() => button.closest('dialog').close()));
+    $('estimate-info').addEventListener('click',() => $('estimate-dialog').showModal());
+    const quota={count:80,totalCount:100,money:80000,totalMoney:100000};
+    function resetProduct(){ productConfirmed=false; $('product-confirmed').hidden=true; $('product-error').textContent=''; }
+    document.querySelectorAll('[data-platform]').forEach(button => button.addEventListener('click',() => {
+      platform=button.dataset.platform;
+      document.querySelectorAll('[data-platform]').forEach(b => b.setAttribute('aria-pressed',String(b===button)));
+      $('taobao-content').hidden=platform!=='淘宝'; $('original-platform-content').hidden=platform==='淘宝';
+    }));
+    const initialTime={start:'2026-12-05T11:17',end:'2026-12-05T23:59'};
+    const validity={claim:{...initialTime},use:{...initialTime}};
+    let editingTime='claim';
+    const displayTime=value => value.replaceAll('-','.').replace('T',' ');
+    function renderTime(kind){$(kind+'-range').textContent=displayTime(validity[kind].start)+'–'+displayTime(validity[kind].end);}
+    function selectTime(kind,value){document.querySelectorAll('[data-time-kind="'+kind+'"]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.days===value)));}
+    document.querySelectorAll('[data-time-kind]').forEach(button=>button.addEventListener('click',()=>{
+      const kind=button.dataset.timeKind, days=button.dataset.days;
+      if(days==='custom'){
+        editingTime=kind; $('time-title').textContent='设置'+(kind==='claim'?'领取':'使用')+'时间'; $('time-start').value=validity[kind].start; $('time-end').value=validity[kind].end; $('time-error').textContent=''; $('time-dialog').showModal(); return;
+      }
+      const end=new Date(initialTime.start+'+08:00');
+      end.setTime(end.getTime()+(Number(days)-(kind==='claim'?1:0))*86400000);
+      const localEnd=new Date(end.getTime()+8*3600000).toISOString().slice(0,16);
+      validity[kind]={start:initialTime.start,end:kind==='claim'?localEnd.slice(0,10)+'T23:59':localEnd};
+      selectTime(kind,days); renderTime(kind);
+    }));
+    $('time-form').addEventListener('submit',event=>{
+      event.preventDefault(); const start=$('time-start').value,end=$('time-end').value;
+      if(start>=end){$('time-error').textContent='结束时间必须晚于开始时间。';return;}
+      validity[editingTime]={start,end};selectTime(editingTime,'custom');renderTime(editingTime);$('time-dialog').close();
+    });
+    function setMethod(manual){
+      $('manual-tab').setAttribute('aria-selected',String(manual)); $('managed-tab').setAttribute('aria-selected',String(!manual)); $('manual-tab').tabIndex=manual?0:-1; $('managed-tab').tabIndex=manual?-1:0; $('manual-panel').hidden=!manual; $('managed-panel').hidden=manual;
+    }
+    $('manual-tab').addEventListener('click',() => setMethod(true)); $('managed-tab').addEventListener('click',() => setMethod(false)); $('return-manual').addEventListener('click',() => {setMethod(true); $('manual-tab').focus();});
+    document.querySelector('.methods').addEventListener('keydown',event => {if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault(); const manual=event.key==='Home'||(event.key!=='End'&&$('manual-tab').getAttribute('aria-selected')!=='true'); setMethod(manual); $(manual?'manual-tab':'managed-tab').focus();}});
+    $('product-input').addEventListener('input',resetProduct);
+    $('product-button').addEventListener('click',() => {
+      if(!$('product-input').value.trim()){ $('product-error').textContent='请先粘贴商品口令或链接。'; $('product-input').focus(); return; }
+      productConfirmed=true; $('product-error').textContent='演示识别成功，未查询真实商品。'; $('product-confirmed').hidden=false; $('product-platform').textContent=platform;
+    });
+    function giftTotal(){return Math.round(Number($('gift-amount').value)*100)*Number($('gift-count').value);}
+    ['gift-amount','gift-count'].forEach(id => $(id).addEventListener('input',() => {const amount=giftTotal(); $('total-money').textContent=Number.isFinite(amount)&&amount>=0?money(amount):'0.00'; $('form-error').textContent='';}));
+    $('manual-panel').addEventListener('submit',event => {
+      event.preventDefault();
+      if(!productConfirmed){$('form-error').textContent='请先确认商品，再创建礼金。';$('product-button').focus();return;}
+      const count=Number($('gift-count').value), amount=Math.round(Number($('gift-amount').value)*100), total=giftTotal(), perUser=Number($('per-user').value);
+      if(perUser>count){$('form-error').textContent='每人可领份数不能超过礼金总份数。';return;}
+      if(count>quota.count || total>quota.money){$('form-error').textContent='超出当前平台剩余可发额度，请调整金额或份数。';return;}
+      const record={id:'DEMO-'+String(createdRecords.length+1).padStart(3,'0'),platform,amount,count,total,minPayment:$('min-payment').value,perUser,scope:'帮自己包',claim:{...validity.claim},use:{...validity.use}}; createdRecords.unshift(record);
+      $('success-summary').textContent=platform+' · 每份 '+money(amount)+' 元，共 '+count+' 份，总礼金 '+money(total)+' 元。';
+      $('share-link').value='https://example.com/gift/'+record.id; $('success-dialog').showModal();
+    });
+    $('history-button').addEventListener('click',() => {
+      $('history-list').replaceChildren();
+      if(!createdRecords.length) $('history-list').innerHTML='<p class="empty">暂无创建记录<br><small>完成一次演示创建后，可在这里查看。</small></p>';
+      createdRecords.forEach(record => {const item=document.createElement('article');item.className='detail-record';item.innerHTML='<div class="record-head"><strong>'+record.platform+' · '+record.count+' 份礼金</strong><span class="badge">演示创建</span></div><p class="subtle">'+record.id+' · 每份 ¥'+money(record.amount)+'</p><p>总礼金 ¥'+money(record.total)+'</p><p class="subtle">'+record.scope+' · 每人最多 '+record.perUser+' 个'+(record.minPayment?' · 实付金额≥'+record.minPayment+' 元':'')+'</p><p class="subtle">领取：'+displayTime(record.claim.start)+'–'+displayTime(record.claim.end)+'</p><p class="subtle">使用：'+displayTime(record.use.start)+'–'+displayTime(record.use.end)+'</p>';$('history-list').append(item);}); $('history-dialog').showModal();
+    });
+    $('copy-button').addEventListener('click',async () => {try {await navigator.clipboard.writeText($('share-link').value);toast('演示链接已复制');}catch{ $('share-link').focus();$('share-link').select();toast('请复制已选中的演示链接'); }});
+    renderPromotion();
+  </script>
+</body>
+</html>
