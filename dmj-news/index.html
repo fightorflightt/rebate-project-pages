@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff2ef">
+  <title>云发单素材库 · 呆萌价</title>
+  <link rel="icon" href="assets/app-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="material-views.css">
+  <script src="materials.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page" id="home-page">
+    <header class="hero">
+      <nav class="navigation" aria-label="页面导航">
+        <button class="icon-button" type="button" id="back" aria-label="返回">
+          <span class="icon icon-back" aria-hidden="true"></span>
+        </button>
+      </nav>
+      <div class="hero-content">
+        <div class="hero-copy">
+          <h1>云发单素材库</h1>
+          <p>优质素材·一键分享</p>
+        </div>
+        <img class="hero-image" src="assets/material-library-hero-wave.webp" width="620" height="460" alt="">
+      </div>
+    </header>
+
+    <main class="content">
+      <button class="search" type="button" id="open-search" aria-label="搜索素材库">
+        <span class="icon icon-search" aria-hidden="true"></span>
+        请输入搜索关键词
+      </button>
+      <ul class="groups" aria-label="素材群"></ul>
+    </main>
+
+    <footer class="footer">
+      <button class="copy-button" type="button">
+        <span class="icon icon-share" aria-hidden="true"></span>
+        立即分享
+      </button>
+    </footer>
+  </div>
+
+  <div class="page secondary-page" id="results-page" hidden>
+    <header class="results-header">
+      <form class="results-search" role="search" aria-label="全库搜索">
+        <button class="icon-button" type="button" data-back aria-label="返回">
+          <span class="icon icon-back" aria-hidden="true"></span>
+        </button>
+        <div class="results-field">
+          <span class="icon icon-search" aria-hidden="true"></span>
+          <label class="visually-hidden" for="results-keywords">全库搜索关键词</label>
+          <input id="results-keywords" type="search" placeholder="请输入搜索关键词" autocomplete="off" enterkeyhint="search">
+          <button class="icon-button" type="button" id="clear-results" aria-label="清空搜索">
+            <span class="icon icon-close" aria-hidden="true"></span>
+          </button>
+        </div>
+        <button class="results-submit" type="submit">搜索</button>
+      </form>
+    </header>
+    <main class="results-content">
+      <h1 class="visually-hidden">全库搜索结果</h1>
+      <div class="visually-hidden" id="result-count" role="status"></div>
+      <ul class="result-list" aria-label="搜索结果"></ul>
+      <div class="empty" id="results-empty" hidden>
+        <p>没找到相关素材</p>
+        <span>试试商品名或消息里的其他关键词</span>
+      </div>
+    </main>
+  </div>
+
+  <div class="page secondary-page" id="group-page" hidden>
+    <header class="group-header">
+      <nav class="group-nav" aria-label="素材页面导航">
+        <button class="icon-button" type="button" data-back aria-label="返回">
+          <span class="icon icon-back" aria-hidden="true"></span>
+        </button>
+        <h1 id="group-name"></h1>
+        <div class="group-tools">
+          <button class="icon-button" type="button" id="open-share" aria-label="分享已选素材">
+            <span class="icon icon-export" aria-hidden="true"></span>
+          </button>
+          <button class="icon-button" type="button" id="refresh-group" aria-label="刷新素材">
+            <span class="icon icon-refresh" aria-hidden="true"></span>
+          </button>
+        </div>
+      </nav>
+      <div class="group-toolbar">
+        <form class="group-search" role="search" aria-label="群内搜索">
+          <span class="icon icon-search" aria-hidden="true"></span>
+          <label class="visually-hidden" for="group-keywords">群内搜索关键词</label>
+          <input id="group-keywords" type="search" placeholder="请输入您要搜索的商品信息" autocomplete="off" enterkeyhint="search">
+        </form>
+        <button class="product-preview" type="button" id="open-products">
+          <span class="icon icon-bag" aria-hidden="true"></span>
+          <span class="product-preview-label">商品预览<span class="icon icon-forward" aria-hidden="true"></span></span>
+        </button>
+      </div>
+    </header>
+    <main class="feed-content">
+      <ul class="material-feed" aria-label="群素材"></ul>
+      <div class="empty" id="feed-empty" hidden>
+        <p></p>
+        <span></span>
+      </div>
+      <div class="visually-hidden" id="selected-status" role="status"></div>
+    </main>
+    <footer class="footer selection-footer" hidden>
+      <button class="latest-material" type="button" id="jump-to-latest" hidden>
+        <span class="icon icon-jump-down" aria-hidden="true"></span>
+        最新素材
+      </button>
+      <div class="selection-summary" hidden>
+        <span id="selection-count"></span>
+        <button class="text-button" type="button" id="clear-selection">取消选择</button>
+      </div>
+      <button class="copy-button" type="button" id="open-note" disabled>
+        一键分享笔记
+      </button>
+    </footer>
+  </div>
+
+  <div class="toast" role="status"></div>
+
+  <dialog class="sheet" id="product-sheet" aria-labelledby="product-title">
+    <div class="sheet-heading">
+      <h2 id="product-title">商品预览</h2>
+      <form method="dialog">
+        <button class="icon-button sheet-close" aria-label="关闭商品预览">
+          <span class="icon icon-close" aria-hidden="true"></span>
+        </button>
+      </form>
+    </div>
+    <ul class="product-list"></ul>
+  </dialog>
+
+  <dialog class="sheet share-sheet" id="share-sheet" aria-labelledby="share-title">
+    <h2 id="share-title">一键分享笔记</h2>
+    <div class="share-card">
+      <form class="note-title-row" id="note-editor">
+        <button class="text-button neutral-button" type="button" id="cancel-title-edit" aria-label="取消编辑标题" hidden>取消</button>
+        <strong id="note-title"></strong>
+        <label class="visually-hidden" for="note-title-input">笔记标题</label>
+        <input id="note-title-input" type="text" maxlength="30" placeholder="请输入笔记标题"
+               autocomplete="off" enterkeyhint="done" aria-describedby="title-error" hidden>
+        <button class="text-button" id="edit-note-title" type="button">编辑</button>
+        <button class="text-button" id="save-note-title" type="submit" hidden>保存</button>
+        <p class="visually-hidden" id="title-error" role="status"></p>
+      </form>
+      <label class="visually-hidden" for="note-link">笔记链接</label>
+      <input id="note-link" type="url" readonly>
+    </div>
+    <div class="share-actions">
+      <button class="copy-button" id="copy-note-text" type="button">复制文案</button>
+      <button class="copy-button" id="copy-note" type="button">
+        <span class="icon icon-link" aria-hidden="true"></span>
+        仅复制链接
+      </button>
+      <p id="note-copy-help" role="status" hidden>请选中上方链接并复制</p>
+      <form method="dialog">
+        <button class="dismiss-share" type="submit">取消</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="link-sheet" aria-labelledby="link-title">
+    <div class="sheet-heading">
+      <div>
+        <h2 id="link-title">复制链接</h2>
+        <p>请选中下方内容并复制</p>
+      </div>
+      <form method="dialog">
+        <button class="icon-button sheet-close" aria-label="关闭链接预览">
+          <span class="icon icon-close" aria-hidden="true"></span>
+        </button>
+      </form>
+    </div>
+    <textarea class="manual-link" aria-label="要复制的内容" rows="2" readonly></textarea>
+  </dialog>
+</body>
+</html>
