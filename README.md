@@ -4,6 +4,6 @@
 
 - `index.html`：礼金首页。
 - `my-orders.html`：“我的订单”占位页，内容沿用原逻辑。
-- `dmj-news/index.html`：呆萌线报（云发单素材库）原型，本地发布文件已准备，待用户确认推送后上线。
+- `dmj-news/index.html`：[呆萌线报（云发单素材库）原型](https://fightorflightt.github.io/rebate-project-pages/dmj-news/)，2026-12-08 获用户授权公开。
 
 该仓库只用于 GitHub Pages 公开预览；主仓库 `fightorflightt/rebate-project` 保持私有。礼金首页与订单页来自主仓库的 `docs/`，呆萌线报原始静态文件来自主仓库的 `dmj-news/`；不包含其他知识文档或评审资料。
