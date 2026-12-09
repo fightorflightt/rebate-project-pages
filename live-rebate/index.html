@@ -2759,7 +2759,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   phone.querySelector(&#x27;.rb-content&#x27;).addEventListener(&#x27;scroll&#x27;,renderReviewMarkers,{passive:true});window.addEventListener(&#x27;resize&#x27;,renderReviewMarkers);
   const validReviewCase=id=&gt;Object.values(reviewCases).some(cases=&gt;cases.some(item=&gt;item[0]===id));
   const restoredReviewCase=window.openai?.widgetState?.privateContent?.reviewCase;
-  root.applyReviewCase(validReviewCase(restoredReviewCase)?restoredReviewCase:&#x27;H-01&#x27;);
+  root.applyReviewCase(validReviewCase(restoredReviewCase)?restoredReviewCase:&#x27;HOME-01&#x27;);
   showLibrarySection(window.openai?.widgetState?.privateContent?.section||&#x27;prototype&#x27;);setReviewMode(false);
   window.addEventListener(&#x27;openai:set_globals&#x27;,event=&gt;{const snapshot=event.detail?.globals?.widgetState?.privateContent,id=snapshot?.reviewCase;if(validReviewCase(id)&amp;&amp;apps[0].state.caseId!==id)root.applyReviewCase(id);if(snapshot?.section)showLibrarySection(snapshot.section);});
 })();
@@ -3477,7 +3477,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     globalThis.addEventListener("pagehide", persistSize);
   }
   const initialGlobals = {
-    widgetState: state,
+    widgetState: { privateContent: { section: "prototype", reviewCase: "HOME-01" } },
     statePersistence: storage == null ? "none" : "local",
   };
 

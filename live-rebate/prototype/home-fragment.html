@@ -764,7 +764,7 @@
   phone.querySelector('.rb-content').addEventListener('scroll',renderReviewMarkers,{passive:true});window.addEventListener('resize',renderReviewMarkers);
   const validReviewCase=id=>Object.values(reviewCases).some(cases=>cases.some(item=>item[0]===id));
   const restoredReviewCase=window.openai?.widgetState?.privateContent?.reviewCase;
-  root.applyReviewCase(validReviewCase(restoredReviewCase)?restoredReviewCase:'H-01');
+  root.applyReviewCase(validReviewCase(restoredReviewCase)?restoredReviewCase:'HOME-01');
   showLibrarySection(window.openai?.widgetState?.privateContent?.section||'prototype');setReviewMode(false);
   window.addEventListener('openai:set_globals',event=>{const snapshot=event.detail?.globals?.widgetState?.privateContent,id=snapshot?.reviewCase;if(validReviewCase(id)&&apps[0].state.caseId!==id)root.applyReviewCase(id);if(snapshot?.section)showLibrarySection(snapshot.section);});
 })();
