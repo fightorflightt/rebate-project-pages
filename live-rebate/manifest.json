@@ -6,7 +6,7 @@
   "files": {
     "FEATURES.md": "54fec7cfff66b0db4619cfbf6d916385f3655a9efdfad8cf897bcc68e4e2c1a9",
     "PRD.md": "8ea6d844901992772f1bbdcf136206cd67cdfae2e3419d4bafdabe754f1cbb4e",
-    "README.md": "d25970db6bc7f5d91c9c6ffbd55bf3797117a583cbaed5568351999fb449d186",
+    "README.md": "0e8ed06f815ffa0ecf2c3b20528810b5a7c1afa5b3e6b27f818a2cb4d4711157",
     "SCENARIOS.md": "dc2fa6573648732c4d5867d8b5ccf858104ab737321108da4726786bf3e7dae1",
     "admin/index.html": "1f5e7c459336b92455b8d7624c6faf0c906f5bf7276900c5c1c4483d40479b0f",
     "diagrams/business-flow.png": "ae0d86da557da443211ad52c043d7ab1d101f79a2775238296747f7b92060c6a",
@@ -21,7 +21,7 @@
     "diagrams/settlement-sequence.svg": "2743f1fbf006567dec0ad1489951dd3671ac6a71ba83eadda2a32bd3e5e68cfe",
     "diagrams/withdrawal-clawback-sequence.png": "7327d26c55c933bdbdcd0acdb3438025e042182053290a2f948995168c9d4ce0",
     "diagrams/withdrawal-clawback-sequence.svg": "86bbf83f4d880b414c31b214bd751adefe8b09b62b484b1eaba440cf767de1ce",
-    "index.html": "d9d9e779ddec361f0d03291dd1406d54b50a90a88120d44be10df4e9dfde89ce",
+    "index.html": "3bea44bd0be21f4708fe6a0995cd46eecdb155b7016c84c33ae1df391ae3ef7a",
     "prototype/clear-records-confirm.png": "5772962602c4022887548e66bf87db842524b774b5c80d1b47aafaa74a5e7122",
     "prototype/history-chat.png": "a499cb5c88cc2f2af999c01ec23b7f0c544ff8ed79c7c7b4fd5f196c73810a70",
     "prototype/history-multiple.png": "f01ee99eebb5781ff252e2270e565cc5fe5e79fa81a281039c35fff4884e55cd",
@@ -55,6 +55,8 @@
     "prototype/tutorial-wireframe.png": "20bae0ac56764dddb2588361fa1fb6972dd21f44cb2fc714a8e53c263579a5aa",
     "prototype/withdraw-failed-return.png": "9cde1e04ff134a08b480a305f131e7d942297128a1705734827283c90254d6db",
     "prototype/withdraw-review.png": "9ceb682094ad5106959497e07c090d487991882392b5b9374d80df7f696ee7c6",
-    "prototype/withdraw-wireframe.png": "e4ea595b8becd81533f087ce7c67127626e7b7ca8fbc64d2c0d67f45976c8a95"
-  }
+    "prototype/withdraw-wireframe.png": "e4ea595b8becd81533f087ce7c67127626e7b7ca8fbc64d2c0d67f45976c8a95",
+    "TEST_CASES.md": "06d10174f45a5d84ac9709abd19c210dac8be3a83a738b27eaedafcd8e2b7ad1"
+  },
+  "tests": "v1.0"
 }
