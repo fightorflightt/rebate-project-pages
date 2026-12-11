@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>直播返利微信小程序 · 正式定稿交互原型（v2.0）</title>
+<title>直播返利微信小程序 · 高保真交互原型</title>
 <style>
   :root {
     --brand-primary: #E23D59;
@@ -117,7 +117,7 @@
   .top-btn.sec { background: #FFFFFF; color: #2D2528; border: 0.5px solid #E8E0E3; }
   .top-btn.pri { background: var(--brand-primary); color: #FFFFFF; border: none; }
 
-  /* ================= v2 首页同步订单轻提醒条（极简单行纯白卡片 + 暖金状态高亮） ================= */
+  /* ================= 首页同步订单轻提醒条（极简单行纯白卡片 + 暖金状态高亮） ================= */
   .order-sync-strip {
     margin: 8px 12px 0; height: 36px; padding: 0 7px 0 11px; border-radius: 10px;
     background: #FFFFFF; border: none;
@@ -230,7 +230,7 @@
   .err-btn { height: 34px; border-radius: 8.5px; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; background: #FFFFFF; color: var(--text-2); border: 0.5px solid #E5DDE0; }
   .err-btn.soft { background: var(--brand-tint); border-color: var(--brand-tint-border); color: #D42C4A; font-weight: 700; }
 
-  /* ================= v2 新增：下方剪贴板自动识别商品卡片（无描边纯白色块） ================= */
+  /* ================= 下方剪贴板自动识别商品卡片（无描边纯白色块） ================= */
   .clip-detect-card {
     margin: 0 12px 7px; padding: 9px 10px; border-radius: 13px;
     background: #FFFFFF; border: none;
@@ -262,7 +262,7 @@
     display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
   }
 
-  /* 首页底栏 + v2 输入框内置清空按钮 */
+  /* 首页底栏与输入框内置清空按钮 */
   .util-bar { padding: 5px 12px 8px; background: var(--bg-page); display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .util-chip { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 999px; background: #FFFFFF; border: 0.5px solid #E8E0E3; color: var(--text-3); font-size: 12px; font-weight: 500; cursor: pointer; }
   .util-chip.clear { margin-left: auto; color: #8A8185; }
@@ -459,7 +459,7 @@
   <div class="mp-wrapper">
     <div class="mp-screen">
 
-      <!-- ==================== 页面 1：返利首页（v2 体验增强版） ==================== -->
+      <!-- ==================== 页面 1：返利首页 ==================== -->
       <div class="page active" id="page-home">
         <div class="top-clean">
           <svg class="top-arc-svg" viewBox="0 0 220 148" fill="none">
@@ -500,12 +500,12 @@
           </div>
         </div>
 
-        <!-- v2 首页新订单同步轻提醒条（动态渲染单笔 / 多笔已付款金色态） -->
+        <!-- 首页新订单同步轻提醒条（动态渲染单笔 / 多笔已付款暖金态） -->
         <div class="order-sync-strip" id="orderSyncStrip"></div>
 
         <div class="chat-scroll" id="homeChat"></div>
 
-        <!-- v2 新增 2：自动识别剪贴板商品卡片（悬停于底栏上方） -->
+        <!-- 自动识别剪贴板商品卡片（悬停于底栏上方） -->
         <div class="clip-detect-card" id="clipDetectCard">
           <div class="clip-thumb"><img src="assets/drip-coffee.jpg" alt="剪贴板商品" /></div>
           <div class="clip-info">
@@ -528,7 +528,7 @@
           </span>
         </div>
 
-        <!-- v2 增强 3：左侧一键粘贴 + 中间可自由点击输入 + 输入后右侧显示清空 × -->
+        <!-- 左侧一键粘贴 + 中间可自由点击输入 + 输入后右侧显示清空 × -->
         <div class="input-dock">
           <button class="paste-btn" id="homePasteBtn" onclick="pasteFromClipboardBtn()" title="粘贴剪贴板口令">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
@@ -541,7 +541,7 @@
         </div>
       </div>
 
-      <!-- ==================== 页面 2：我的订单（v2 全改实付款 + 模糊结算文案） ==================== -->
+      <!-- ==================== 页面 2：我的订单 ==================== -->
       <div class="page" id="page-orders">
         <div class="sub-top">
           <div class="status-bar"><span>9:41</span><svg width="66" height="12" viewBox="0 0 66 12" fill="#1F1A1C"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><text x="23" y="10.5" font-size="10" font-weight="700" font-family="-apple-system,sans-serif">5G</text><rect x="41" y="0.75" width="22" height="10.5" rx="3" fill="none" stroke="#1F1A1C" stroke-opacity="0.45" stroke-width="1"/><rect x="43" y="2.75" width="16" height="6.5" rx="1.5"/></svg></div>
@@ -732,19 +732,19 @@
     </div>
   </div>
 
-  <!-- 右侧控制台（v2 体验增强对比面板） -->
+  <!-- 右侧控制台（研发与测试评审面板） -->
   <div class="console-panel">
-    <span class="cp-badge">已定稿 · v2.0 正式交付版</span>
-    <div class="cp-title">直播返利 · 全站可交互原型</div>
-    <div class="cp-sub">已确立为正式交付版本（保留 v1 基线归档备份以便回溯）。可直接点击左侧手机体验全链路，或用下方快捷台切换边界状态。</div>
+    <span class="cp-badge">小程序前端 · 高保真交互原型</span>
+    <div class="cp-title">直播返利 · 全站高保真原型</div>
+    <div class="cp-sub">可直接点击左侧手机体验全链路，或用下方快捷台切换各核心交互与边界状态。</div>
 
     <div class="diff-box">
-      <b>v2.0 最终定稿要点：</b><br/>
-      1. 首页输入框支持点击手动输入；输入内容后右侧出现 <b>× 清空按钮</b>。<br/>
-      2. 自动识别剪贴板商品时，底部展示<b>纯白无描边识别卡片</b>一键查询。<br/>
-      3. 新同步已付款订单用<b>36px 纯白无描边单行卡 + 暖金高亮</b>展示，未查看时单条累加，点「查看」清零并直达<b>全部订单</b>。<br/>
-      4. 「我的订单」按时间倒序、金额前缀统一为 <b>实付款</b>。<br/>
-      5. 待确认收货文案定稿为「<b>待确认收货 · 收货后进入结算</b>」。
+      <b>核心交互与展示规范（研发 / 测试验收要点）：</b><br/>
+      1. 首页输入框支持点击手动输入，有内容时右侧出现 <b>× 清空按钮</b>；左侧粘贴键支持一键读取剪贴板。<br/>
+      2. 识别到剪贴板直播商品时，底部弹出<b>纯白无描边识别浮卡</b>一键查询（点 × 忽略后同口令不重弹）。<br/>
+      3. 新同步已付款订单在顶部展示 <b>1 条 36px 纯白无描边单行暖金条</b>，未查看期间单条累加，点「查看」清零并直达<b>全部订单</b>。<br/>
+      4. 「我的订单」按时间倒序展示，金额前缀统一为 <b>实付款</b>。<br/>
+      5. 已付款订单底部统一展示「<b>待确认收货 · 收货后进入结算</b>」。
     </div>
 
     <div class="cp-sec">
@@ -759,7 +759,7 @@
     </div>
 
     <div class="cp-sec">
-      <div class="cp-sec-t">2. v2 专属交互一键测试</div>
+      <div class="cp-sec-t">2. 首页核心交互一键测试</div>
       <div class="cp-chips">
         <button class="cp-btn" onclick="setOrderSyncMode('multi')">新订单：多笔(3笔)</button>
         <button class="cp-btn" onclick="setOrderSyncMode('single')">新订单：单笔(1笔)</button>
@@ -783,7 +783,7 @@
 
     <div class="cp-foot">
       <a href="HANDOFF.md" target="_blank">开发交付清单 HANDOFF ↗</a>
-      <a href="design-system/design-system.html" target="_blank">设计规范 v2.0 ↗</a>
+      <a href="design-system/design-system.html" target="_blank">设计规范标本页 ↗</a>
     </div>
   </div>
 </div>
@@ -859,7 +859,7 @@
     }
   }
 
-  /* v2 输入框清空与手动输入控制 */
+  /* 输入框清空与手动输入控制 */
   function syncInputClear() {
     var inp = document.getElementById('homeInput');
     var wrap = document.getElementById('homeInputWrap');
@@ -892,7 +892,7 @@
     syncInputClear();
   }
 
-  /* v2 剪贴板自动识别卡片 */
+  /* 剪贴板自动识别卡片 */
   function dismissClipCard() {
     state.showClipCard = false;
     document.getElementById('clipDetectCard').classList.add('hidden');
@@ -909,7 +909,7 @@
     submitHomeQuery();
   }
 
-  /* v2 首页新订单同步条（极简单行暖金态 · 单笔 / 多笔自适应） */
+  /* 首页新订单同步条（极简单行纯白暖金态 · 单笔 / 多笔累加） */
   function dismissOrderSync(e) {
     if (e) e.stopPropagation();
     state.orderSyncMode = 'none';
