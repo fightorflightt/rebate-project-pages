@@ -2004,6 +2004,7 @@ html>body{padding:0}</style>
       <button class="rb-library-link cursor-interaction" type="button" data-library-section="prototype" aria-pressed="true">三、原型</button>
       <button class="rb-library-link cursor-interaction" type="button" data-library-section="admin" aria-pressed="false">四、管理后台</button>
       <button class="rb-library-link cursor-interaction" type="button" data-library-section="tests" aria-pressed="false">五、测试用例</button>
+      <button class="rb-library-link cursor-interaction" type="button" data-library-section="ui" aria-pressed="false">六、高保真 UI</button>
     </nav>
     <div class="rb-library-body">
       <section class="rb-document-layout" id="rb-document-panel-prd" aria-label="PRD" hidden>
@@ -2024,6 +2025,16 @@ html>body{padding:0}</style>
           <a class="rb-admin-open" href="./admin/index.html" target="_blank" rel="noopener">新窗口全屏打开 ↗</a>
         </div>
         <iframe class="rb-admin-frame" id="rb-admin-iframe" src="./admin/index.html" title="淘宝抖音返利管理后台原型"></iframe>
+      </section>
+      <section class="rb-admin-panel" id="rb-library-ui" aria-label="高保真 UI 交互原型" hidden>
+        <div class="rb-admin-bar">
+          <div><span class="rb-admin-bar-title">高保真 UI 交互原型（v2.0 定稿）</span><span class="rb-admin-bar-sub">喵酱 IP · 黑曜石暗金提现卡 · 订单同步条 · 剪贴板浮卡 · Design System v2.0</span></div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <a class="rb-admin-open" style="background:#475569" href="./ui/design-system/design-system.html" target="_blank" rel="noopener">设计规范 v2.0 ↗</a>
+            <a class="rb-admin-open" href="./ui/index.html" target="_blank" rel="noopener">新窗口全屏打开 ↗</a>
+          </div>
+        </div>
+        <iframe class="rb-admin-frame" id="rb-ui-iframe" style="min-height:890px" src="./ui/index.html" title="直播返利微信小程序高保真 UI 交互原型"></iframe>
       </section>
       <div class="rb-workbench" id="rb-library-prototype">
     <header class="rb-review-topbar">
@@ -2758,14 +2769,15 @@ html>body{padding:0}</style>
     }
   }
   function showLibrarySection(section,anchor){
-    if(!['prd','features','prototype','admin','tests'].includes(section))return;librarySection=section;
+    if(!['prd','features','prototype','admin','tests','ui'].includes(section))return;librarySection=section;
     root.querySelectorAll('[data-library-section]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.librarySection===section)));
     root.querySelector('#rb-library-prototype').hidden=section!=='prototype';
     root.querySelector('#rb-library-admin').hidden=section!=='admin';
+    root.querySelector('#rb-library-ui').hidden=section!=='ui';
     for(const key of ['prd','features','tests'])root.querySelector(`#rb-document-panel-${key}`).hidden=section!==key;
     if(history.replaceState){ try{ history.replaceState(null, '', '#' + section + (anchor ? ':' + anchor : '')); }catch(e){} }
     if(section==='prototype')requestAnimationFrame(refreshReviewPoints);
-    else if(section==='admin'){}
+    else if(section==='admin'||section==='ui'){}
     else{renderMermaidIfNeeded(section);if(anchor){const documentPane=root.querySelector(`#rb-document-${section}`),target=documentPane.querySelector(`[id="${CSS.escape(anchor)}"]`);if(target)documentPane.scrollTop+=target.getBoundingClientRect().top-documentPane.getBoundingClientRect().top-12;}requestAnimationFrame(()=>updateDocumentToc(section));}
   }
   for(const key of ['prd','features','tests']){root.querySelector(`#rb-document-${key}`).innerHTML=documentContent[key];buildDocumentToc(key);}
@@ -2788,7 +2800,7 @@ html>body{padding:0}</style>
   const validReviewCase=id=>Object.values(reviewCases).some(cases=>cases.some(item=>item[0]===id));
   const restoredReviewCase=window.openai?.widgetState?.privateContent?.reviewCase;
   root.applyReviewCase(validReviewCase(restoredReviewCase)?restoredReviewCase:'HOME-01');
-  const initHash=(location.hash||'').replace(/^#/,'').split(':')[0];const initSection=['prd','features','prototype','admin','tests'].includes(initHash)?initHash:(window.openai?.widgetState?.privateContent?.section||'prototype');showLibrarySection(initSection);setReviewMode(false);
+  const initHash=(location.hash||'').replace(/^#/,'').split(':')[0];const initSection=['prd','features','prototype','admin','tests','ui'].includes(initHash)?initHash:(window.openai?.widgetState?.privateContent?.section||'prototype');showLibrarySection(initSection);setReviewMode(false);
   window.addEventListener('openai:set_globals',event=>{const snapshot=event.detail?.globals?.widgetState?.privateContent,id=snapshot?.reviewCase;if(validReviewCase(id)&&apps[0].state.caseId!==id)root.applyReviewCase(id);if(snapshot?.section)showLibrarySection(snapshot.section);});
 })();
 </script>

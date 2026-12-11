@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>直播返利微信小程序 · Design System v2.0 设计规范标本页</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    background: #F5F3F4; color: #1F1A1C;
+    -webkit-font-smoothing: antialiased;
+    padding: 36px 36px 52px;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  .sheet { max-width: 1368px; margin: 0 auto; }
+
+  /* 顶部总览 */
+  .hero {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+    padding-bottom: 22px; border-bottom: 1px solid #E6DFE2; margin-bottom: 24px;
+  }
+  .hero-kicker {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 700; color: #E23D59; margin-bottom: 8px;
+  }
+  .hero-badge {
+    padding: 2px 8px; border-radius: 999px; background: #FDF0F3; border: 0.5px solid #F1C5CF;
+    font-size: 11px; color: #D42C4A; font-weight: 700;
+  }
+  .hero-title { font-size: 32px; font-weight: 900; color: #191517; letter-spacing: -0.025em; }
+  .hero-sub { font-size: 13px; color: #6E6568; margin-top: 6px; }
+  .rules-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; max-width: 640px;
+  }
+  .rule-pill {
+    padding: 5px 11px; border-radius: 999px; background: #FFFFFF; border: 0.5px solid #E6DCE0;
+    font-size: 11.5px; font-weight: 600; color: #3D3438;
+  }
+  .rule-pill b { color: #E23D59; margin-right: 4px; }
+
+  /* 双栏主网格 */
+  .main-grid {
+    display: grid; grid-template-columns: 1.08fr 1fr; gap: 20px; margin-bottom: 20px;
+  }
+  .panel {
+    background: #FFFFFF; border: 0.5px solid #EAE2E5; border-radius: 18px; padding: 20px 22px;
+  }
+  .sec-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 14px; padding-bottom: 10px; border-bottom: 0.5px solid #F2ECEE;
+  }
+  .sec-title { font-size: 16px; font-weight: 800; color: #1A1517; }
+  .sec-title span { color: #E23D59; margin-right: 6px; font-size: 13px; }
+  .sec-meta { font-size: 11.5px; color: #9A9194; }
+
+  /* 色彩块 */
+  .swatch-group-t { font-size: 11.5px; font-weight: 700; color: #7C7377; margin: 12px 0 8px; }
+  .swatch-group-t:first-of-type { margin-top: 0; }
+  .swatch-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; }
+  .swatch-row.four { grid-template-columns: repeat(4, 1fr); }
+  .sw {
+    border-radius: 11px; border: 0.5px solid #ECE4E7; overflow: hidden; background: #FFFFFF;
+  }
+  .sw-chip { height: 42px; position: relative; }
+  .sw-chip.border-light { border-bottom: 0.5px solid #EFE9EB; }
+  .sw-info { padding: 7px 8px; }
+  .sw-name { font-size: 11px; font-weight: 700; color: #1F1A1C; margin-bottom: 2px; }
+  .sw-hex { font-size: 10px; color: #8A8185; }
+
+  /* 字阶表 */
+  .type-list { display: flex; flex-direction: column; gap: 9px; }
+  .type-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 8px 11px; border-radius: 10px; background: #FAF8F9; border: 0.5px solid #F1EAECE0;
+  }
+  .type-meta { font-size: 10.5px; color: #8A8185; text-align: right; white-space: nowrap; }
+  .type-meta strong { display: block; color: #4A4145; font-size: 11px; }
+
+  .hb-wordmark { font-size: 21px; font-weight: 900; color: #191517; letter-spacing: 0.01em; }
+  .hb-wordmark em { font-style: normal; color: #E23D59; }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 3px; height: 17px; padding: 0 6px; border-radius: 999px;
+    background: #FDF0F3; border: 0.5px solid #F2CAD3; color: #D42C4A; font-size: 9.5px; font-weight: 800; margin-left: 6px; vertical-align: 2px;
+  }
+  .live-dot { width: 4.5px; height: 4.5px; border-radius: 50%; background: #E23D59; }
+
+  /* 组件标本 */
+  .comp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .comp-box {
+    background: #F7F6F7; border: 0.5px solid #ECE4E7; border-radius: 14px; padding: 13px;
+  }
+  .comp-lbl { font-size: 11px; font-weight: 700; color: #7C7377; margin-bottom: 10px; }
+
+  /* 黑曜石零 IP 提现顶卡标本 */
+  .wd-vault {
+    position: relative; overflow: hidden; border-radius: 13px;
+    background:
+      radial-gradient(circle at 90% 10%, rgba(226, 61, 89, 0.16) 0%, transparent 48%),
+      radial-gradient(circle at 12% 96%, rgba(233, 198, 141, 0.12) 0%, transparent 48%),
+      linear-gradient(138deg, #282327 0%, #1C181B 58%, #151215 100%);
+    color: #FFFFFF; padding: 12px 13px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+  }
+  .wd-arc { position: absolute; right: -6px; top: -8px; width: 120px; height: 86px; pointer-events: none; }
+  .wd-t { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; position: relative; z-index: 2; }
+  .wd-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: rgba(255,250,245,0.72); }
+  .wd-dot { width: 5px; height: 5px; border-radius: 50%; background: #E9C68D; }
+  .wd-trust { padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 0.5px solid rgba(255,255,255,0.14); font-size: 9.5px; color: rgba(242,231,214,0.84); }
+  .wd-b { display: flex; align-items: flex-end; justify-content: space-between; position: relative; z-index: 2; }
+  .wd-num { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+  .wd-r { padding-left: 10px; border-left: 0.5px solid rgba(255,255,255,0.12); text-align: right; }
+  .wd-rk { font-size: 9.5px; color: rgba(255,250,245,0.56); }
+  .wd-rv { font-size: 14px; font-weight: 700; color: #F2EAE0; }
+
+  .banner-spec {
+    border-radius: 11px; overflow: hidden; border: 0.5px solid #F2D8DD; margin-top: 9px;
+  }
+  .banner-spec img { width: 100%; aspect-ratio: 4 / 1; object-fit: cover; display: block; }
+
+  /* 按钮与标签 */
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; margin-bottom: 10px; }
+  .btn-sp {
+    height: 34px; border-radius: 9px; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .btn-sp.pri { background: linear-gradient(180deg, #EB4966 0%, #DB3250 100%); color: #fff; }
+  .btn-sp.sec { background: #fff; border: 0.5px solid #E5DDE0; color: #2E2629; font-weight: 600; }
+  .btn-sp.dis { background: #F1DFE3; color: #fff; }
+
+  .tag-line { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 10px; }
+  .rebate-tag {
+    display: inline-flex; align-items: stretch; height: 22px; border-radius: 6px;
+    border: 0.5px solid #F1C5CF; overflow: hidden; background: #fff; font-variant-numeric: tabular-nums;
+  }
+  .rebate-tag-k {
+    display: inline-flex; align-items: center; padding: 0 7px 0 6px; background: #FDE7EC; color: #C72947;
+    font-size: 10.5px; font-weight: 700; clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  }
+  .rebate-tag-v { display: inline-flex; align-items: center; padding: 0 7px 0 3px; color: #E23D59; font-size: 12px; font-weight: 800; }
+  .coupon-pill { background: #E23D59; color: #fff; font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 6px; }
+  .st-pill { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+  .st-pill.p { background: #FFF8EE; border: 0.5px solid #EED7B8; color: #B26815; }
+  .st-pill.s { background: #EFF8F2; border: 0.5px solid #CBE7D5; color: #1E7F4B; }
+  .st-pill.i { background: #F3F2F4; border: 0.5px solid #E2DFE4; color: #7C757A; }
+
+  .claw-demo {
+    background: #FFF8EB; border: 0.5px solid #F3E0BE; border-radius: 8px;
+    padding: 7px 10px; font-size: 11px; color: #9A5C12; font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  /* 喵酱 10 张切图图谱 */
+  .ip-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+  }
+  .ip-card {
+    background: #FAF8F9; border: 0.5px solid #ECE4E7; border-radius: 13px; padding: 10px 10px 11px;
+    text-align: center;
+  }
+  .ip-stage {
+    height: 82px; display: flex; align-items: center; justify-content: center;
+    background: #FFFFFF; border-radius: 10px; border: 0.5px solid #F2ECEE; margin-bottom: 8px;
+  }
+  .ip-stage.cream { background: #FFF6EC; border-color: #F4D8C8; }
+  .ip-stage img { max-height: 70px; max-width: 90%; object-fit: contain; display: block; }
+  .ip-file { font-size: 10.5px; font-weight: 700; color: #1F1A1C; margin-bottom: 2px; }
+  .ip-use { font-size: 10px; color: #7C7377; line-height: 1.4; }
+
+  .redline-strip {
+    margin-top: 14px; padding: 10px 14px; border-radius: 11px;
+    background: #FDF4F6; border: 0.5px solid #F3D4DC;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    font-size: 11.5px; color: #6B2A38;
+  }
+  .redline-strip b { color: #C92644; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="hero">
+    <div>
+      <div class="hero-kicker">直播返利微信小程序 · 正式设计真源 <span class="hero-badge">Design System v2.0</span> <span class="hero-badge">对齐 PRD v0.22</span></div>
+      <div class="hero-title">全站视觉规范、组件底座与「喵酱」IP 资产图谱</div>
+      <div class="hero-sub">基准画布 375×812（1px = 2rpx） · 配套可直接引入小程序的 tokens.wxss 与全套高清透明底切图</div>
+    </div>
+    <div class="rules-bar">
+      <span class="rule-pill"><b>01</b>零卡片外阴影 · 1rpx 描边</span>
+      <span class="rule-pill"><b>02</b>单色柔雾绯红主调</span>
+      <span class="rule-pill"><b>03</b>单焦点喵酱 IP 克制法则</span>
+      <span class="rule-pill"><b>04</b>全站等宽数字</span>
+      <span class="rule-pill"><b>05</b>零手续费隐藏 · 失效不臆测</span>
+      <span class="rule-pill"><b>06</b>无底 Tab · 严守胶囊安全区</span>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- 左栏：色彩与字阶 -->
+    <div class="panel">
+      <div class="sec-head">
+        <div class="sec-title"><span>01</span>色彩 Token 体系（Brand · Vault · 喵酱 · 语义）</div>
+        <div class="sec-meta mono">tokens.wxss</div>
+      </div>
+
+      <div class="swatch-group-t">品牌主色 & 中性画布</div>
+      <div class="swatch-row">
+        <div class="sw"><div class="sw-chip" style="background:#E23D59"></div><div class="sw-info"><div class="sw-name">柔雾绯红</div><div class="sw-hex mono">#E23D59</div></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#FDF0F3"></div><div class="sw-info"><div class="sw-name">品牌浅底</div><div class="sw-hex mono">#FDF0F3</div></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#F7F6F7"></div><div class="sw-info"><div class="sw-name">暖灰画布</div><div class="sw-hex mono">#F7F6F7</div></div></div>
+        <div class="sw"><div class="sw-chip border-light" style="background:#FFFFFF"></div><div class="sw-info"><div class="sw-name">卡片白面</div><div class="sw-hex mono">#FFFFFF</div></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#1F1A1C"></div><div class="sw-info"><div class="sw-name">主文字黑</div><div class="sw-hex mono">#1F1A1C</div></div></div>
+      </div>
+
+      <div class="swatch-group-t">黑曜石暗金提现卡 & 官方 IP「喵酱」色板</div>
+      <div class="swatch-row">
+        <div class="sw"><div class="sw-chip" style="background:linear-gradient(135deg,#282327,#151215)"></div><div class="sw-info"><div class="sw-name">黑曜石底</div><div class="sw-hex mono">#1C181B</div></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#E9C68D"></div><div class="sw-info"><div class="sw-name">香槟微金</div><div class="sw-hex mono">#E9C68D</div></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#FF4D4F"></div><div class="sw-info"><div class="sw-name">喵酱珊瑚红</div><div class="sw-hex mono">#FF4D4F</div></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#FFD166"></div><div class="sw-info"><div class="sw-name">喵酱暖金</div><div class="sw-hex mono">#FFD166</div></div></div>
+        <div class="sw"><div class="sw-chip border-light" style="background:#FFF6EC"></div><div class="sw-info"><div class="sw-name">喵酱柔米白</div><div class="sw-hex mono">#FFF6EC</div></div></div>
+      </div>
+
+      <div class="swatch-group-t">订单 / 提现状态 & 待抵扣警告色</div>
+      <div class="swatch-row four">
+        <div class="sw"><div class="sw-chip" style="background:#EFF8F2;border-bottom:2px solid #1E7F4B"></div><div class="sw-info"><div class="sw-name">已到账 / 收益</div><div class="sw-hex mono">#1E7F4B</div></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#FFF8EE;border-bottom:2px solid #B26815"></div><div class="sw-info"><div class="sw-name">待结算 / 审核中</div><div class="sw-hex mono">#B26815</div></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#FFF8EB;border-bottom:2px solid #E69524"></div><div class="sw-info"><div class="sw-name">待抵扣提示</div><div class="sw-hex mono">#9A5C12</div></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#F3F2F4;border-bottom:2px solid #7C757A"></div><div class="sw-info"><div class="sw-name">已失效 / 禁用</div><div class="sw-hex mono">#7C757A</div></div></div>
+      </div>
+    </div>
+
+    <!-- 右栏：字阶 + 核心业务组件标本 -->
+    <div class="panel">
+      <div class="sec-head">
+        <div class="sec-title"><span>02</span>字阶标本与核心业务组件</div>
+        <div class="sec-meta">tabular-nums · px / rpx</div>
+      </div>
+
+      <div class="type-list" style="margin-bottom:14px;">
+        <div class="type-row">
+          <div><span class="hb-wordmark">直播<em>返利</em></span><span class="live-pill"><span class="live-dot"></span>LIVE</span></div>
+          <div class="type-meta"><strong>品牌主标 · 900</strong>20px / 40rpx</div>
+        </div>
+        <div class="type-row">
+          <div class="num" style="font-size:26px;font-weight:800;letter-spacing:-0.02em;line-height:1;">128.20 <span style="font-size:16px;margin-left:10px;">¥59.90</span></div>
+          <div class="type-meta"><strong>资产 & 价格数字 · 800</strong>32px / 18px</div>
+        </div>
+      </div>
+
+      <div class="comp-grid">
+        <div class="comp-box">
+          <div class="comp-lbl">零 IP 黑曜石金融顶卡 + 4:1 喵酱横幅</div>
+          <div class="wd-vault">
+            <svg class="wd-arc" viewBox="0 0 120 86" fill="none"><circle cx="106" cy="14" r="30" stroke="rgba(255,255,255,0.08)" stroke-width="1"/><circle cx="106" cy="14" r="52" stroke="rgba(233,198,141,0.09)" stroke-width="1"/></svg>
+            <div class="wd-t"><span class="wd-tag"><span class="wd-dot"></span>当前可提现（元）</span><span class="wd-trust">支付宝打款</span></div>
+            <div class="wd-b"><span class="wd-num num">128.20</span><div class="wd-r"><div class="wd-rk">已提现</div><div class="wd-rv num">320.00</div></div></div>
+          </div>
+          <div class="banner-spec">
+            <img src="../assets/withdraw-reward-banner.jpg" alt="4:1 满额提现奖励横幅" />
+          </div>
+        </div>
+
+        <div class="comp-box">
+          <div class="comp-lbl">按钮三态 · 斜切返利标 · 状态徽章 · 待抵扣条</div>
+          <div class="btn-row">
+            <div class="btn-sp pri">立即下单</div>
+            <div class="btn-sp sec">复制分享</div>
+            <div class="btn-sp dis">确认提现</div>
+          </div>
+          <div class="tag-line">
+            <span class="coupon-pill num">券 ¥10</span>
+            <span class="rebate-tag"><span class="rebate-tag-k">预计返</span><span class="rebate-tag-v">¥8.20</span></span>
+            <span class="st-pill p">已收货</span>
+            <span class="st-pill s">已结算</span>
+            <span class="st-pill i">已失效</span>
+          </div>
+          <div class="claw-demo num">
+            <span>● 当前有待抵扣 ¥6.00，新返利优先抵扣</span>
+            <span>明细 ›</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部全宽：官方 IP「喵酱」10 张透明底切图资产图谱 -->
+  <div class="panel">
+    <div class="sec-head">
+      <div class="sec-title"><span>03</span>官方 IP「喵酱」全套 10 张高清透明底切图图谱</div>
+      <div class="sec-meta mono">assets/miaoj/01..10.png · 清透无描边 2.5D 规范</div>
+    </div>
+
+    <div class="ip-grid">
+      <div class="ip-card"><div class="ip-stage cream"><img src="../assets/miaoj/01-avatar.png" /></div><div class="ip-file mono">01-avatar.png</div><div class="ip-use">聊天区左侧头像（30×30px）</div></div>
+      <div class="ip-card"><div class="ip-stage"><img src="../assets/miaoj/02-home-welcome.png" /></div><div class="ip-file mono">02-home-welcome.png</div><div class="ip-use">首页初始态趴引导卡上沿</div></div>
+      <div class="ip-card"><div class="ip-stage"><img src="../assets/miaoj/03-withdraw-header.png" /></div><div class="ip-file mono">03-withdraw-header.png</div><div class="ip-use">提现成功 / 活动反馈备用</div></div>
+      <div class="ip-card"><div class="ip-stage"><img src="../assets/miaoj/04-withdraw-reward.png" /></div><div class="ip-file mono">04-withdraw-reward.png</div><div class="ip-use">满额提现奖励说明弹窗头图</div></div>
+      <div class="ip-card"><div class="ip-stage"><img src="../assets/miaoj/05-query-error.png" /></div><div class="ip-file mono">05-query-error.png</div><div class="ip-use">未查到商品 / 口令失效裂券</div></div>
+      <div class="ip-card"><div class="ip-stage"><img src="../assets/miaoj/06-loading-search.png" /></div><div class="ip-file mono">06-loading-search.png</div><div class="ip-use">首页加载中 + 搜索无结果</div></div>
+      <div class="ip-card"><div class="ip-stage"><img src="../assets/miaoj/07-empty-orders.png" /></div><div class="ip-file mono">07-empty-orders.png</div><div class="ip-use">我的订单 · 无订单空态</div></div>
+      <div class="ip-card"><div class="ip-stage"><img src="../assets/miaoj/08-empty-history.png" /></div><div class="ip-file mono">08-empty-history.png</div><div class="ip-use">查询记录 30 天 / 流水空态</div></div>
+      <div class="ip-card"><div class="ip-stage"><img src="../assets/miaoj/09-network-error.png" /></div><div class="ip-file mono">09-network-error.png</div><div class="ip-use">网络异常 / 列表加载失败</div></div>
+      <div class="ip-card"><div class="ip-stage"><img src="../assets/miaoj/10-tutorial-guide.png" /></div><div class="ip-file mono">10-tutorial-guide.png</div><div class="ip-use">使用教程 / 支付宝绑定弹窗</div></div>
+    </div>
+
+    <div class="redline-strip">
+      <div><b>IP 禁用红线：</b>首页顶栏双标区、提现余额暗金顶卡、订单列表行、账户流水行、风控二次确认弹窗（提现确认 / 清空记录 / 改绑确认）一律不放 IP，保持高效与金融严肃感。</div>
+      <div class="mono" style="white-space:nowrap;color:#9A4B5C;">v2.0 · 2026-12-11</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

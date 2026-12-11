@@ -1,0 +1,240 @@
+/**
+ * 直播返利微信小程序 · 全局设计 Token 底座（v2.0 · 正式定稿版）
+ * 适用范围：微信小程序端全站（首页 / 我的订单 / 提现 / 查询记录 / 全二级页与弹窗）
+ * 基准画布：375×812（1px = 2rpx）
+ * 核心铁律：零卡片外阴影 / 1rpx 细腻浅描边 / 柔雾绯红单色主调 / 零 IP 黑曜石金融卡 / 单焦点喵酱 IP / 等宽数字
+ */
+
+page {
+  /* === 1. 品牌与主操作色 === */
+  --brand-primary: #E23D59;
+  --brand-primary-top: #EB4966;
+  --brand-primary-bottom: #DB3250;
+  --brand-primary-active: #CC314C;
+  --brand-primary-disabled: #F1DFE3;
+  --brand-tint-bg: #FDF0F3;
+  --brand-tint-strong: #FDE7EC;
+  --brand-tint-border: #F1C5CF;
+  --brand-text-accent: #D42C4A;
+
+  /* === 2. 中性表面与画布 === */
+  --bg-page: #F7F6F7;
+  --bg-surface: #FFFFFF;
+  --bg-surface-subtle: #FAF8F9;
+  --bg-bubble: #F9ECEE;
+  --bg-input: #F7F6F7;
+  --bg-mask: rgba(24, 18, 22, 0.44);
+
+  /* === 3. 1rpx 细腻描边（替代阴影的核心层级） === */
+  --border-card: #EAE2E5;
+  --border-control: #E7DEE1;
+  --border-divider: #F2ECEE;
+  --border-bubble: #F0DCE0;
+
+  /* === 4. 文字层级 === */
+  --text-primary: #1F1A1C;
+  --text-secondary: #2E2629;
+  --text-tertiary: #5C5357;
+  --text-muted: #9A9194;
+  --text-placeholder: #B4ACB0;
+
+  /* === 5. 零 IP 精工黑曜石金融卡（提现顶卡专用） === */
+  --vault-bg-start: #282327;
+  --vault-bg-mid: #1C181B;
+  --vault-bg-end: #151215;
+  --vault-gold: #E9C68D;
+  --vault-text: #FFFFFF;
+  --vault-text-sub: #F2EAE0;
+  --vault-text-muted: rgba(255, 250, 245, 0.62);
+  --vault-divider: rgba(255, 255, 255, 0.12);
+
+  /* === 6. 官方 IP「喵酱」专属色板 === */
+  --miaoj-coral: #FF4D4F;
+  --miaoj-gold: #FFD166;
+  --miaoj-cream: #FFF6EC;
+  --miaoj-cream-border: #F4D8C8;
+  --pop-yellow: #FFE12B;
+  --pop-navy: #1D2345;
+
+  /* === 7. 平台与支付渠道语义色 === */
+  --plat-dy-bg: #F2F3F6;
+  --plat-dy-border: #DCDDE4;
+  --plat-dy-text: #161823;
+
+  --plat-tb-bg: #FFF2F3;
+  --plat-tb-border: #F7CED5;
+  --plat-tb-text: #D92638;
+
+  --alipay-blue: #1677FF;
+
+  /* === 8. 业务状态与警告语义色（订单 / 提现 / 待抵扣） === */
+  --status-pending-bg: #FFF8EE;
+  --status-pending-border: #EED7B8;
+  --status-pending-text: #B26815;
+
+  --status-success-bg: #EFF8F2;
+  --status-success-border: #CBE7D5;
+  --status-success-text: #1E7F4B;
+
+  --status-invalid-bg: #F3F2F4;
+  --status-invalid-border: #E2DFE4;
+  --status-invalid-text: #7C757A;
+
+  --warn-bg: #FFF8EB;
+  --warn-border: #F3E0BE;
+  --warn-text: #9A5C12;
+  --warn-dot: #E69524;
+
+  /* === 9. 圆角阶梯（rpx） === */
+  --radius-modal: 40rpx;
+  --radius-card-lg: 32rpx;
+  --radius-card: 28rpx;
+  --radius-control: 20rpx;
+  --radius-btn-sm: 18rpx;
+  --radius-tag: 12rpx;
+  --radius-badge: 8rpx;
+  --radius-pill: 999rpx;
+
+  /* === 10. 间距阶梯（rpx） === */
+  --space-page-x: 24rpx;
+  --space-gap-xs: 12rpx;
+  --space-gap-sm: 16rpx;
+  --space-gap-md: 20rpx;
+  --space-gap-lg: 24rpx;
+  --safe-bottom: 68rpx;
+
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+}
+
+/* === 通用原子工具类 === */
+.u-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.u-card {
+  background-color: var(--bg-surface);
+  border: 1rpx solid var(--border-card);
+  border-radius: var(--radius-card);
+  padding: 22rpx;
+}
+
+.u-vault-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(138deg, var(--vault-bg-start) 0%, var(--vault-bg-mid) 58%, var(--vault-bg-end) 100%);
+  color: var(--vault-text);
+  padding: 28rpx 30rpx 30rpx;
+}
+
+.u-banner-4x1 {
+  width: 100%;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  border: 1rpx solid #F2D8DD;
+  background-color: #FFF9F5;
+}
+
+.u-clawback-bar {
+  background-color: var(--warn-bg);
+  border-bottom: 1rpx solid var(--warn-border);
+  padding: 16rpx 26rpx;
+  color: var(--warn-text);
+  font-size: 23rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.u-avatar-miaoj {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 18rpx;
+  background-color: var(--miaoj-cream);
+  border: 1rpx solid var(--miaoj-cream-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.u-btn-primary {
+  height: 80rpx;
+  border-radius: var(--radius-control);
+  background: linear-gradient(180deg, var(--brand-primary-top) 0%, var(--brand-primary-bottom) 100%);
+  color: #FFFFFF;
+  font-size: 28rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.u-btn-primary--disabled {
+  background: var(--brand-primary-disabled);
+}
+
+.u-btn-secondary {
+  height: 80rpx;
+  border-radius: var(--radius-control);
+  background-color: var(--bg-surface);
+  border: 1rpx solid var(--border-control);
+  color: var(--text-secondary);
+  font-size: 28rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.u-pill-chip {
+  height: 56rpx;
+  padding: 0 20rpx;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface);
+  border: 1rpx solid var(--border-control);
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.u-modal-mask {
+  position: fixed;
+  inset: 0;
+  background-color: var(--bg-mask);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48rpx;
+  z-index: 100;
+}
+
+.u-modal-card {
+  width: 100%;
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-modal);
+  border: 1rpx solid #EFE6E9;
+  padding: 36rpx 36rpx 32rpx;
+}
+
+.u-sheet-card {
+  width: 100%;
+  background-color: var(--bg-surface);
+  border-radius: 40rpx 40rpx 0 0;
+  padding: 32rpx 32rpx calc(32rpx + var(--safe-bottom));
+}
+
+.u-empty-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48rpx 60rpx 120rpx;
+}

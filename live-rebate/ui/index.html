@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>直播返利微信小程序 · 正式定稿交互原型（v2.0）</title>
+<style>
+  :root {
+    --brand-primary: #E23D59;
+    --brand-top: #EB4966;
+    --brand-bot: #DB3250;
+    --brand-dis: #F1DFE3;
+    --brand-tint: #FDF0F3;
+    --brand-tint-strong: #FDE7EC;
+    --brand-tint-border: #F1C5CF;
+    --bg-page: #F7F6F7;
+    --bg-surface: #FFFFFF;
+    --border-card: #EAE2E5;
+    --border-ctrl: #E7DEE1;
+    --border-div: #F2ECEE;
+    --text-1: #1F1A1C;
+    --text-2: #2E2629;
+    --text-3: #5C5357;
+    --text-4: #9A9194;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    background: #EFECEE; color: var(--text-1);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 28px 24px;
+  }
+  body.pure-mode { background: #FFFFFF; padding: 0; }
+  body.pure-mode .console-panel { display: none; }
+  body.pure-mode .mp-wrapper { padding: 0; background: none; box-shadow: none; border-radius: 0; }
+  body.pure-mode .mp-screen { border-radius: 0; }
+
+  .num { font-variant-numeric: tabular-nums; }
+  .stage {
+    display: flex; align-items: flex-start; gap: 36px; max-width: 1180px; width: 100%; justify-content: center;
+  }
+
+  .mp-wrapper {
+    padding: 10px; border-radius: 52px; background: #141214;
+    box-shadow: 0 26px 60px rgba(24, 18, 22, 0.18); flex-shrink: 0;
+  }
+  .mp-screen {
+    width: 375px; height: 812px; border-radius: 42px; overflow: hidden;
+    background: var(--bg-page); position: relative; display: flex; flex-direction: column;
+  }
+
+  .page { display: none; flex-direction: column; width: 100%; height: 100%; position: relative; }
+  .page.active { display: flex; }
+
+  .status-bar {
+    height: 44px; padding: 14px 20px 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 14px; font-weight: 600; color: var(--text-1); flex-shrink: 0;
+  }
+  .capsule {
+    width: 82px; height: 30px; border-radius: 999px;
+    background: rgba(255,255,255,0.9); border: 0.5px solid rgba(31,26,28,0.12);
+    display: flex; align-items: center; flex-shrink: 0;
+  }
+  .capsule-half { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .capsule-sep { width: 0.5px; height: 15px; background: rgba(31,26,28,0.15); }
+
+  .sub-top { background: #FFFFFF; border-bottom: 0.5px solid #EFE8EA; flex-shrink: 0; }
+  .nav-bar { height: 44px; padding: 0 12px; position: relative; display: flex; align-items: center; justify-content: space-between; }
+  .nav-back { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 8px; }
+  .nav-title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 16px; font-weight: 700; color: var(--text-1); }
+  .home-bar {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    width: 128px; height: 4.5px; border-radius: 999px; background: rgba(31,26,28,0.85); z-index: 60; pointer-events: none;
+  }
+
+  .toast {
+    position: absolute; left: 50%; bottom: 132px; transform: translateX(-50%);
+    background: rgba(28, 24, 27, 0.90); color: #FFFFFF;
+    padding: 8px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 500;
+    opacity: 0; pointer-events: none; transition: opacity 0.18s; z-index: 95;
+    max-width: 320px; text-align: center; line-height: 1.4;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ================= 首页顶栏 ================= */
+  .top-clean {
+    position: relative; overflow: hidden; flex-shrink: 0;
+    background:
+      radial-gradient(circle at 88% 12%, rgba(226, 61, 89, 0.09) 0%, rgba(226, 61, 89, 0.025) 38%, rgba(255,255,255,0) 68%),
+      linear-gradient(180deg, #FFF9FA 0%, #FFFFFF 76%);
+    border-bottom: 0.5px solid #EFE8EA;
+  }
+  .top-arc-svg { position: absolute; right: 0; top: 0; width: 210px; height: 144px; pointer-events: none; z-index: 1; }
+  .top-inner { position: relative; z-index: 2; }
+  .hb-nav { display: flex; align-items: center; padding: 4px 12px 10px 14px; gap: 9px; }
+  .hb-emblem { position: relative; width: 34px; height: 28px; flex-shrink: 0; }
+  .hb-emblem .e-back { position: absolute; right: 0; top: 2px; width: 20px; height: 20px; border-radius: 5.5px; transform: rotate(8deg); border: 1.5px solid #FFFFFF; opacity: 0.92; }
+  .hb-emblem .e-front { position: absolute; left: 0; top: 4px; width: 21px; height: 21px; border-radius: 6px; transform: rotate(-6deg); border: 1.5px solid #FFFFFF; z-index: 2; }
+  .hb-text-col { flex: 1; min-width: 0; }
+  .hb-title-row { display: flex; align-items: center; gap: 6px; }
+  .hb-wordmark { font-size: 20px; font-weight: 900; letter-spacing: 0.01em; color: #191517; line-height: 1.1; }
+  .hb-wordmark em { font-style: normal; color: var(--brand-primary); }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 3px; height: 17px; padding: 0 6px; border-radius: 999px;
+    background: var(--brand-tint); border: 0.5px solid #F2CAD3; color: #D42C4A; font-size: 9.5px; font-weight: 800;
+  }
+  .live-dot { width: 4.5px; height: 4.5px; border-radius: 50%; background: var(--brand-primary); }
+  .hb-sub { font-size: 10.5px; color: #948B8E; margin-top: 2px; }
+  .top-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 0 12px 11px; }
+  .top-btn {
+    height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+    gap: 4px; font-size: 13px; font-weight: 600; cursor: pointer; user-select: none;
+  }
+  .top-btn.sec { background: #FFFFFF; color: #2D2528; border: 0.5px solid #E8E0E3; }
+  .top-btn.pri { background: var(--brand-primary); color: #FFFFFF; border: none; }
+
+  /* ================= v2 首页同步订单轻提醒条（极简单行纯白卡片 + 暖金状态高亮） ================= */
+  .order-sync-strip {
+    margin: 8px 12px 0; height: 36px; padding: 0 7px 0 11px; border-radius: 10px;
+    background: #FFFFFF; border: none;
+    display: flex; align-items: center; gap: 7px; flex-shrink: 0; cursor: pointer;
+  }
+  .order-sync-strip.hidden { display: none; }
+  .os-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #D9861C; flex-shrink: 0;
+  }
+  .os-text {
+    flex: 1; min-width: 0; font-size: 12px; color: #5C5357; line-height: 1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .os-st { font-weight: 700; color: #B86B14; }
+  .os-text b { font-weight: 800; color: #B86B14; }
+  .os-go {
+    font-size: 11.5px; font-weight: 600; color: #B86B14; white-space: nowrap; flex-shrink: 0;
+  }
+  .os-sep {
+    width: 0.5px; height: 11px; background: #EDE6E8; flex-shrink: 0;
+  }
+  .os-close {
+    width: 20px; height: 20px; border-radius: 50%; color: #A69EA1; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+  }
+
+  /* 聊天区 */
+  .chat-scroll { flex: 1; overflow-y: auto; padding: 11px 12px 10px; display: flex; flex-direction: column; }
+  .chat-scroll::-webkit-scrollbar { width: 0; }
+  .seven-bar { align-self: center; margin-bottom: 10px; padding: 4px 10px; border-radius: 999px; background: #EFEBEC; color: #8A8185; font-size: 10.5px; font-weight: 500; cursor: pointer; }
+  .chat-time { text-align: center; font-size: 11px; color: var(--text-4); margin: 2px 0 10px; }
+  .msg-right { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+  .user-bubble {
+    max-width: 274px; padding: 9px 12px; border-radius: 13px 4px 13px 13px;
+    background: #F9ECEE; border: 0.5px solid #F0DCE0; color: #2C1D20;
+    font-size: 12.5px; line-height: 1.5; font-weight: 500; cursor: pointer;
+  }
+  .user-bubble.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .user-bubble .code-line { display: block; margin-top: 2px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #5C3A40; }
+
+  .msg-left { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+  .bot-avatar {
+    width: 30px; height: 30px; border-radius: 9px; background: #FFF6EC; border: 0.5px solid #F4D8C8;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; overflow: hidden;
+  }
+  .bot-avatar img { width: 28px; height: 28px; object-fit: contain; display: block; transform: translateY(1px); }
+  .seq-badge {
+    width: 26px; height: 26px; border-radius: 8px; background: #FFF6EC; border: 0.5px solid #F4D8C8;
+    color: #C93A48; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
+  }
+
+  .prod-card { flex: 1; min-width: 0; background: #FFFFFF; border: 0.5px solid var(--border-card); border-radius: 14px; padding: 10px 11px; }
+  .prod-top { display: flex; gap: 10px; margin-bottom: 9px; }
+  .prod-thumb { position: relative; width: 76px; height: 76px; border-radius: 9px; overflow: hidden; flex-shrink: 0; background: #F4F5F7; border: 0.5px solid #EFEAEF; }
+  .prod-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .coupon-tag { position: absolute; left: 0; bottom: 0; background: var(--brand-primary); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-top-right-radius: 7px; line-height: 1.3; }
+  .prod-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .prod-title { font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--text-1); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .plat-badge { display: inline-flex; align-items: center; gap: 3px; height: 17px; padding: 0 5px; border-radius: 4px; font-size: 10px; font-weight: 700; vertical-align: -2px; margin-right: 4px; }
+  .plat-badge img { width: 11px; height: 11px; border-radius: 2.5px; }
+  .plat-badge.tb { background: #FFF2F3; border: 0.5px solid #F7CED5; color: #D92638; }
+  .plat-badge.dy { background: #F2F3F6; border: 0.5px solid #DCDDE4; color: #161823; }
+  .price-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 4px; }
+  .price-left { display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; }
+  .price-lbl { font-size: 10.5px; color: #8D8588; }
+  .price-num { font-size: 17px; font-weight: 800; color: var(--text-1); letter-spacing: -0.02em; }
+  .price-num small { font-size: 11.5px; font-weight: 700; }
+
+  .rebate-tag { display: inline-flex; align-items: stretch; height: 22px; border-radius: 6px; border: 0.5px solid var(--brand-tint-border); overflow: hidden; background: #FFFFFF; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .rebate-tag-k { display: inline-flex; align-items: center; padding: 0 7px 0 6px; background: var(--brand-tint-strong); color: #C72947; font-size: 10px; font-weight: 700; clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+  .rebate-tag-v { display: inline-flex; align-items: center; padding: 0 7px 0 3px; color: var(--brand-primary); font-size: 12px; font-weight: 800; }
+  .rebate-tag.done { border-color: #CBE7D5; }
+  .rebate-tag.done .rebate-tag-k { background: #EFF8F2; color: #1E7F4B; }
+  .rebate-tag.done .rebate-tag-v { color: #1E7F4B; }
+
+  .card-btns { display: grid; grid-template-columns: 1fr 1.15fr; gap: 8px; }
+  .card-btn { height: 35px; border-radius: 8.5px; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; }
+  .card-btn.sec { background: #FFFFFF; color: #2F272A; border: 0.5px solid #E5DDE0; }
+  .card-btn.pri { background: var(--brand-primary); color: #FFFFFF; }
+
+  /* 初始态 */
+  .emo-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 2px 4px; }
+  .emo-hero { text-align: center; margin-bottom: 4px; }
+  .emo-title { font-size: 18.5px; font-weight: 800; color: #1A1517; margin-bottom: 3px; }
+  .emo-sub { font-size: 12px; color: #7C7377; }
+  .emo-peek-row { display: flex; justify-content: center; position: relative; z-index: 3; margin: 4px 0 -7px; pointer-events: none; }
+  .emo-peek-img { height: 84px; width: auto; object-fit: contain; display: block; }
+  .emo-card { position: relative; z-index: 2; background: #FFFFFF; border: 0.5px solid var(--border-card); border-radius: 16px; padding: 13px 13px 10px; margin-bottom: 11px; }
+  .emo-step { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; }
+  .emo-step + .emo-step { border-top: 0.5px solid #F6F0F2; }
+  .emo-step-ico { width: 26px; height: 26px; border-radius: 8px; background: #FDF2F4; border: 0.5px solid #F5D5DD; color: var(--brand-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .emo-step-t { font-size: 13px; font-weight: 700; color: var(--text-1); }
+  .emo-step-d { font-size: 11px; color: #8A8185; margin-top: 2px; }
+  .emo-btns { display: grid; grid-template-columns: 1fr 1.12fr; gap: 10px; }
+  .emo-btn { height: 38px; border-radius: 10px; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .emo-btn.sec { background: #FFFFFF; color: var(--text-2); border: 0.5px solid #E5DDE0; }
+  .emo-btn.pri { background: var(--brand-primary); color: #FFFFFF; }
+
+  .loading-bubble { background: #FFFFFF; border: 0.5px solid var(--border-card); border-radius: 14px; padding: 9px 13px 9px 10px; display: inline-flex; align-items: center; gap: 9px; }
+  .loading-bubble img { height: 34px; width: auto; object-fit: contain; }
+  .loading-bubble span { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+  .err-card { flex: 1; background: #FFFFFF; border: 0.5px solid var(--border-card); border-radius: 14px; padding: 13px; }
+  .err-head-flex { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+  .err-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 5px; background: #F3F2F4; border: 0.5px solid #E2DFE4; color: #7C757A; font-size: 10.5px; font-weight: 700; margin-bottom: 7px; }
+  .err-badge.warn { background: #FFF6EB; border-color: #F3DCB8; color: #A6651A; }
+  .err-title { font-size: 13px; font-weight: 700; color: var(--text-1); line-height: 1.42; margin-bottom: 4px; }
+  .err-desc { font-size: 11.5px; color: #7C7377; line-height: 1.55; margin-bottom: 11px; }
+  .err-miaoj { width: 54px; height: 66px; object-fit: contain; flex-shrink: 0; margin-top: -4px; }
+  .err-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .err-btn { height: 34px; border-radius: 8.5px; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; background: #FFFFFF; color: var(--text-2); border: 0.5px solid #E5DDE0; }
+  .err-btn.soft { background: var(--brand-tint); border-color: var(--brand-tint-border); color: #D42C4A; font-weight: 700; }
+
+  /* ================= v2 新增：下方剪贴板自动识别商品卡片（无描边纯白色块） ================= */
+  .clip-detect-card {
+    margin: 0 12px 7px; padding: 9px 10px; border-radius: 13px;
+    background: #FFFFFF; border: none;
+    display: flex; align-items: center; gap: 9px; flex-shrink: 0;
+  }
+  .clip-detect-card.hidden { display: none; }
+  .clip-thumb {
+    width: 42px; height: 42px; border-radius: 8px; overflow: hidden; flex-shrink: 0;
+    border: none; position: relative;
+  }
+  .clip-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .clip-info { flex: 1; min-width: 0; }
+  .clip-kicker {
+    display: inline-flex; align-items: center; gap: 4px; margin-bottom: 2px;
+    font-size: 10.5px; font-weight: 700; color: #D42C4A;
+  }
+  .clip-kicker img { width: 11px; height: 11px; border-radius: 2.5px; }
+  .clip-title {
+    font-size: 12px; font-weight: 600; color: var(--text-1);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .clip-act {
+    height: 30px; padding: 0 11px; border-radius: 8px; border: none;
+    background: var(--brand-primary); color: #FFFFFF; font-size: 12px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+  .clip-close {
+    width: 19px; height: 19px; border-radius: 50%; color: #A69EA1; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+  }
+
+  /* 首页底栏 + v2 输入框内置清空按钮 */
+  .util-bar { padding: 5px 12px 8px; background: var(--bg-page); display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .util-chip { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 999px; background: #FFFFFF; border: 0.5px solid #E8E0E3; color: var(--text-3); font-size: 12px; font-weight: 500; cursor: pointer; }
+  .util-chip.clear { margin-left: auto; color: #8A8185; }
+  .util-chip.disabled { opacity: 0.42; pointer-events: none; }
+
+  .input-dock {
+    padding: 9px 12px 26px; background: #FFFFFF; border-top: 0.5px solid #EFE8EA;
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0; position: relative;
+  }
+  .paste-btn {
+    width: 38px; height: 38px; border-radius: 10px; background: var(--bg-page); border: 0.5px solid #E8E0E3;
+    color: #362D30; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+  }
+  .paste-btn.active { border-color: #F0B8C5; background: #FFF6F8; color: var(--brand-primary); }
+  .input-wrap {
+    flex: 1; height: 38px; border-radius: 10px; background: var(--bg-page); border: 0.5px solid #EBE4E6;
+    padding: 0 8px 0 11px; display: flex; align-items: center; gap: 6px; min-width: 0;
+  }
+  .input-wrap.has-val { background: #FFFFFF; border-color: var(--brand-primary); }
+  .input-field {
+    flex: 1; height: 100%; border: none; background: transparent; outline: none;
+    font-size: 13px; color: var(--text-1); min-width: 0;
+  }
+  .input-field::placeholder { color: #9E9699; }
+  .inp-clear {
+    width: 18px; height: 18px; border-radius: 50%; background: #C8C0C3; color: #FFFFFF;
+    font-size: 12px; font-weight: 700; display: none; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; line-height: 1;
+  }
+  .inp-clear.show { display: inline-flex; }
+  .query-btn {
+    height: 38px; padding: 0 16px; border-radius: 10px; background: var(--brand-primary); color: #FFFFFF;
+    border: none; font-size: 13.5px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+  }
+
+  /* ================= 订单 & 查询记录 ================= */
+  .search-wrap { padding: 4px 12px 10px; }
+  .search-box { height: 36px; border-radius: 10px; background: #F5F3F4; border: 0.5px solid #ECE5E7; padding: 0 11px; display: flex; align-items: center; gap: 7px; }
+  .search-box input { flex: 1; border: none; background: transparent; outline: none; font-size: 13px; color: var(--text-1); min-width: 0; }
+  .search-clear { width: 17px; height: 17px; border-radius: 50%; background: #C8C0C3; color: #fff; font-size: 11px; display: none; align-items: center; justify-content: center; cursor: pointer; font-weight: 700; }
+  .search-clear.show { display: inline-flex; }
+  .underline-tabs { display: flex; padding: 0 8px; }
+  .u-tab { flex: 1; text-align: center; padding: 8px 0 10px; font-size: 13.5px; font-weight: 500; color: #7C7377; position: relative; cursor: pointer; }
+  .u-tab.active { color: var(--text-1); font-weight: 800; }
+  .u-tab.active::after { content: ""; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 24px; height: 2.5px; border-radius: 2px; background: var(--brand-primary); }
+  .page-scroll { flex: 1; overflow-y: auto; padding: 10px 12px 30px; }
+  .page-scroll::-webkit-scrollbar { width: 0; }
+
+  .ord-card { background: #FFFFFF; border: 0.5px solid var(--border-card); border-radius: 14px; padding: 11px 12px; margin-bottom: 10px; }
+  .ord-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; font-size: 11.5px; }
+  .ord-time { color: #8A8185; }
+  .ord-st { font-size: 12px; font-weight: 700; }
+  .ord-st.settled { color: #1E7F4B; }
+  .ord-st.pending { color: #B26815; }
+  .ord-st.invalid { color: #7C757A; }
+  .ord-mid { display: flex; gap: 10px; }
+  .ord-thumb { width: 70px; height: 70px; border-radius: 9px; overflow: hidden; border: 0.5px solid #EFEAEF; flex-shrink: 0; }
+  .ord-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ord-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .ord-title { font-size: 13px; font-weight: 600; color: var(--text-1); line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ord-no-row { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 3px; font-size: 11px; color: #8D8588; }
+  .ord-copy { cursor: pointer; padding: 2px; color: #7D7478; }
+  .ord-price-row { display: flex; align-items: center; justify-content: space-between; }
+  .ord-paid { font-size: 11px; color: #8D8588; }
+  .ord-paid strong { font-size: 15px; font-weight: 800; color: var(--text-1); margin-left: 2px; }
+  .ord-bot { margin-top: 10px; padding-top: 9px; border-top: 0.5px solid var(--border-div); display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: #7C7377; gap: 6px; }
+  .ord-detail-link { color: var(--text-2); font-weight: 600; cursor: pointer; white-space: nowrap; }
+
+  .empty-stage { padding: 58px 24px 40px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .empty-stage img { height: 144px; width: auto; object-fit: contain; margin-bottom: 14px; }
+  .empty-title { font-size: 16px; font-weight: 800; color: var(--text-1); margin-bottom: 6px; }
+  .empty-desc { font-size: 12.5px; color: #8A8185; line-height: 1.6; max-width: 248px; margin-bottom: 18px; }
+  .empty-btn { height: 40px; min-width: 148px; padding: 0 22px; border-radius: 10px; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border: none; }
+  .empty-btn.pri { background: var(--brand-primary); color: #FFFFFF; }
+  .empty-btn.sec { background: #FFFFFF; color: var(--text-2); border: 0.5px solid #E5DDE0; }
+  .empty-tip-pill { margin-top: 14px; padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 0.5px solid #ECE4E7; font-size: 11px; color: #8D8588; }
+
+  /* 提现页 */
+  .wd-merged { background: #FFFFFF; border: 0.5px solid #E8DFE3; border-radius: 16px; overflow: hidden; margin-bottom: 10px; }
+  .wd-dark-head {
+    position: relative; overflow: hidden;
+    background: radial-gradient(circle at 90% 10%, rgba(226, 61, 89, 0.16) 0%, transparent 48%), radial-gradient(circle at 12% 96%, rgba(233, 198, 141, 0.12) 0%, transparent 48%), linear-gradient(138deg, #282327 0%, #1C181B 58%, #151215 100%);
+    color: #FFFFFF; padding: 14px 15px 15px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+  .wd-arc-svg { position: absolute; right: -4px; top: -6px; width: 156px; height: 110px; pointer-events: none; z-index: 1; }
+  .wd-head-top { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .wd-pill-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: rgba(255,250,245,0.72); }
+  .wd-pill-dot { width: 5px; height: 5px; border-radius: 50%; background: #E9C68D; }
+  .wd-trust-chip { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: rgba(255,255,255,0.07); border: 0.5px solid rgba(255,255,255,0.13); font-size: 10px; color: rgba(242,231,214,0.82); }
+  .wd-head-bot { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; }
+  .wd-big { font-size: 32px; font-weight: 800; letter-spacing: -0.025em; line-height: 1; color: #FFFFFF; }
+  .wd-right-stat { padding-left: 14px; border-left: 0.5px solid rgba(255,255,255,0.12); text-align: right; }
+  .wd-right-k { font-size: 10.5px; color: rgba(255,250,245,0.56); margin-bottom: 3px; }
+  .wd-right-v { font-size: 17px; font-weight: 700; color: #F2EAE0; line-height: 1.05; }
+  .clawback-bar { background: #FFF8EB; border-bottom: 0.5px solid #F3E0BE; padding: 8px 13px; display: none; align-items: center; justify-content: space-between; font-size: 11.5px; color: #9A5C12; cursor: pointer; }
+  .clawback-bar.show { display: flex; }
+  .wd-form { padding: 12px 14px 13px; }
+  .wd-alipay-row { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 0.5px solid var(--border-div); font-size: 13px; }
+  .alipay-left { display: inline-flex; align-items: center; gap: 7px; color: var(--text-1); font-weight: 600; }
+  .alipay-ico { width: 17px; height: 17px; border-radius: 4.5px; background: #1677FF; color: #fff; font-size: 10.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+  .wd-set-link { font-size: 12.5px; color: #6E6568; cursor: pointer; }
+  .wd-set-link.em { color: var(--brand-primary); font-weight: 700; }
+  .wd-field-lbl { font-size: 12px; color: #8D8588; margin-bottom: 5px; }
+  .wd-amt-row { display: flex; align-items: center; gap: 6px; padding-bottom: 8px; border-bottom: 0.5px solid var(--border-card); }
+  .wd-yen { font-size: 22px; font-weight: 800; color: var(--text-1); }
+  .wd-amt-input { flex: 1; border: none; outline: none; background: transparent; font-size: 20px; font-weight: 700; color: var(--text-1); min-width: 0; }
+  .wd-all { font-size: 12.5px; font-weight: 700; color: var(--brand-primary); cursor: pointer; white-space: nowrap; }
+  .wd-tip { font-size: 11.5px; color: #9A9194; margin: 7px 0 11px; }
+  .wd-tip.hit { color: #9A5C12; font-weight: 600; }
+  .wd-cta { width: 100%; height: 40px; border-radius: 10px; border: none; background: linear-gradient(180deg, var(--brand-top) 0%, var(--brand-bot) 100%); color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .wd-cta.disabled { background: var(--brand-dis); }
+  .reward-banner-card { border-radius: 14px; overflow: hidden; border: 0.5px solid #F2D8DD; margin-bottom: 10px; cursor: pointer; background: #FFF9F5; }
+  .reward-banner-card.hidden { display: none; }
+  .reward-banner-card img { width: 100%; aspect-ratio: 4 / 1; object-fit: cover; display: block; }
+  .ledger-card { background: #FFFFFF; border: 0.5px solid var(--border-card); border-radius: 14px; padding: 12px 14px; }
+  .ledger-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 0.5px solid var(--border-div); margin-bottom: 2px; }
+  .ledger-title { font-size: 14.5px; font-weight: 800; color: var(--text-1); }
+  .ledger-tabs { display: inline-flex; gap: 4px; }
+  .l-tab { font-size: 11.5px; font-weight: 500; color: #7C7377; padding: 4px 8px; border-radius: 7px; cursor: pointer; }
+  .l-tab.active { background: var(--brand-tint); color: #D42C4A; font-weight: 700; }
+  .ledger-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 0.5px solid #F5EFF1; cursor: pointer; }
+  .ledger-row:last-child { border-bottom: none; }
+  .lr-t { font-size: 13px; font-weight: 600; color: var(--text-1); }
+  .lr-t small { font-size: 11px; color: #B26815; font-weight: 600; margin-left: 4px; }
+  .lr-d { font-size: 11px; color: #9A9194; margin-top: 3px; }
+  .lr-amt { font-size: 14px; font-weight: 800; }
+  .lr-amt.plus { color: #1E7F4B; }
+  .lr-amt.minus { color: #5C5357; }
+  .ledger-empty { padding: 24px 0 8px; text-align: center; }
+  .ledger-empty img { height: 86px; width: auto; object-fit: contain; margin-bottom: 8px; }
+
+  .ali-card { background: #FFFFFF; border: 0.5px solid var(--border-card); border-radius: 14px; padding: 13px 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 11px; }
+  .ali-big { width: 38px; height: 38px; border-radius: 10px; background: #1677FF; color: #fff; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .form-card { background: #FFFFFF; border: 0.5px solid var(--border-card); border-radius: 14px; padding: 4px 14px; margin-bottom: 10px; }
+  .f-row { padding: 13px 0; border-bottom: 0.5px solid var(--border-div); }
+  .f-row:last-child { border-bottom: none; }
+  .f-lbl { font-size: 12px; font-weight: 600; color: var(--text-3); margin-bottom: 7px; display: flex; justify-content: space-between; }
+  .f-lbl span { font-weight: 500; color: var(--text-4); font-size: 11px; }
+  .f-inp { width: 100%; height: 40px; border-radius: 10px; background: var(--bg-page); border: 0.5px solid var(--border-card); padding: 0 12px; font-size: 14px; font-weight: 600; color: var(--text-1); outline: none; }
+  .notice-box { background: #FAF8F9; border: 0.5px solid #ECE4E7; border-radius: 12px; padding: 11px 13px; margin-bottom: 16px; font-size: 11.5px; color: #7C7377; line-height: 1.6; }
+
+  /* 弹窗与抽屉 */
+  .overlay { position: absolute; inset: 0; background: rgba(24,18,22,0.44); z-index: 80; display: none; flex-direction: column; justify-content: flex-end; }
+  .overlay.center { justify-content: center; align-items: center; padding: 24px; }
+  .overlay.show { display: flex; }
+  .sheet-card { background: #FFFFFF; border-radius: 20px 20px 0 0; padding: 18px 16px 32px; }
+  .modal-card { width: 100%; background: #FFFFFF; border-radius: 20px; border: 0.5px solid #EFE6E9; padding: 18px 18px 16px; position: relative; }
+  .modal-miaoj-wrap { display: flex; justify-content: center; margin-top: -56px; margin-bottom: 5px; }
+  .modal-miaoj { height: 90px; width: auto; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(214,72,68,0.16)); }
+  .sh-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .sh-title { font-size: 16.5px; font-weight: 800; color: #1A1517; }
+  .sh-close { width: 26px; height: 26px; border-radius: 50%; background: #F5F2F3; color: #7C7377; display: flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer; }
+  .kv-box { background: #FAF8F9; border: 0.5px solid #EFE8EA; border-radius: 12px; padding: 3px 12px; margin-bottom: 11px; }
+  .kv { display: flex; justify-content: space-between; align-items: center; padding: 9.5px 0; border-bottom: 0.5px solid #F2ECEE; font-size: 13px; }
+  .kv:last-child { border-bottom: none; }
+  .kv-k { color: #8A8185; }
+  .kv-v { color: var(--text-1); font-weight: 700; }
+  .kv-v.em { color: var(--brand-primary); font-size: 15.5px; font-weight: 800; }
+  .kv-v.ok { color: #1E7F4B; font-weight: 800; }
+  .kv-v.warn { color: #B26815; font-weight: 700; }
+  .sh-btns { display: grid; grid-template-columns: 1fr 1.25fr; gap: 10px; }
+  .sh-btn { height: 42px; border-radius: 10px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; }
+  .sh-btn.sec { background: #FFFFFF; border: 0.5px solid #E5DDE0; color: var(--text-2); }
+  .sh-btn.pri { background: linear-gradient(180deg, var(--brand-top) 0%, var(--brand-bot) 100%); color: #FFFFFF; }
+  .tier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .tier-card { background: #FFF9F5; border: 0.5px solid #F3D9C4; border-radius: 12px; padding: 10px; text-align: center; }
+  .tut-list { background: #FAF8F9; border: 0.5px solid #F0E8EB; border-radius: 13px; padding: 4px 12px; margin-bottom: 14px; }
+  .tut-item { display: flex; align-items: flex-start; gap: 9px; padding: 9px 0; border-bottom: 0.5px solid #F2ECEE; }
+  .tut-item:last-child { border-bottom: none; }
+  .tut-num { width: 20px; height: 20px; border-radius: 50%; background: var(--brand-tint); border: 0.5px solid #F4CAD4; color: #D42C4A; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  /* 右侧控制台 */
+  .console-panel {
+    width: 420px; background: #FFFFFF; border: 0.5px solid #E6DCE0; border-radius: 20px;
+    padding: 20px 22px; box-shadow: 0 12px 32px rgba(24,18,22,0.06);
+  }
+  .cp-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #EFF8F2; border: 0.5px solid #CBE7D5; color: #1E7F4B; font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+  .cp-title { font-size: 20px; font-weight: 900; color: #191517; margin-bottom: 6px; }
+  .cp-sub { font-size: 12px; color: #7C7377; line-height: 1.55; margin-bottom: 14px; }
+  .diff-box { background: #FAF8F9; border: 0.5px solid #EFE6E9; border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; font-size: 11.5px; color: #4A4145; line-height: 1.6; }
+  .diff-box b { color: var(--brand-primary); }
+  .cp-sec { margin-bottom: 13px; padding-top: 11px; border-top: 0.5px solid #F0E8EB; }
+  .cp-sec-t { font-size: 12px; font-weight: 800; color: #3D3438; margin-bottom: 8px; }
+  .cp-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .cp-btn { padding: 6px 11px; border-radius: 8px; background: #F7F5F6; border: 0.5px solid #E6DCE0; font-size: 12px; font-weight: 600; color: #3D3438; cursor: pointer; }
+  .cp-btn:hover { border-color: #E23D59; color: #E23D59; }
+  .cp-btn.active { background: #FDF0F3; border-color: #F1B8C5; color: #D42C4A; }
+  .cp-foot { margin-top: 12px; padding-top: 12px; border-top: 0.5px solid #F0E8EB; display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: #8A8185; }
+  .cp-foot a { color: var(--brand-primary); font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="mp-wrapper">
+    <div class="mp-screen">
+
+      <!-- ==================== 页面 1：返利首页（v2 体验增强版） ==================== -->
+      <div class="page active" id="page-home">
+        <div class="top-clean">
+          <svg class="top-arc-svg" viewBox="0 0 220 148" fill="none">
+            <circle cx="182" cy="34" r="34" stroke="rgba(226,61,89,0.08)" stroke-width="1"/>
+            <circle cx="182" cy="34" r="58" stroke="rgba(226,61,89,0.045)" stroke-width="1"/>
+          </svg>
+          <div class="top-inner">
+            <div class="status-bar"><span>9:41</span><svg width="66" height="12" viewBox="0 0 66 12" fill="#1F1A1C"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><text x="23" y="10.5" font-size="10" font-weight="700" font-family="-apple-system,sans-serif">5G</text><rect x="41" y="0.75" width="22" height="10.5" rx="3" fill="none" stroke="#1F1A1C" stroke-opacity="0.45" stroke-width="1"/><rect x="43" y="2.75" width="16" height="6.5" rx="1.5"/></svg></div>
+            <div class="hb-nav">
+              <div class="hb-emblem">
+                <img class="e-back" src="assets/logo-taobaolive.png" alt="淘宝直播" />
+                <img class="e-front" src="assets/logo-douyin.png" alt="抖音直播" />
+              </div>
+              <div class="hb-text-col">
+                <div class="hb-title-row">
+                  <span class="hb-wordmark">直播<em>返利</em></span>
+                  <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+                </div>
+                <div class="hb-sub">复制直播口令 · 查隐藏券与返利</div>
+              </div>
+              <div class="capsule">
+                <div class="capsule-half"><svg width="19" height="6" viewBox="0 0 20 6"><circle cx="3" cy="3" r="1.9" fill="#111"/><circle cx="10" cy="3" r="2.5" fill="#111"/><circle cx="17" cy="3" r="1.9" fill="#111"/></svg></div>
+                <div class="capsule-sep"></div>
+                <div class="capsule-half"><svg width="17" height="17" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.8" fill="none" stroke="#111" stroke-width="1.5"/><circle cx="9" cy="9" r="2.5" fill="#111"/></svg></div>
+              </div>
+            </div>
+            <div class="top-actions">
+              <div class="top-btn sec" onclick="goPage('orders')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D43652" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>我的订单
+              </div>
+              <div class="top-btn sec" onclick="goPage('history')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D43652" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>查询记录
+              </div>
+              <div class="top-btn pri" onclick="goPage('withdraw')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M16 12h4"/></svg>提现
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- v2 首页新订单同步轻提醒条（动态渲染单笔 / 多笔已付款金色态） -->
+        <div class="order-sync-strip" id="orderSyncStrip"></div>
+
+        <div class="chat-scroll" id="homeChat"></div>
+
+        <!-- v2 新增 2：自动识别剪贴板商品卡片（悬停于底栏上方） -->
+        <div class="clip-detect-card" id="clipDetectCard">
+          <div class="clip-thumb"><img src="assets/drip-coffee.jpg" alt="剪贴板商品" /></div>
+          <div class="clip-info">
+            <div class="clip-kicker"><img src="assets/logo-douyin.png" />识别到剪贴板直播商品</div>
+            <div class="clip-title">【抖音直播】意式挂耳黑咖啡 20 袋 0 蔗糖手冲</div>
+          </div>
+          <button class="clip-act" onclick="queryClipboardCard()">立即查询</button>
+          <span class="clip-close" onclick="dismissClipCard()" title="暂不查询">×</span>
+        </div>
+
+        <div class="util-bar">
+          <span class="util-chip" onclick="openOverlay('modal-tutorial')">
+            <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="#D43652" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>使用教程
+          </span>
+          <span class="util-chip" onclick="openOverlay('modal-service')">
+            <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="#D43652" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>在线客服
+          </span>
+          <span class="util-chip clear" id="btnClearHome" onclick="openOverlay('sheet-clear')">
+            <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>清空记录
+          </span>
+        </div>
+
+        <!-- v2 增强 3：左侧一键粘贴 + 中间可自由点击输入 + 输入后右侧显示清空 × -->
+        <div class="input-dock">
+          <button class="paste-btn" id="homePasteBtn" onclick="pasteFromClipboardBtn()" title="粘贴剪贴板口令">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+          </button>
+          <div class="input-wrap" id="homeInputWrap">
+            <input class="input-field" id="homeInput" placeholder="输入或粘贴商品口令" oninput="syncInputClear()" onkeydown="if(event.key==='Enter')submitHomeQuery()" />
+            <span class="inp-clear" id="homeInputClear" onclick="clearHomeInput()" title="清空输入">×</span>
+          </div>
+          <button class="query-btn" onclick="submitHomeQuery()">查询</button>
+        </div>
+      </div>
+
+      <!-- ==================== 页面 2：我的订单（v2 全改实付款 + 模糊结算文案） ==================== -->
+      <div class="page" id="page-orders">
+        <div class="sub-top">
+          <div class="status-bar"><span>9:41</span><svg width="66" height="12" viewBox="0 0 66 12" fill="#1F1A1C"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><text x="23" y="10.5" font-size="10" font-weight="700" font-family="-apple-system,sans-serif">5G</text><rect x="41" y="0.75" width="22" height="10.5" rx="3" fill="none" stroke="#1F1A1C" stroke-opacity="0.45" stroke-width="1"/><rect x="43" y="2.75" width="16" height="6.5" rx="1.5"/></svg></div>
+          <div class="nav-bar">
+            <div class="nav-back" onclick="goPage('home')"><svg width="10" height="18" viewBox="0 0 12 20"><path d="M10 2L2 10l8 8" fill="none" stroke="#1F1A1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="nav-title">我的订单</div>
+            <div class="capsule"><div class="capsule-half"><svg width="19" height="6" viewBox="0 0 20 6"><circle cx="3" cy="3" r="1.9" fill="#111"/><circle cx="10" cy="3" r="2.5" fill="#111"/><circle cx="17" cy="3" r="1.9" fill="#111"/></svg></div><div class="capsule-sep"></div><div class="capsule-half"><svg width="17" height="17" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.8" fill="none" stroke="#111" stroke-width="1.5"/><circle cx="9" cy="9" r="2.5" fill="#111"/></svg></div></div>
+          </div>
+          <div class="search-wrap">
+            <div class="search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9A9194" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="orderSearch" placeholder="搜索订单号、商品标题" oninput="renderOrders()" />
+              <span class="search-clear" id="orderSearchClr" onclick="clearOrderSearch()">×</span>
+            </div>
+          </div>
+          <div class="underline-tabs" id="orderTabs">
+            <div class="u-tab active" onclick="setOrderTab('all',this)">全部</div>
+            <div class="u-tab" onclick="setOrderTab('pending',this)">待结算</div>
+            <div class="u-tab" onclick="setOrderTab('settled',this)">已到账</div>
+            <div class="u-tab" onclick="setOrderTab('invalid',this)">已失效</div>
+          </div>
+        </div>
+        <div class="page-scroll" id="ordersList"></div>
+      </div>
+
+      <!-- ==================== 页面 3：提现 ==================== -->
+      <div class="page" id="page-withdraw">
+        <div class="sub-top">
+          <div class="status-bar"><span>9:41</span><svg width="66" height="12" viewBox="0 0 66 12" fill="#1F1A1C"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><text x="23" y="10.5" font-size="10" font-weight="700" font-family="-apple-system,sans-serif">5G</text><rect x="41" y="0.75" width="22" height="10.5" rx="3" fill="none" stroke="#1F1A1C" stroke-opacity="0.45" stroke-width="1"/><rect x="43" y="2.75" width="16" height="6.5" rx="1.5"/></svg></div>
+          <div class="nav-bar">
+            <div class="nav-back" onclick="goPage('home')"><svg width="10" height="18" viewBox="0 0 12 20"><path d="M10 2L2 10l8 8" fill="none" stroke="#1F1A1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="nav-title">提现</div>
+            <div class="capsule"><div class="capsule-half"><svg width="19" height="6" viewBox="0 0 20 6"><circle cx="3" cy="3" r="1.9" fill="#111"/><circle cx="10" cy="3" r="2.5" fill="#111"/><circle cx="17" cy="3" r="1.9" fill="#111"/></svg></div><div class="capsule-sep"></div><div class="capsule-half"><svg width="17" height="17" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.8" fill="none" stroke="#111" stroke-width="1.5"/><circle cx="9" cy="9" r="2.5" fill="#111"/></svg></div></div>
+          </div>
+        </div>
+        <div class="page-scroll">
+          <div class="wd-merged">
+            <div class="wd-dark-head">
+              <svg class="wd-arc-svg" viewBox="0 0 156 110" fill="none">
+                <circle cx="136" cy="20" r="36" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+                <circle cx="136" cy="20" r="62" stroke="rgba(233,198,141,0.08)" stroke-width="1"/>
+                <circle cx="136" cy="20" r="90" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+              </svg>
+              <div class="wd-head-top">
+                <div class="wd-pill-tag"><span class="wd-pill-dot"></span>当前可提现（元）</div>
+                <div class="wd-trust-chip">支付宝打款</div>
+              </div>
+              <div class="wd-head-bot">
+                <div class="wd-big num" id="wdBalance">128.20</div>
+                <div class="wd-right-stat"><div class="wd-right-k">已提现（元）</div><div class="wd-right-v num" id="wdWithdrawn">320.00</div></div>
+              </div>
+            </div>
+            <div class="clawback-bar num" id="wdClawbackBar" onclick="setLedgerTab('clawback')"><span>● 当前有待抵扣 ¥6.00，新到账返利将优先抵扣</span><span style="font-weight:700">明细 ›</span></div>
+            <div class="wd-form">
+              <div class="wd-alipay-row" onclick="goPage('alipay')" style="cursor:pointer">
+                <span class="alipay-left" id="wdAlipayDisplay"><span class="alipay-ico">支</span>支付宝 <span class="num" style="font-weight:500;color:#4E464A">138****8000</span></span>
+                <span class="wd-set-link" id="wdAlipayAction">设置 ›</span>
+              </div>
+              <div class="wd-field-lbl">提现金额</div>
+              <div class="wd-amt-row">
+                <span class="wd-yen">¥</span>
+                <input class="wd-amt-input num" id="wdAmount" placeholder="请输入金额" oninput="updateWithdrawHint()" />
+                <span class="wd-all" onclick="fillAllWithdraw()">全部提现</span>
+              </div>
+              <div class="wd-tip" id="wdHint">提现至已设置的支付宝账户</div>
+              <button class="wd-cta" id="wdSubmitBtn" onclick="tryOpenWithdrawConfirm()">确认提现</button>
+            </div>
+          </div>
+          <div class="reward-banner-card" id="wdRewardBanner" onclick="openOverlay('modal-reward')"><img src="assets/withdraw-reward-banner.jpg" alt="提现满额奖：满100奖5元" /></div>
+          <div class="ledger-card">
+            <div class="ledger-head">
+              <span class="ledger-title">账户流水</span>
+              <div class="ledger-tabs" id="ledgerTabs">
+                <span class="l-tab active" data-t="all" onclick="setLedgerTab('all')">全部</span>
+                <span class="l-tab" data-t="income" onclick="setLedgerTab('income')">收益</span>
+                <span class="l-tab" data-t="clawback" onclick="setLedgerTab('clawback')">扣回</span>
+                <span class="l-tab" data-t="withdraw" onclick="setLedgerTab('withdraw')">提现</span>
+              </div>
+            </div>
+            <div id="ledgerList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 页面 4：查询记录 ==================== -->
+      <div class="page" id="page-history">
+        <div class="sub-top">
+          <div class="status-bar"><span>9:41</span><svg width="66" height="12" viewBox="0 0 66 12" fill="#1F1A1C"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><text x="23" y="10.5" font-size="10" font-weight="700" font-family="-apple-system,sans-serif">5G</text><rect x="41" y="0.75" width="22" height="10.5" rx="3" fill="none" stroke="#1F1A1C" stroke-opacity="0.45" stroke-width="1"/><rect x="43" y="2.75" width="16" height="6.5" rx="1.5"/></svg></div>
+          <div class="nav-bar">
+            <div class="nav-back" onclick="goPage('home')"><svg width="10" height="18" viewBox="0 0 12 20"><path d="M10 2L2 10l8 8" fill="none" stroke="#1F1A1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="nav-title">查询记录</div>
+            <div class="capsule"><div class="capsule-half"><svg width="19" height="6" viewBox="0 0 20 6"><circle cx="3" cy="3" r="1.9" fill="#111"/><circle cx="10" cy="3" r="2.5" fill="#111"/><circle cx="17" cy="3" r="1.9" fill="#111"/></svg></div><div class="capsule-sep"></div><div class="capsule-half"><svg width="17" height="17" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.8" fill="none" stroke="#111" stroke-width="1.5"/><circle cx="9" cy="9" r="2.5" fill="#111"/></svg></div></div>
+          </div>
+          <div class="search-wrap" style="padding-bottom:6px">
+            <div class="search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9A9194" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="histSearch" placeholder="搜索商品名称、口令或链接" oninput="renderHistory()" />
+              <span class="search-clear" id="histSearchClr" onclick="clearHistSearch()">×</span>
+            </div>
+          </div>
+          <div style="font-size:11px;color:#9A9194;padding:0 12px 9px">最近 30 天 · 历史结果仅供参考，再次操作会重新查询</div>
+        </div>
+        <div class="page-scroll" id="historyList"></div>
+      </div>
+
+      <!-- ==================== 页面 5：收款账户设置 ==================== -->
+      <div class="page" id="page-alipay">
+        <div class="sub-top">
+          <div class="status-bar"><span>9:41</span><svg width="66" height="12" viewBox="0 0 66 12" fill="#1F1A1C"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><text x="23" y="10.5" font-size="10" font-weight="700" font-family="-apple-system,sans-serif">5G</text><rect x="41" y="0.75" width="22" height="10.5" rx="3" fill="none" stroke="#1F1A1C" stroke-opacity="0.45" stroke-width="1"/><rect x="43" y="2.75" width="16" height="6.5" rx="1.5"/></svg></div>
+          <div class="nav-bar">
+            <div class="nav-back" onclick="goPage('withdraw')"><svg width="10" height="18" viewBox="0 0 12 20"><path d="M10 2L2 10l8 8" fill="none" stroke="#1F1A1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="nav-title">收款账户设置</div>
+            <div class="capsule"><div class="capsule-half"><svg width="19" height="6" viewBox="0 0 20 6"><circle cx="3" cy="3" r="1.9" fill="#111"/><circle cx="10" cy="3" r="2.5" fill="#111"/><circle cx="17" cy="3" r="1.9" fill="#111"/></svg></div><div class="capsule-sep"></div><div class="capsule-half"><svg width="17" height="17" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.8" fill="none" stroke="#111" stroke-width="1.5"/><circle cx="9" cy="9" r="2.5" fill="#111"/></svg></div></div>
+          </div>
+        </div>
+        <div class="page-scroll">
+          <div class="ali-card"><div class="ali-big">支</div><div><div style="font-size:14.5px;font-weight:800;margin-bottom:2px">支付宝收款账户</div><div style="font-size:11.5px;color:#8A8185">提现通过审核后将直接打款至以下账户</div></div></div>
+          <div class="form-card">
+            <div class="f-row"><div class="f-lbl">支付宝账号<span>手机号或邮箱</span></div><input class="f-inp num" id="aliAcctInp" value="13800138000" placeholder="请输入支付宝手机号或邮箱" /></div>
+            <div class="f-row"><div class="f-lbl">收款人真实姓名<span>须与支付宝实名一致</span></div><input class="f-inp" id="aliNameInp" value="张小雨" placeholder="请输入真实姓名" /></div>
+          </div>
+          <div class="notice-box"><strong style="color:#2E2629;display:block;margin-bottom:4px">账户修改说明</strong>1. 请务必核对实名姓名与支付宝账号，信息不一致将导致打款失败。<br/>2. 修改收款账户仅对后续新提交的提现生效，不影响当前审核中的提现申请。</div>
+          <button class="wd-cta" onclick="saveAlipayAccount()">保存收款账户</button>
+        </div>
+      </div>
+
+      <!-- 弹窗与抽屉 -->
+      <div class="overlay center" id="modal-tutorial" onclick="if(event.target===this)closeOverlay('modal-tutorial')">
+        <div class="modal-card">
+          <div class="modal-miaoj-wrap"><img class="modal-miaoj" src="assets/miaoj/10-tutorial-guide.png" /></div>
+          <div style="text-align:center;font-size:17px;font-weight:800;margin-bottom:3px">3 步拿直播返利</div>
+          <div style="text-align:center;font-size:12px;color:#8A8185;margin-bottom:13px">支持抖音直播与淘宝直播间商品</div>
+          <div class="tut-list">
+            <div class="tut-item"><div class="tut-num">1</div><div><div style="font-size:13px;font-weight:700">复制直播间商品口令</div><div style="font-size:11.5px;color:#847B7F;margin-top:2px">看中商品点分享，复制口令或链接</div></div></div>
+            <div class="tut-item"><div class="tut-num">2</div><div><div style="font-size:13px;font-weight:700">一键查券或粘贴查询</div><div style="font-size:11.5px;color:#847B7F;margin-top:2px">识别到剪贴板商品直接点查，也可手动输入口令</div></div></div>
+            <div class="tut-item"><div class="tut-num">3</div><div><div style="font-size:13px;font-weight:700">按卡片下单，收货后进入结算</div><div style="font-size:11.5px;color:#847B7F;margin-top:2px">订单同步后首页实时提醒，结算后可提现至支付宝</div></div></div>
+          </div>
+          <button class="wd-cta" onclick="closeOverlay('modal-tutorial')">我知道了，去查返利</button>
+        </div>
+      </div>
+
+      <div class="overlay center" id="modal-service" onclick="if(event.target===this)closeOverlay('modal-service')">
+        <div class="modal-card">
+          <div class="modal-miaoj-wrap"><img class="modal-miaoj" src="assets/miaoj/01-avatar-bust.png" /></div>
+          <div style="text-align:center;font-size:16.5px;font-weight:800;margin-bottom:4px">联系在线客服</div>
+          <div style="text-align:center;font-size:12px;color:#7C7377;line-height:1.55;margin-bottom:14px">订单未同步、提现或返利结算疑问，可联系专属客服协助核查（服务时间 09:00–22:00）。</div>
+          <div class="sh-btns"><button class="sh-btn sec" onclick="closeOverlay('modal-service')">暂不联系</button><button class="sh-btn pri" onclick="closeOverlay('modal-service');showToast('正在接入微信官方客服会话')">立即咨询</button></div>
+        </div>
+      </div>
+
+      <div class="overlay center" id="modal-reward" onclick="if(event.target===this)closeOverlay('modal-reward')">
+        <div class="modal-card">
+          <div class="modal-miaoj-wrap"><img class="modal-miaoj" src="assets/miaoj/04-withdraw-reward.png" /></div>
+          <div style="text-align:center;font-size:17px;font-weight:800;margin-bottom:3px">提现满额奖励说明</div>
+          <div style="text-align:center;font-size:12px;color:#8A8185;margin-bottom:13px">单笔提现达标，成功打款后自动发奖</div>
+          <div class="tier-grid num">
+            <div class="tier-card"><div style="font-size:11px;color:#8D6A54;font-weight:600;margin-bottom:4px">单笔提现满 ¥100</div><div style="font-size:19px;font-weight:800;color:#D42C4A"><small style="font-size:11px">奖 ¥</small>5.00</div></div>
+            <div class="tier-card"><div style="font-size:11px;color:#8D6A54;font-weight:600;margin-bottom:4px">单笔提现满 ¥200</div><div style="font-size:19px;font-weight:800;color:#D42C4A"><small style="font-size:11px">奖 ¥</small>12.00</div></div>
+          </div>
+          <div class="notice-box" style="margin-bottom:14px">• 按单笔提现本金匹配最高档位，不叠加计算。<br/>• 支付宝打款成功后，奖励自动发放到小程序可提现余额。<br/>• 每人每日最多享 1 次奖励，若未通过自动释放资格。</div>
+          <button class="wd-cta" onclick="closeOverlay('modal-reward')">我知道了</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="sheet-wd-confirm" onclick="if(event.target===this)closeOverlay('sheet-wd-confirm')">
+        <div class="sheet-card">
+          <div class="sh-head"><div class="sh-title">确认本次提现</div><div class="sh-close" onclick="closeOverlay('sheet-wd-confirm')">×</div></div>
+          <div class="kv-box num" id="wdConfirmKv"></div>
+          <div id="wdConfirmReward" style="display:none;background:#FFF8EB;border:0.5px solid #F3E0BE;border-radius:10px;padding:8px 11px;margin-bottom:14px;font-size:11.5px;color:#9A5C12;font-weight:600"></div>
+          <div class="sh-btns"><button class="sh-btn sec" onclick="closeOverlay('sheet-wd-confirm')">取消</button><button class="sh-btn pri" onclick="confirmSubmitWithdraw()">确认提交</button></div>
+        </div>
+      </div>
+
+      <div class="overlay" id="sheet-clear" onclick="if(event.target===this)closeOverlay('sheet-clear')">
+        <div class="sheet-card">
+          <div class="sh-head"><div class="sh-title">清空查询记录？</div><div class="sh-close" onclick="closeOverlay('sheet-clear')">×</div></div>
+          <div style="font-size:13.5px;color:#2E2629;line-height:1.6;margin-bottom:8px">将清空主页查询对话及最近 30 天查询记录，清空后无法恢复。</div>
+          <div style="font-size:12px;color:#8A8185;margin-bottom:16px">订单、余额和提现记录不受影响。</div>
+          <div class="sh-btns"><button class="sh-btn sec" onclick="closeOverlay('sheet-clear')">取消</button><button class="sh-btn pri" onclick="confirmClearAllHistory()">确认清空</button></div>
+        </div>
+      </div>
+
+      <div class="overlay" id="sheet-order-detail" onclick="if(event.target===this)closeOverlay('sheet-order-detail')"><div class="sheet-card" id="orderDetailBody"></div></div>
+      <div class="overlay" id="sheet-ledger-detail" onclick="if(event.target===this)closeOverlay('sheet-ledger-detail')"><div class="sheet-card" id="ledgerDetailBody"></div></div>
+
+      <div class="toast" id="toastEl"></div>
+      <div class="home-bar"></div>
+    </div>
+  </div>
+
+  <!-- 右侧控制台（v2 体验增强对比面板） -->
+  <div class="console-panel">
+    <span class="cp-badge">已定稿 · v2.0 正式交付版</span>
+    <div class="cp-title">直播返利 · 全站可交互原型</div>
+    <div class="cp-sub">已确立为正式交付版本（保留 v1 基线归档备份以便回溯）。可直接点击左侧手机体验全链路，或用下方快捷台切换边界状态。</div>
+
+    <div class="diff-box">
+      <b>v2.0 最终定稿要点：</b><br/>
+      1. 首页输入框支持点击手动输入；输入内容后右侧出现 <b>× 清空按钮</b>。<br/>
+      2. 自动识别剪贴板商品时，底部展示<b>纯白无描边识别卡片</b>一键查询。<br/>
+      3. 新同步已付款订单用<b>36px 纯白无描边单行卡 + 暖金高亮</b>展示，未查看时单条累加，点「查看」清零并直达<b>全部订单</b>。<br/>
+      4. 「我的订单」按时间倒序、金额前缀统一为 <b>实付款</b>。<br/>
+      5. 待确认收货文案定稿为「<b>待确认收货 · 收货后进入结算</b>」。
+    </div>
+
+    <div class="cp-sec">
+      <div class="cp-sec-t">1. 页面直达</div>
+      <div class="cp-chips">
+        <button class="cp-btn active" data-nav="home" onclick="goPage('home')">返利首页</button>
+        <button class="cp-btn" data-nav="orders" onclick="goPage('orders')">我的订单</button>
+        <button class="cp-btn" data-nav="withdraw" onclick="goPage('withdraw')">提现页</button>
+        <button class="cp-btn" data-nav="history" onclick="goPage('history')">查询记录</button>
+        <button class="cp-btn" data-nav="alipay" onclick="goPage('alipay')">收款账户设置</button>
+      </div>
+    </div>
+
+    <div class="cp-sec">
+      <div class="cp-sec-t">2. v2 专属交互一键测试</div>
+      <div class="cp-chips">
+        <button class="cp-btn" onclick="setOrderSyncMode('multi')">新订单：多笔(3笔)</button>
+        <button class="cp-btn" onclick="setOrderSyncMode('single')">新订单：单笔(1笔)</button>
+        <button class="cp-btn" onclick="setOrderSyncMode('none')">隐藏订单条</button>
+        <button class="cp-btn" onclick="toggleClipCard()">开关剪贴板商品卡</button>
+        <button class="cp-btn" onclick="demoFillInputWithClear()">填充输入框看清空 ×</button>
+        <button class="cp-btn" onclick="setHomeDemo('empty')">趴卡初始空态</button>
+      </div>
+    </div>
+
+    <div class="cp-sec">
+      <div class="cp-sec-t">3. 订单 / 提现边界态</div>
+      <div class="cp-chips">
+        <button class="cp-btn" onclick="setOrdersDemo('normal')">订单正常(实付款)</button>
+        <button class="cp-btn" onclick="setOrdersDemo('empty')">无订单空态</button>
+        <button class="cp-btn" onclick="setWithdrawDemo('normal')">提现正常态</button>
+        <button class="cp-btn" onclick="setWithdrawDemo('edge')">未绑支付宝+待抵扣</button>
+        <button class="cp-btn" onclick="openOverlay('modal-reward')">满额奖励说明</button>
+      </div>
+    </div>
+
+    <div class="cp-foot">
+      <a href="HANDOFF.md" target="_blank">开发交付清单 HANDOFF ↗</a>
+      <a href="design-system/design-system.html" target="_blank">设计规范 v2.0 ↗</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  if (location.search.indexOf('pure=1') !== -1) document.body.classList.add('pure-mode');
+
+  var state = {
+    page: 'home',
+    homeMode: 'normal',
+    showSevenBar: false,
+    orderSyncMode: 'multi',
+    showClipCard: true,
+    pastedCycle: 0,
+    alipayBound: true,
+    alipayAcct: '13800138000',
+    alipayName: '张小雨',
+    balance: 128.20,
+    withdrawn: 320.00,
+    clawbackDebt: 0,
+    showRewardBanner: true,
+    orderTab: 'all',
+    ordersEmpty: false,
+    ledgerTab: 'all',
+    ledgerEmpty: false,
+    historyCleared: false,
+    homeMessages: [
+      {
+        type: 'single',
+        time: '今天 14:26',
+        userText: '【淘宝直播】无香型洗衣凝珠 60 颗家庭装\n¥ AB3cD8eF ¥',
+        item: { plat: 'tb', platName: '淘宝直播', img: 'assets/laundry-pods.jpg', coupon: '券 ¥10', title: '无香型洗衣凝珠 60 颗 家庭装 深层洁净不伤衣', priceLbl: '券后价', price: '59.90', rebate: '¥8.20' }
+      }
+    ],
+    orders: [
+      { id: 'DY202612080012-01', time: '2026-12-08 10:26', st: 'pending', stLbl: '已付款', plat: 'dy', platName: '抖音直播', img: 'assets/drip-coffee.jpg', title: '意式挂耳黑咖啡 20 袋 0 蔗糖醇香手冲提神', paid: '39.90', rebateLbl: '预计返', rebate: '¥2.40', offset: 0, actual: 2.40, foot: '待确认收货 · 收货后进入结算', detailNote: '确认收货后将自动进入结算流程，预计到账时间会在收货后更新' },
+      { id: 'TB202612070001-01', time: '2026-12-07 13:20', st: 'pending', stLbl: '已收货', plat: 'tb', platName: '淘宝直播', img: 'assets/laundry-pods.jpg', title: '无香型洗衣凝珠 60 颗 家庭装 深层洁净不伤衣', paid: '59.90', rebateLbl: '返利', rebate: '¥8.20', offset: 0, actual: 8.20, foot: '未结算 · 预计 12 月 14 日 14:00 到账余额', detailNote: '已确认收货，满结算周期后自动入账余额' },
+      { id: 'DY202612060004-01', time: '2026-12-06 18:05', st: 'invalid', stLbl: '已失效', plat: 'dy', platName: '抖音直播', img: 'assets/earbuds.jpg', title: '挂耳式蓝牙耳机 轻量佩戴 运动防汗款', paid: '89.00', rebateLbl: '', rebate: '¥0.00', offset: 0, actual: 0, foot: '返利已失效', detailNote: '返利已失效' },
+      { id: 'TB202611200003-01', time: '2026-11-20 12:10', st: 'settled', stLbl: '已结算', plat: 'tb', platName: '淘宝直播', img: 'assets/laundry-pods.jpg', title: '无香型洗衣凝珠 60 颗 家庭装 深层洁净不伤衣', paid: '59.90', rebateLbl: '已返', rebate: '¥10.00', offset: 6.00, actual: 4.00, foot: '已结算 · 抵扣 ¥6.00，实际入余额 ¥4.00', detailNote: '已结算并自动抵扣部分待抵扣欠款' }
+    ],
+    ledger: [
+      { id: 'WD-DEMO-001', type: 'withdraw', title: '提现申请', subTag: '· 打款失败', desc: '12 月 8 日 14:35 · 打款未成功 · WD-DEMO-001', amt: '-¥120.00', plus: false, failReason: '支付宝账号与实名姓名不匹配', returned: '¥120.00' },
+      { id: 'WD-RET-001', type: 'withdraw', title: '提现退回', subTag: '', desc: '12 月 8 日 14:35 · 关联 WD-DEMO-001', amt: '+¥120.00', plus: true },
+      { id: 'INC-001', type: 'income', title: '返利到账', subTag: '', desc: '12 月 7 日 16:32 · 淘宝商品返利', amt: '+¥8.20', plus: true },
+      { id: 'CLW-001', type: 'clawback', title: '返利扣回', subTag: '', desc: '12 月 6 日 10:15 · 订单返利调整', amt: '-¥3.00', plus: false },
+      { id: 'RWD-001', type: 'income', title: '提现奖励到账', subTag: '', desc: '12 月 5 日 14:21 · 满额提现奖励', amt: '+¥5.00', plus: true }
+    ]
+  };
+
+  function showToast(msg) {
+    var el = document.getElementById('toastEl');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.classList.remove('show'); }, 1800);
+  }
+  function openOverlay(id) { document.getElementById(id).classList.add('show'); }
+  function closeOverlay(id) { document.getElementById(id).classList.remove('show'); }
+  function maskAcct(s) { return s && s.length >= 7 ? s.slice(0,3) + '****' + s.slice(-4) : (s || ''); }
+  function maskName(n) { return n ? '*' + n.slice(1) : ''; }
+
+  function goPage(name) {
+    state.page = name;
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+    document.getElementById('page-' + name).classList.add('active');
+    document.querySelectorAll('[data-nav]').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-nav') === name); });
+    if (name === 'home') renderHome();
+    if (name === 'orders') renderOrders();
+    if (name === 'withdraw') renderWithdraw();
+    if (name === 'history') renderHistory();
+    if (name === 'alipay') {
+      document.getElementById('aliAcctInp').value = state.alipayBound ? state.alipayAcct : '';
+      document.getElementById('aliNameInp').value = state.alipayBound ? state.alipayName : '';
+    }
+  }
+
+  /* v2 输入框清空与手动输入控制 */
+  function syncInputClear() {
+    var inp = document.getElementById('homeInput');
+    var wrap = document.getElementById('homeInputWrap');
+    var clr = document.getElementById('homeInputClear');
+    var has = inp.value.length > 0;
+    wrap.classList.toggle('has-val', has);
+    clr.classList.toggle('show', has);
+    document.getElementById('homePasteBtn').classList.toggle('active', has);
+  }
+  function clearHomeInput() {
+    var inp = document.getElementById('homeInput');
+    inp.value = '';
+    syncInputClear();
+    inp.focus();
+  }
+  function pasteFromClipboardBtn() {
+    var inp = document.getElementById('homeInput');
+    var samples = [
+      '【抖音直播】意式挂耳黑咖啡 20 袋装 0.58 复制打开抖音看看',
+      '【淘宝】无香型洗衣凝珠 60 颗 ¥AB3cD8eF¥'
+    ];
+    inp.value = samples[state.pastedCycle % samples.length];
+    state.pastedCycle++;
+    syncInputClear();
+    showToast('已粘贴剪贴板口令，可点右侧 × 清空或直接查询');
+  }
+  function demoFillInputWithClear() {
+    goPage('home');
+    document.getElementById('homeInput').value = '【淘宝】无香型洗衣凝珠 60 颗 ¥AB3cD8eF¥';
+    syncInputClear();
+  }
+
+  /* v2 剪贴板自动识别卡片 */
+  function dismissClipCard() {
+    state.showClipCard = false;
+    document.getElementById('clipDetectCard').classList.add('hidden');
+  }
+  function toggleClipCard() {
+    goPage('home');
+    state.showClipCard = !state.showClipCard;
+    document.getElementById('clipDetectCard').classList.toggle('hidden', !state.showClipCard);
+  }
+  function queryClipboardCard() {
+    dismissClipCard();
+    document.getElementById('homeInput').value = '【抖音直播】意式挂耳黑咖啡 20 袋 0 蔗糖手冲';
+    syncInputClear();
+    submitHomeQuery();
+  }
+
+  /* v2 首页新订单同步条（极简单行暖金态 · 单笔 / 多笔自适应） */
+  function dismissOrderSync(e) {
+    if (e) e.stopPropagation();
+    state.orderSyncMode = 'none';
+    renderOrderSyncStrip();
+  }
+  function setOrderSyncMode(mode) {
+    goPage('home');
+    state.orderSyncMode = mode;
+    renderOrderSyncStrip();
+  }
+  function renderOrderSyncStrip() {
+    var el = document.getElementById('orderSyncStrip');
+    if (state.orderSyncMode === 'none') {
+      el.classList.add('hidden');
+      return;
+    }
+    el.classList.remove('hidden');
+    var isMulti = state.orderSyncMode === 'multi';
+    el.onclick = function() { openSyncedOrder(); };
+    var countText = isMulti ? '3 笔' : '1 笔';
+    var rebateText = isMulti ? '¥13.60' : '¥2.40';
+    el.innerHTML = '<span class="os-dot"></span>'
+      + '<span class="os-text"><span class="os-st">已付款</span> · 新同步 ' + countText + '订单，预计返 <b class="num">' + rebateText + '</b></span>'
+      + '<span class="os-go">查看 ›</span>'
+      + '<span class="os-sep"></span>'
+      + '<span class="os-close" onclick="dismissOrderSync(event)" title="关闭提示">×</span>';
+  }
+  function openSyncedOrder() {
+    state.orderSyncMode = 'none';
+    state.ordersEmpty = false;
+    goPage('orders');
+    var tabs = document.querySelectorAll('#orderTabs .u-tab');
+    setOrderTab('all', tabs[0]);
+  }
+
+  function prodCardHtml(it) {
+    var logo = it.plat === 'tb' ? 'assets/logo-taobaolive.png' : 'assets/logo-douyin.png';
+    return '<div class="prod-card"><div class="prod-top">'
+      + '<div class="prod-thumb"><img src="' + it.img + '" />' + (it.coupon ? '<div class="coupon-tag num">' + it.coupon + '</div>' : '') + '</div>'
+      + '<div class="prod-meta"><div class="prod-title"><span class="plat-badge ' + it.plat + '"><img src="' + logo + '" />' + it.platName + '</span>' + it.title + '</div>'
+      + '<div class="price-row"><span class="price-left"><span class="price-lbl">' + it.priceLbl + '</span><span class="price-num num"><small>¥</small>' + it.price + '</span></span>'
+      + '<span class="rebate-tag"><span class="rebate-tag-k">预计返</span><span class="rebate-tag-v">' + it.rebate + '</span></span></div></div></div>'
+      + '<div class="card-btns"><button class="card-btn sec" onclick="showToast(\'已复制转链分享口令\')">复制分享</button><button class="card-btn pri" onclick="showToast(\'正在前往直播间领券下单\')">立即下单</button></div></div>';
+  }
+
+  function renderHome() {
+    renderOrderSyncStrip();
+    document.getElementById('clipDetectCard').classList.toggle('hidden', !state.showClipCard);
+    var box = document.getElementById('homeChat');
+    var clearBtn = document.getElementById('btnClearHome');
+    if (state.homeMode === 'empty' || state.homeMessages.length === 0) {
+      clearBtn.classList.add('disabled');
+      box.innerHTML = '<div class="emo-wrap">'
+        + '<div class="emo-hero"><div class="emo-title">直播商品，先找喵酱查返利</div><div class="emo-sub">别急着直接拍，把口令发给喵酱省一笔</div></div>'
+        + '<div class="emo-peek-row"><img class="emo-peek-img" src="assets/miaoj/02-home-welcome.png" /></div>'
+        + '<div class="emo-card">'
+        + '<div class="emo-step"><div class="emo-step-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></div><div><div class="emo-step-t">复制直播间商品口令</div><div class="emo-step-d">在抖音或淘宝直播间，点分享复制商品口令</div></div></div>'
+        + '<div class="emo-step"><div class="emo-step-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></div><div><div class="emo-step-t">一键查剪贴板或手动输入</div><div class="emo-step-d">下方识别到商品可直接查，也能在输入框自由输入</div></div></div>'
+        + '<div class="emo-step"><div class="emo-step-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20 6L9 17l-5-5"/></svg></div><div><div class="emo-step-t">按提示下单，坐等返利</div><div class="emo-step-d">订单同步后首页即时提醒，随时查看结算进度</div></div></div>'
+        + '</div><div class="emo-btns"><div class="emo-btn sec" onclick="openOverlay(\'modal-tutorial\')">查看使用教程</div><div class="emo-btn pri" onclick="queryClipboardCard()">试查一个商品</div></div></div>';
+      return;
+    }
+    clearBtn.classList.remove('disabled');
+    var html = state.showSevenBar ? '<div class="seven-bar" onclick="goPage(\'history\')">仅展示近 7 天消息 · 更多请查看查询记录 ›</div>' : '';
+    state.homeMessages.forEach(function(m) {
+      if (m.time) html += '<div class="chat-time num">' + m.time + '</div>';
+      html += '<div class="msg-right"><div class="' + (m.long ? 'user-bubble clamp' : 'user-bubble') + '" onclick="this.classList.toggle(\'clamp\')">' + m.userText.replace(/\n/g, '<span class="code-line">') + (m.userText.indexOf('\n') > -1 ? '</span>' : '') + '</div></div>';
+      if (m.type === 'loading') {
+        html += '<div class="msg-left"><div class="bot-avatar"><img src="assets/miaoj/01-avatar.png" /></div><div class="loading-bubble"><img src="assets/miaoj/06-loading-search.png" /><span>喵酱正在找隐藏券和返利…</span></div></div>';
+      } else if (m.type === 'single') {
+        html += '<div class="msg-left"><div class="bot-avatar"><img src="assets/miaoj/01-avatar.png" /></div>' + prodCardHtml(m.item) + '</div>';
+      } else if (m.type === 'multi') {
+        m.items.forEach(function(it, i) { html += '<div class="msg-left"><div class="seq-badge num">' + (i + 1) + '</div>' + prodCardHtml(it) + '</div>'; });
+      }
+    });
+    box.innerHTML = html;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function submitHomeQuery() {
+    var inp = document.getElementById('homeInput');
+    var val = inp.value.trim();
+    if (!val) { showToast('请输入或粘贴商品口令后再查询'); inp.focus(); return; }
+    state.homeMode = 'normal'; state.historyCleared = false;
+    inp.value = ''; syncInputClear();
+    var isDy = val.indexOf('抖音') > -1 || val.indexOf('咖啡') > -1;
+    state.homeMessages.push({ type: 'loading', time: '刚刚', userText: val });
+    renderHome();
+    setTimeout(function() {
+      state.homeMessages.pop();
+      state.homeMessages.push({
+        type: 'single', time: '', userText: val,
+        item: isDy
+          ? { plat: 'dy', platName: '抖音直播', img: 'assets/drip-coffee.jpg', coupon: '券 ¥15', title: '意式挂耳黑咖啡 20 袋 0 蔗糖醇香手冲提神', priceLbl: '券后价', price: '39.90', rebate: '¥2.40' }
+          : { plat: 'tb', platName: '淘宝直播', img: 'assets/laundry-pods.jpg', coupon: '券 ¥10', title: '无香型洗衣凝珠 60 颗 家庭装 深层洁净不伤衣', priceLbl: '券后价', price: '59.90', rebate: '¥8.20' }
+      });
+      renderHome();
+    }, 520);
+  }
+
+  function setHomeDemo(mode) {
+    goPage('home');
+    if (mode === 'empty') { state.homeMode = 'empty'; }
+    else if (mode === 'multi') {
+      state.homeMode = 'normal';
+      state.homeMessages = [{
+        type: 'multi', time: '今天 14:30', long: true,
+        userText: '帮我查这两件直播间商品（点击气泡可展开/收起）：【淘宝】无香型洗衣凝珠 60 颗 ¥AB3cD8eF¥ 以及 【抖音】挂耳式蓝牙耳机 0.58 复制打开抖音看看',
+        items: [
+          { plat: 'tb', platName: '淘宝直播', img: 'assets/laundry-pods.jpg', coupon: '券 ¥10', title: '无香型洗衣凝珠 60 颗 家庭装 深层洁净不伤衣', priceLbl: '券后价', price: '59.90', rebate: '¥8.20' },
+          { plat: 'dy', platName: '抖音直播', img: 'assets/earbuds.jpg', coupon: '', title: '挂耳式蓝牙耳机 轻量佩戴 运动防汗款', priceLbl: '参考价', price: '89.00', rebate: '¥3.00' }
+        ]
+      }];
+    }
+    renderHome();
+  }
+
+  function confirmClearAllHistory() {
+    closeOverlay('sheet-clear');
+    state.homeMessages = []; state.homeMode = 'empty'; state.historyCleared = true;
+    renderHome();
+    showToast('已清空主页对话及最近 30 天查询记录');
+  }
+
+  /* ==================== 我的订单（全改「实付款」+ 模糊待确认收货文案） ==================== */
+  function setOrderTab(t, el) {
+    state.orderTab = t;
+    document.querySelectorAll('#orderTabs .u-tab').forEach(function(x){ x.classList.remove('active'); });
+    if (el) el.classList.add('active');
+    renderOrders();
+  }
+  function clearOrderSearch() { document.getElementById('orderSearch').value = ''; renderOrders(); }
+  function renderOrders() {
+    var kw = document.getElementById('orderSearch').value.trim().toLowerCase();
+    document.getElementById('orderSearchClr').classList.toggle('show', kw.length > 0);
+    var box = document.getElementById('ordersList');
+    if (state.ordersEmpty) {
+      box.innerHTML = '<div class="empty-stage"><img src="assets/miaoj/07-empty-orders.png" /><div class="empty-title">还没有返利订单哦</div><div class="empty-desc">去首页发口令查券并下单，确认收货进入结算后返利就会到这里来</div><button class="empty-btn pri" onclick="goPage(\'home\')">去查返利</button></div>';
+      return;
+    }
+    var list = state.orders.filter(function(o) {
+      return (state.orderTab === 'all' || o.st === state.orderTab) && (!kw || o.id.toLowerCase().indexOf(kw) > -1 || o.title.toLowerCase().indexOf(kw) > -1);
+    });
+    if (list.length === 0) {
+      box.innerHTML = '<div class="empty-stage"><img src="assets/miaoj/06-loading-search.png" style="height:120px" /><div class="empty-title">没找到相关订单</div><div class="empty-desc">换个商品关键词或核对订单号试试吧</div>' + (kw ? '<button class="empty-btn sec" onclick="clearOrderSearch()">清空搜索</button>' : '') + '<div class="empty-tip-pill">提示：仅通过本小程序转链下单的订单才会自动同步</div></div>';
+      return;
+    }
+    box.innerHTML = list.map(function(o) {
+      var logo = o.plat === 'tb' ? 'assets/logo-taobaolive.png' : 'assets/logo-douyin.png';
+      var rbHtml = o.st === 'invalid'
+        ? '<span style="font-size:12px;color:#8D8588;font-weight:600" class="num">返利 ¥0.00</span>'
+        : '<span class="rebate-tag ' + (o.st === 'settled' ? 'done' : '') + '"><span class="rebate-tag-k">' + o.rebateLbl + '</span><span class="rebate-tag-v">' + o.rebate + '</span></span>';
+      return '<div class="ord-card">'
+        + '<div class="ord-top"><span class="ord-time num">' + o.time + '</span><span class="ord-st ' + o.st + '">' + o.stLbl + '</span></div>'
+        + '<div class="ord-mid"><div class="ord-thumb"><img src="' + o.img + '" /></div><div class="ord-info">'
+        + '<div class="ord-title"><span class="plat-badge ' + o.plat + '"><img src="' + logo + '" />' + o.platName + '</span>' + o.title + '</div>'
+        + '<div class="ord-no-row num"><span>订单号 ' + o.id + '</span><span class="ord-copy" onclick="showToast(\'已复制订单号 ' + o.id + '\')">复制</span></div>'
+        + '<div class="ord-price-row"><span class="ord-paid num">实付款<strong>¥' + o.paid + '</strong></span>' + rbHtml + '</div>'
+        + '</div></div>'
+        + '<div class="ord-bot num"><span>' + o.foot + '</span><span class="ord-detail-link" onclick="openOrderDetail(\'' + o.id + '\')">详情 ›</span></div>'
+        + '</div>';
+    }).join('');
+  }
+
+  function openOrderDetail(id) {
+    var o = state.orders.find(function(x){ return x.id === id; }) || state.orders[0];
+    var logo = o.plat === 'tb' ? 'assets/logo-taobaolive.png' : 'assets/logo-douyin.png';
+    var offsetRows = o.offset > 0
+      ? '<div class="kv"><span class="kv-k">自动抵扣待抵扣欠款</span><span class="kv-v warn">-¥' + o.offset.toFixed(2) + '</span></div>'
+        + '<div class="kv"><span class="kv-k">实际入账可提现余额</span><span class="kv-v ok">+¥' + o.actual.toFixed(2) + '</span></div>'
+      : '<div class="kv"><span class="kv-k">结算说明</span><span class="kv-v" style="font-weight:500;font-size:12px;text-align:right;max-width:205px">' + o.detailNote + '</span></div>';
+    document.getElementById('orderDetailBody').innerHTML = '<div class="sh-head"><div class="sh-title">订单与结算明细</div><div class="sh-close" onclick="closeOverlay(\'sheet-order-detail\')">×</div></div>'
+      + '<div style="display:flex;gap:10px;padding:10px;border-radius:12px;background:#FAF8F9;border:0.5px solid #F0E8EB;margin-bottom:11px"><img src="' + o.img + '" style="width:52px;height:52px;border-radius:8px;object-fit:cover" /><div><div style="font-size:12.5px;font-weight:600;line-height:1.4"><span class="plat-badge ' + o.plat + '"><img src="' + logo + '" />' + o.platName + '</span>' + o.title + '</div><div style="font-size:11px;color:#8A8185;margin-top:4px" class="num">订单号 ' + o.id + '</div></div></div>'
+      + '<div class="kv-box num">'
+      + '<div class="kv"><span class="kv-k">订单状态</span><span class="kv-v">' + o.stLbl + '</span></div>'
+      + '<div class="kv"><span class="kv-k">实付款</span><span class="kv-v">¥' + o.paid + '</span></div>'
+      + '<div class="kv"><span class="kv-k">本单返利金额</span><span class="kv-v">' + o.rebate + '</span></div>'
+      + offsetRows + '</div>'
+      + '<button class="sh-btn sec" style="width:100%" onclick="closeOverlay(\'sheet-order-detail\')">关闭</button>';
+    openOverlay('sheet-order-detail');
+  }
+  function setOrdersDemo(mode) { goPage('orders'); state.ordersEmpty = (mode === 'empty'); renderOrders(); }
+
+  /* 提现与查询记录（沿用定稿） */
+  function renderWithdraw() {
+    document.getElementById('wdBalance').textContent = state.balance.toFixed(2);
+    document.getElementById('wdWithdrawn').textContent = state.withdrawn.toFixed(2);
+    document.getElementById('wdClawbackBar').classList.toggle('show', state.clawbackDebt > 0);
+    document.getElementById('wdRewardBanner').classList.toggle('hidden', !state.showRewardBanner);
+    var aliDisp = document.getElementById('wdAlipayDisplay'), aliAct = document.getElementById('wdAlipayAction');
+    if (state.alipayBound) { aliDisp.innerHTML = '<span class="alipay-ico">支</span>支付宝 <span class="num" style="font-weight:500;color:#4E464A">' + maskAcct(state.alipayAcct) + '</span>'; aliAct.textContent = '设置 ›'; aliAct.classList.remove('em'); }
+    else { aliDisp.innerHTML = '<span class="alipay-ico">支</span><span style="color:#7C7377;font-weight:500">暂未设置支付宝收款账户</span>'; aliAct.textContent = '去设置 ›'; aliAct.classList.add('em'); }
+    updateWithdrawHint(); renderLedger();
+  }
+  function fillAllWithdraw() { if (state.balance < 1) { showToast('当前可提现余额不足 ¥1.00'); return; } document.getElementById('wdAmount').value = state.balance.toFixed(2); updateWithdrawHint(); }
+  function updateWithdrawHint() {
+    var v = parseFloat(document.getElementById('wdAmount').value), hint = document.getElementById('wdHint'), btn = document.getElementById('wdSubmitBtn');
+    hint.classList.remove('hit');
+    if (!state.alipayBound || state.balance < 1) { btn.classList.add('disabled'); hint.textContent = !state.alipayBound ? '需先设置支付宝收款账户，且可提现余额满 ¥1.00' : '满 ¥1.00 可提现，先去查一单攒攒返利吧'; return; }
+    btn.classList.remove('disabled');
+    if (!isNaN(v) && v >= 100 && v <= state.balance && state.showRewardBanner) { hint.classList.add('hit'); hint.textContent = '预计支付宝到账 ¥' + v.toFixed(2) + '，成功后另奖 ¥' + (v >= 200 ? '12.00' : '5.00') + ' 到余额'; }
+    else hint.textContent = '提现至已设置的支付宝账户';
+  }
+  function tryOpenWithdrawConfirm() {
+    if (!state.alipayBound) { showToast('请先设置支付宝收款账户'); goPage('alipay'); return; }
+    var v = parseFloat(document.getElementById('wdAmount').value);
+    if (isNaN(v) || v < 1 || v > state.balance) { showToast('请输入有效提现金额'); return; }
+    document.getElementById('wdConfirmKv').innerHTML = '<div class="kv"><span class="kv-k">收款支付宝</span><span class="kv-v">' + maskAcct(state.alipayAcct) + '（' + maskName(state.alipayName) + '）</span></div><div class="kv"><span class="kv-k">扣减可提现余额</span><span class="kv-v">¥' + v.toFixed(2) + '</span></div><div class="kv"><span class="kv-k">预计支付宝到账</span><span class="kv-v em">¥' + v.toFixed(2) + '</span></div>';
+    var rwEl = document.getElementById('wdConfirmReward');
+    if (v >= 100 && state.showRewardBanner) { rwEl.style.display = 'block'; rwEl.textContent = '★ 本次已达满额门槛，提现成功后另奖 ¥' + (v >= 200 ? '12.00' : '5.00') + ' 至余额'; }
+    else rwEl.style.display = 'none';
+    openOverlay('sheet-wd-confirm');
+  }
+  function confirmSubmitWithdraw() {
+    var v = parseFloat(document.getElementById('wdAmount').value);
+    state.balance = Math.max(0, +(state.balance - v).toFixed(2));
+    state.ledger.unshift({ id: 'WD-NEW-' + Math.floor(Math.random()*900+100), type: 'withdraw', title: '提现申请', subTag: '· 审核中', desc: '刚刚提交 · 审核中', amt: '-¥' + v.toFixed(2), plus: false });
+    document.getElementById('wdAmount').value = '';
+    closeOverlay('sheet-wd-confirm'); renderWithdraw(); showToast('提现申请已提交，当前状态：审核中');
+  }
+  function setLedgerTab(t) { state.ledgerTab = t; document.querySelectorAll('#ledgerTabs .l-tab').forEach(function(x){ x.classList.toggle('active', x.getAttribute('data-t') === t); }); renderLedger(); }
+  function renderLedger() {
+    var box = document.getElementById('ledgerList');
+    if (state.ledgerEmpty) { box.innerHTML = '<div class="ledger-empty"><img src="assets/miaoj/08-empty-history.png" /><div style="font-size:13px;font-weight:700;color:#3D3437">暂无账户流水记录</div></div>'; return; }
+    var rows = state.ledger.filter(function(r){ return state.ledgerTab === 'all' || r.type === state.ledgerTab; });
+    box.innerHTML = rows.map(function(r){ return '<div class="ledger-row" onclick="openLedgerDetail(\'' + r.id + '\')"><div><div class="lr-t">' + r.title + (r.subTag ? '<small>' + r.subTag + '</small>' : '') + '</div><div class="lr-d num">' + r.desc + '</div></div><div class="lr-amt ' + (r.plus ? 'plus' : 'minus') + ' num">' + r.amt + '</div></div>'; }).join('');
+  }
+  function openLedgerDetail(id) {
+    var r = state.ledger.find(function(x){ return x.id === id; }) || state.ledger[0];
+    var extra = r.failReason ? '<div style="background:#FFF8EB;border:0.5px solid #F3E0BE;border-radius:11px;padding:10px 12px;margin-bottom:12px"><div style="font-size:12px;font-weight:700;color:#9A5C12;margin-bottom:3px">失败原因：' + r.failReason + '</div><div style="font-size:11.5px;color:#8A6128;line-height:1.5">本金 ' + r.returned + ' 已原路退回小程序账户，当日次数与奖励资格已同步释放。</div></div>' : '';
+    document.getElementById('ledgerDetailBody').innerHTML = '<div class="sh-head"><div class="sh-title">流水与提现详情</div><div class="sh-close" onclick="closeOverlay(\'sheet-ledger-detail\')">×</div></div>' + extra + '<div class="kv-box num"><div class="kv"><span class="kv-k">流水单号</span><span class="kv-v">' + r.id + '</span></div><div class="kv"><span class="kv-k">变动金额</span><span class="kv-v ' + (r.plus ? 'ok' : '') + '">' + r.amt + '</span></div><div class="kv"><span class="kv-k">记录说明</span><span class="kv-v" style="font-weight:500;font-size:12px">' + r.desc + '</span></div></div><button class="sh-btn ' + (r.failReason ? 'pri' : 'sec') + '" style="width:100%" onclick="closeOverlay(\'sheet-ledger-detail\')' + (r.failReason ? ';goPage(\'alipay\')' : '') + '">' + (r.failReason ? '去核对支付宝账户' : '关闭') + '</button>';
+    openOverlay('sheet-ledger-detail');
+  }
+  function setWithdrawDemo(mode) { goPage('withdraw'); if (mode === 'edge') { state.balance = 0; state.withdrawn = 45; state.clawbackDebt = 6; state.alipayBound = false; state.ledgerEmpty = true; state.showRewardBanner = false; } else { state.balance = 128.20; state.withdrawn = 320; state.clawbackDebt = 0; state.alipayBound = true; state.ledgerEmpty = false; state.showRewardBanner = true; } renderWithdraw(); }
+  function saveAlipayAccount() { var a = document.getElementById('aliAcctInp').value.trim(), n = document.getElementById('aliNameInp').value.trim(); if (!a || !n) { showToast('请完整填写支付宝账号与真实姓名'); return; } state.alipayAcct = a; state.alipayName = n; state.alipayBound = true; showToast('收款账户已保存'); goPage('withdraw'); }
+  function clearHistSearch() { document.getElementById('histSearch').value = ''; renderHistory(); }
+  function renderHistory() {
+    var kw = document.getElementById('histSearch').value.trim().toLowerCase();
+    document.getElementById('histSearchClr').classList.toggle('show', kw.length > 0);
+    var box = document.getElementById('historyList');
+    if (state.historyCleared) { box.innerHTML = '<div class="empty-stage"><img src="assets/miaoj/08-empty-history.png" /><div class="empty-title">最近 30 天还没有查询记录</div><div class="empty-desc">复制抖音或淘宝直播间商品口令，回首页发给喵酱立刻查券</div><button class="empty-btn pri" onclick="goPage(\'home\')">去首页查返利</button></div>'; return; }
+    var items = [
+      { time: '12 月 4 日 19:08', q: '抖音运动耳机商品口令', it: { plat: 'dy', platName: '抖音直播', img: 'assets/earbuds.jpg', coupon: '', title: '挂耳式蓝牙耳机 轻量佩戴 运动防汗款', priceLbl: '参考价', price: '89.00', rebate: '¥3.00' } },
+      { time: '今天 14:26', q: '【淘宝】无香型洗衣凝珠 60 颗家庭装 ¥ AB3cD8eF ¥', it: { plat: 'tb', platName: '淘宝直播', img: 'assets/laundry-pods.jpg', coupon: '券 ¥10', title: '无香型洗衣凝珠 60 颗 家庭装 深层洁净不伤衣', priceLbl: '券后价', price: '59.90', rebate: '¥8.20' } }
+    ].filter(function(x){ return !kw || x.q.toLowerCase().indexOf(kw) > -1 || x.it.title.toLowerCase().indexOf(kw) > -1; });
+    box.innerHTML = items.length ? items.map(function(x){ return '<div class="chat-time num">' + x.time + '</div><div class="msg-right"><div class="user-bubble">' + x.q + '</div></div><div class="msg-left"><div class="bot-avatar"><img src="assets/miaoj/01-avatar.png" /></div>' + prodCardHtml(x.it) + '</div>'; }).join('') : '<div class="empty-stage"><img src="assets/miaoj/06-loading-search.png" style="height:120px" /><div class="empty-title">没有找到相关查询记录</div><button class="empty-btn sec" onclick="clearHistSearch()">清空搜索</button></div>';
+  }
+
+  // 支持 URL hash 快捷定位截图/预览（#orders / #home-typed）
+  renderHome();
+  if (location.hash === '#orders') { goPage('orders'); }
+  if (location.hash === '#orders-pending') { goPage('orders'); setOrderTab('pending', document.querySelectorAll('#orderTabs .u-tab')[1]); }
+  if (location.hash === '#home-typed') { demoFillInputWithClear(); }
+  if (location.hash === '#home-single') { setOrderSyncMode('single'); demoFillInputWithClear(); }
+</script>
+</body>
+</html>
