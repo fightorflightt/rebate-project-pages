@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>芝麻知妈 · 呆萌价｜需求管理工作台</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #18181b;
+    --muted: #64748b;
+    --line: #e5e7eb;
+    --line-soft: #f1f5f9;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --success: #16a34a;
+    --success-soft: #f0fdf4;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, .05), 0 1px 2px rgba(15, 23, 42, .04);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  /* Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(255, 255, 255, .94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 20px;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: #fff; font-weight: 700; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+  .mode-pill {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .mode-local { background: var(--success-soft); color: var(--success); border-color: #bbf7d0; }
+  .mode-static { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
+
+  /* Global smart search */
+  .global-search-wrap {
+    flex: 1; min-width: 210px; max-width: 340px; position: relative;
+  }
+  .global-search {
+    width: 100%; padding: 8px 34px 8px 32px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: #f8fafc; font-size: 13px; outline: none; transition: .15s;
+  }
+  .global-search:focus { background: #fff; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 13px; }
+  .search-clear {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    border: none; background: transparent; color: var(--muted); cursor: pointer; display: none; font-size: 15px;
+  }
+  .search-popover {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, .14);
+    max-height: 70vh; overflow-y: auto; display: none; z-index: 60; padding: 10px;
+  }
+  .search-popover.open { display: block; }
+  .sp-sec { margin-bottom: 10px; }
+  .sp-sec-title { font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 6px; text-transform: uppercase; }
+  .sp-item {
+    padding: 7px 8px; border-radius: 6px; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+  }
+  .sp-item:hover { background: var(--line-soft); }
+  .sp-item-main { font-weight: 600; color: var(--text); }
+  .sp-item-sub { font-size: 11px; color: var(--muted); }
+
+  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line);
+    background: #fff; color: var(--text); font-size: 12px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: .12s;
+  }
+  .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-danger { color: var(--danger); border-color: #fecaca; background: #fff; }
+  .btn-danger:hover { background: var(--danger-soft); }
+  .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+  /* Tabs & KPIs */
+  .container { max-width: 1520px; margin: 0 auto; padding: 16px 20px 48px; }
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px; margin-bottom: 16px;
+  }
+  .kpi-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 12px 14px; box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .kpi-val { font-size: 22px; font-weight: 800; margin-top: 2px; letter-spacing: -.02em; }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .nav-tabs {
+    display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .nav-tab {
+    padding: 9px 14px; border: none; background: transparent; cursor: pointer;
+    font-size: 13px; font-weight: 600; color: var(--muted);
+    border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .tab-count {
+    font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+    background: #eef2f7; color: #475569;
+  }
+  .nav-tab.active .tab-count { background: var(--primary-soft); color: var(--primary); }
+
+  /* Filter bar */
+  .toolbar {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 10px 12px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; box-shadow: var(--shadow);
+  }
+  .select, .input {
+    padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px;
+    background: #fff; font-size: 12px; color: var(--text); outline: none;
+  }
+  .select:focus, .input:focus { border-color: var(--primary); }
+
+  /* Table */
+  .table-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    overflow-x: auto; box-shadow: var(--shadow);
+  }
+  table { width: 100%; border-collapse: collapse; min-width: 1060px; }
+  th {
+    text-align: left; font-size: 11px; font-weight: 700; color: var(--muted);
+    background: #f8fafc; padding: 10px 10px; border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  td {
+    padding: 9px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top;
+  }
+  tr:hover td { background: #fafcff; }
+  .req-id { font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); font-weight: 700; }
+  .req-title {
+    font-weight: 600; color: var(--text); cursor: pointer; max-width: 340px;
+    word-break: break-word; display: -webkit-box; -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .req-title:hover { color: var(--primary); }
+  .req-note-preview { font-size: 11px; color: var(--muted); margin-top: 3px; max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 5px;
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .b-theme { background: #f1f5f9; color: #334155; }
+  .b-prod { background: #eff6ff; color: #1d4ed8; margin-right: 3px; margin-bottom: 2px; }
+  .b-plat { background: #f3f4f6; color: #4b5563; }
+  .b-ver { background: #eef2ff; color: #4338ca; font-family: ui-monospace, monospace; margin-right: 3px; margin-bottom: 2px; }
+  .b-p-高 { background: var(--danger-soft); color: var(--danger); }
+  .b-p-中 { background: var(--warn-soft); color: var(--warn); }
+  .b-p-低 { background: #f1f5f9; color: #64748b; }
+
+  .s-开发中 { background: #dbeafe; color: #1d4ed8; }
+  .s-测试中 { background: #fef3c7; color: #b45309; }
+  .s-待开发 { background: #f3e8ff; color: #7e22ce; }
+  .s-设计中 { background: #e0e7ff; color: #4338ca; }
+  .s-已上线 { background: #dcfce7; color: #15803d; }
+  .s-暂搁置 { background: #f1f5f9; color: #64748b; }
+  .s-需求池 { background: #ffedd5; color: #c2410c; }
+
+  .inline-select {
+    border: 1px solid transparent; border-radius: 5px; padding: 2px 5px;
+    font-size: 11px; font-weight: 700; cursor: pointer; outline: none;
+  }
+  .inline-select:hover { border-color: #cbd5e1; }
+
+  .task-chip {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 11px;
+    padding: 2px 6px; border-radius: 5px; background: #f8fafc; border: 1px solid var(--line);
+    margin: 0 4px 4px 0; white-space: nowrap;
+  }
+  .task-chip a { color: var(--primary); text-decoration: none; font-weight: 700; }
+  .task-chip a:hover { text-decoration: underline; }
+  .zt-miss { color: #b45309; font-size: 10px; }
+  .dates-col { font-size: 11px; color: var(--muted); white-space: nowrap; line-height: 1.6; }
+  .dates-col b { color: var(--text); font-weight: 600; }
+
+  /* Platform quick pills */
+  .plat-pills {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .plat-pill {
+    padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: #fff; color: var(--muted); font-size: 12px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: .12s;
+  }
+  .plat-pill:hover { border-color: #93c5fd; color: var(--text); }
+  .plat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .plat-pill.active .tab-count { background: rgba(255,255,255,.22); color: #fff; }
+  .group-table-wrap { margin-bottom: 14px; }
+  .group-table-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 14px; background: #f8fafc; border-bottom: 1px solid var(--line);
+    font-weight: 700; font-size: 13px;
+  }
+  .theme-group {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    margin-bottom: 12px; overflow: hidden; box-shadow: var(--shadow);
+  }
+  .theme-group-hdr {
+    background: #f8fafc; padding: 10px 14px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .theme-group-title { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .pool-row {
+    padding: 10px 14px; border-bottom: 1px solid var(--line-soft);
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .pool-row:last-child { border-bottom: none; }
+  .pool-row:hover { background: #fafcff; }
+  .pool-body { flex: 1; min-width: 0; }
+  .pool-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* Workload & Version cards */
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px; box-shadow: var(--shadow);
+  }
+  .dev-card { cursor: pointer; transition: .15s; }
+  .dev-card:hover { border-color: #93c5fd; transform: translateY(-1px); }
+  .dev-card.selected { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
+  .dev-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .dev-name { font-size: 15px; font-weight: 700; }
+  .stat-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .bar-track { height: 7px; background: #eef2f7; border-radius: 999px; overflow: hidden; margin: 10px 0 6px; display: flex; }
+  .bar-seg-dev { background: #2563eb; }
+  .bar-seg-test { background: #f59e0b; }
+  .bar-seg-todo { background: #8b5cf6; }
+  .bar-seg-design { background: #94a3b8; }
+  .bar-seg-done { background: #16a34a; }
+
+  /* Memo & PRD cards */
+  .memo-content { white-space: pre-wrap; font-size: 13px; color: var(--text); margin-top: 8px; line-height: 1.65; }
+  .prd-link { color: var(--primary); font-weight: 600; text-decoration: none; word-break: break-all; }
+  .prd-link:hover { text-decoration: underline; }
+
+  /* Drawer & Modal */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, .35);
+    display: none; z-index: 80; justify-content: flex-end;
+  }
+  .overlay.open { display: flex; }
+  .overlay.center { align-items: center; justify-content: center; }
+  .drawer {
+    width: 540px; max-width: 96vw; height: 100vh; background: #fff;
+    box-shadow: -8px 0 30px rgba(15, 23, 42, .15); display: flex; flex-direction: column;
+  }
+  .modal-box {
+    width: 560px; max-width: 94vw; max-height: 88vh; background: #fff;
+    border-radius: 12px; box-shadow: 0 20px 50px rgba(15, 23, 42, .2);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .panel-hdr {
+    padding: 14px 18px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-hdr h3 { margin: 0; font-size: 15px; }
+  .panel-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+  .panel-ftr {
+    padding: 12px 18px; border-top: 1px solid var(--line);
+    display: flex; justify-content: flex-end; gap: 8px; background: #f8fafc;
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .field input, .field select, .field textarea {
+    padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px;
+    font-size: 13px; font-family: inherit; outline: none;
+  }
+  .field textarea { min-height: 84px; resize: vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 120;
+    background: #18181b; color: #fff; padding: 10px 16px; border-radius: 8px;
+    font-size: 12px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.22);
+    opacity: 0; pointer-events: none; transition: .2s;
+  }
+  .toast.show { opacity: 1; }
+  .empty { text-align: center; color: var(--muted); padding: 36px 16px; }
+  .local-only { display: inline-flex; }
+  body.is-static .local-only { display: none !important; }
+  .pre-box {
+    background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px;
+    font-family: ui-monospace, monospace; font-size: 12px; white-space: pre-wrap;
+    max-height: 360px; overflow-y: auto; line-height: 1.55;
+  }
+  /* Images & Lightbox */
+  .img-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 1px 6px; border-radius: 5px; font-size: 11px; font-weight: 700;
+    background: #fef3c7; color: #b45309; cursor: pointer; margin-left: 4px;
+    border: 1px solid #fde68a; vertical-align: middle;
+  }
+  .img-badge:hover { background: #fde68a; }
+  .img-dropzone {
+    border: 1.5px dashed #cbd5e1; border-radius: 8px; padding: 12px;
+    background: #f8fafc; text-align: center; color: var(--muted);
+    font-size: 12px; cursor: pointer; transition: .15s; margin-bottom: 8px;
+  }
+  .img-dropzone:hover, .img-dropzone.dragover {
+    border-color: var(--primary); background: var(--primary-soft); color: var(--primary);
+  }
+  .img-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px;
+  }
+  .img-thumb-wrap {
+    position: relative; border-radius: 7px; overflow: hidden;
+    border: 1px solid var(--line); aspect-ratio: 1 / 1; background: #f1f5f9;
+  }
+  .img-thumb-wrap img {
+    width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; display: block;
+  }
+  .img-del-btn {
+    position: absolute; top: 3px; right: 3px; width: 20px; height: 20px;
+    border-radius: 999px; border: none; background: rgba(15,23,42,.72); color: #fff;
+    font-size: 12px; line-height: 20px; text-align: center; cursor: pointer; padding: 0;
+  }
+  .img-del-btn:hover { background: var(--danger); }
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, .86);
+    display: none; z-index: 150; align-items: center; justify-content: center; flex-direction: column; padding: 24px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 92vw; max-height: 82vh; border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,.5); background: #fff;
+  }
+  .lightbox-bar {
+    margin-top: 12px; display: flex; align-items: center; gap: 12px; color: #e2e8f0; font-size: 13px; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-logo">需</div>
+    <div>
+      <div class="brand-title">芝麻知妈 · 呆萌价 需求工作台</div>
+    </div>
+    <span id="modeBadge" class="mode-pill mode-local">本地全能版 · 直连数据库</span>
+    <span id="genTime" style="font-size:11px;color:var(--muted);"></span>
+  </div>
+
+  <div class="global-search-wrap">
+    <span class="search-icon">🔍</span>
+    <input id="globalSearch" class="global-search" type="text" placeholder="随时搜需求、版本号(5.3.5)、开发(罗振达)或规则备忘(抖音服务费)..." />
+    <button id="searchClear" class="search-clear" title="清空">×</button>
+    <div id="searchPopover" class="search-popover"></div>
+  </div>
+
+  <div class="top-actions local-only">
+    <button class="btn btn-primary" onclick="openAddModal('总表')">+ 新增需求</button>
+    <button class="btn" onclick="openAddModal('需求池')">+ 丢需求池</button>
+    <button class="btn" onclick="openMemoModal()">+ 记备忘</button>
+    <button class="btn" onclick="syncZentao()">🔄 同步禅道</button>
+    <button id="shareBtn" class="btn btn-primary" style="background:#0f766e;border-color:#0f766e" onclick="shareStaticPage()">🔗 分享只读页</button>
+    <button class="btn" onclick="exportCsv()">📥 导出 CSV</button>
+  </div>
+</div>
+
+<div class="container">
+  <div id="kpiRow" class="kpi-row"></div>
+
+  <div class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" data-tab="master">需求总表 <span class="tab-count" id="cntMaster">0</span></button>
+    <button class="nav-tab" data-tab="pool">需求池（按主题） <span class="tab-count" id="cntPool">0</span></button>
+    <button class="nav-tab" data-tab="workload">6 人负载与追踪 <span class="tab-count" id="cntDev">6</span></button>
+    <button class="nav-tab" data-tab="versions">版本发版进度 <span class="tab-count" id="cntVer">0</span></button>
+    <button class="nav-tab" data-tab="memos">说明备忘库 <span class="tab-count" id="cntMemo">0</span></button>
+    <button class="nav-tab" data-tab="prds">PRD 文档库 <span class="tab-count" id="cntPrd">0</span></button>
+  </div>
+
+  <div id="tabContent"></div>
+</div>
+
+<!-- Edit / Detail Drawer -->
+<div id="drawerOverlay" class="overlay" onclick="if(event.target===this) closeDrawer()">
+  <div class="drawer">
+    <div class="panel-hdr">
+      <h3 id="drawerTitle">需求详情</h3>
+      <button class="btn btn-sm" onclick="closeDrawer()">关闭</button>
+    </div>
+    <div id="drawerBody" class="panel-body"></div>
+    <div id="drawerFooter" class="panel-ftr"></div>
+  </div>
+</div>
+
+<!-- Modal (Add / Promote / Merge / Memo / PRD / Zentao) -->
+<div id="modalOverlay" class="overlay center" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <div class="panel-hdr">
+      <h3 id="modalTitle">操作</h3>
+      <button class="btn btn-sm" onclick="closeModal()">关闭</button>
+    </div>
+    <div id="modalBody" class="panel-body"></div>
+    <div id="modalFooter" class="panel-ftr"></div>
+  </div>
+</div>
+
+<div id="lightbox" class="lightbox" onclick="if(event.target===this) closeLightbox()">
+  <img id="lightboxImg" src="" alt="需求截图预览" />
+  <div class="lightbox-bar">
+    <button class="btn btn-sm" onclick="stepLightbox(-1)">◀ 上一张</button>
+    <span id="lightboxCounter">1 / 1</span>
+    <button class="btn btn-sm" onclick="stepLightbox(1)">下一张 ▶</button>
+    <button class="btn btn-sm" onclick="closeLightbox()">关闭 (Esc)</button>
+  </div>
+</div>
+
+<datalist id="platOptions">
+  <option value="APP"></option>
+  <option value="H5"></option>
+  <option value="小程序"></option>
+  <option value="后台"></option>
+  <option value="其他"></option>
+</datalist>
+<div id="toast" class="toast"></div>
+
+<script>
+window.__STATIC_DATA__ = {"generated_at": "2026-12-14 16:50", "requirements": [{"id": 108, "title": "芝麻-批量转链h5", "products": "芝麻知妈", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "转链", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 107, "title": "直播返利小程序：抖音淘宝：审核时间（小额、大额）、账单、满额提现、即时返利", "products": "通用", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "https://fightorflightt.github.io/rebate-project-pages/live-rebate/#ui", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-14", "module": "", "theme": "返现", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 106, "title": "呆萌价批量转链h5：转链下方说明", "products": "呆萌价", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "转链", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 105, "title": "千问电商工作台", "products": "通用", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "其他", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 104, "title": "返利产品知识库", "products": "通用", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "返现", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 103, "title": "抖音搜同款主播间分享 需要有口令+短链", "products": "呆萌价,芝麻知妈", "platforms": "h5", "version": "", "priority": "高", "status": "待开发", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-12-14", "launched_at": "", "updated_at": "2026-12-14", "module": "", "theme": "转链", "submitted_at": "2026-12-14", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 101, "title": "淘宝补贴说明：膨胀补贴（不能用授权号下单） / 千万补贴 是否可自买（待确认事项，非需求）", "products": "通用", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "补贴", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 100, "title": "晒单返现奖励", "products": "通用", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "返现", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 99, "title": "京东礼金使用时间需在12小时内", "products": "通用", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "礼金", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 98, "title": "呆萌：底部tab可切换文字", "products": "呆萌价", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "客户端与UI", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 97, "title": "呆萌：呆萌需重新设计 jdOrderId，拆单", "products": "呆萌价", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "订单与账单", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 96, "title": "返现：呆萌价淘宝运营商如何处理 直接扣减运营商余额 运营商打款已扣款返现给用户，需要有明细表给运营商", "products": "呆萌价", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "返现", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 95, "title": "返现关联账号处理（蓝湖）\n\t- 礼金权限开通返现全托管：\n\t\t- 先判断账号是否为小程序账号被关联号\n\t\t\t- 是：跟主号保持一致，并顶部提示【本账号已被“昵称（邀请码）关联”，由“昵称（邀请码）关联”统一管理】；无法单独开启/关闭托管需与主号保持一致；主号开启，被关联号也开启并且被关联号数据为自己的数据；主号可看到主号和被关联号的数据\n\t\t\t- 否：开启全托管，开通小程序管理权限；并且需检查是否有被关联号，如果有要一起开启\n\t- 小程序-被关联账号【开启全托管】\n\t\t- 登录被关联账号：个人中心主页提示【本账号已被“昵称（邀请码）关联”，由“昵称（邀请码）关联”统一管理】\n\t\t- 能继续管理自己的账号，创建本团队活动，只看本团队数据\n\t- 大号添加被关联账号\n\t\t- 判断是否已被其他账号关联\n\t\t\t- 是：本账号已被“昵称（邀请码）关联”，无法关联多个主号\n\t\t\t- 否：可被关联\n\t\t- 大号创建活动可辐射到被关联账号，被关联账号无需再创建活动；被关联账号的用户和返现申请等由大号统一管理\n\t\t- 大号开启全托管，被关联账号同时开启，无需单独设置被关联账号\n\t- 添加被关联账号\n\t\t- 判断是否已是其他账号的关联号：是-该账号已被“昵称（邀请码）关联”，无法关联多个主号\n\t\t- 判断是否存在被关联号：是-该账号为主号，已有关联账号，无法被其他主号关联", "products": "通用", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "返现", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 94, "title": "呆萌价返现支付宝打款账户更改为呆萌价", "products": "呆萌价", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "返现", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 93, "title": "芝麻、呆萌返现扣款（振达）--提交订单号通过后即显示", "products": "芝麻知妈,呆萌价", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "返现", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 92, "title": "芝麻呆萌即时返现", "products": "芝麻知妈,呆萌价", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "返现", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 91, "title": "补贴报名：要报名的需在弹窗提示（去会场-跟蜜源悦拜一样）", "products": "通用", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "补贴", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 90, "title": "礼金红包由代理设置小店", "products": "通用", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "礼金", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 89, "title": "晒单返现", "products": "通用", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "返现", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 88, "title": "订单说明-蜜源", "products": "通用", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "订单与账单", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 83, "title": "礼金核销数据优化", "products": "通用", "platforms": "待定", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-11", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "礼金", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 82, "title": "【转链】需支持京东小程序", "products": "芝麻知妈,呆萌价", "platforms": "APP", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-12-03", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "转链", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 81, "title": "更新弹窗：加个弹窗开关", "products": "芝麻知妈", "platforms": "其他", "version": "", "priority": "中", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-11-19", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "客户端与UI", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 80, "title": "专属补贴：礼金补贴复制弹窗要加上专属补贴标签", "products": "通用", "platforms": "其他", "version": "", "priority": "低", "status": "暂搁置", "prd_url": "", "notes": "因复制弹窗非转链，无法得知该用户是否有礼金权限", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "转链", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 79, "title": "代理后台新增礼金工具", "products": "呆萌价", "platforms": "后台", "version": "", "priority": "中", "status": "开发中", "prd_url": "https://fightorflightt.github.io/gift-admin-prototype/", "notes": "https://fightorflightt.github.io/gift-admin-prototype/", "source": "总表", "created_at": "2026-11-13", "launched_at": "", "updated_at": "2026-12-14", "module": "", "theme": "礼金", "submitted_at": "2026-11-13", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 78, "title": "运营skill换成h5", "products": "通用", "platforms": "H5,其他", "version": "", "priority": "低", "status": "开发中", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-07", "launched_at": "", "updated_at": "2026-11-07", "module": "", "theme": "后台与运营", "submitted_at": "2026-11-07", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 77, "title": "粉象生活APP，一键价保和价格监控", "products": "通用", "platforms": "H5", "version": "", "priority": "低", "status": "暂搁置", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "其他", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 76, "title": "商品详情默认展示晒单记录、收起详情", "products": "芝麻知妈", "platforms": "APP", "version": "", "priority": "低", "status": "暂搁置", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "返现", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 75, "title": "新增加密转链", "products": "芝麻知妈", "platforms": "APP", "version": "", "priority": "低", "status": "暂搁置", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "转链", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 74, "title": "新增分享赚说明", "products": "芝麻知妈", "platforms": "APP", "version": "", "priority": "低", "status": "暂搁置", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "客户端与UI", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 73, "title": "【极速返】（支付宝极速返）", "products": "通用", "platforms": "H5", "version": "", "priority": "低", "status": "暂搁置", "prd_url": "", "notes": "〔合并 2026-11-03〕呆萌原名：支付宝极速返", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "其他", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 72, "title": "【礼金】唯品会多商品可用", "products": "通用", "platforms": "H5", "version": "", "priority": "低", "status": "暂搁置", "prd_url": "", "notes": "接口不支持\n〔合并 2026-11-03〕呆萌原名：【唯品会礼金】多商品可用", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "礼金", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 71, "title": "【发单管家】朋友圈屏蔽（发单帝）", "products": "通用", "platforms": "H5", "version": "", "priority": "低", "status": "暂搁置", "prd_url": "", "notes": "〔合并 2026-11-03〕呆萌原名：【发单管家】朋友圈屏蔽", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "发单管家", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 70, "title": "【详情页】社群素材、价格走势（低价通知）— 蜜源（UI）", "products": "芝麻知妈,呆萌价", "platforms": "APP", "version": "", "priority": "低", "status": "暂搁置", "prd_url": "https://fightorflightt.github.io/rebate-project-pages/dmj-news/", "notes": "〔合并 2026-11-03〕呆萌原名：社群素材、价格走势(低价通知)", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "群素材", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 69, "title": "复制弹窗：多个链接处理（UI）", "products": "芝麻知妈,呆萌价", "platforms": "APP", "version": "", "priority": "低", "status": "暂搁置", "prd_url": "", "notes": "〔合并 2026-11-03〕呆萌原名：复制弹窗: 多个链接处理｜状态：芝麻=设计中，呆萌=暂搁置", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "客户端与UI", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 68, "title": "【专属补贴】普通补贴：普通+用户单独包的礼金\n礼金补贴：只有官方包礼金有补贴", "products": "通用", "platforms": "后台", "version": "", "priority": "低", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "礼金", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 67, "title": "各平台增加「折」标签", "products": "芝麻知妈", "platforms": "APP", "version": "", "priority": "低", "status": "已上线", "prd_url": "", "notes": "已预留，等实际案例", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "其他", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 66, "title": "【主题活动】优化", "products": "通用", "platforms": "后台", "version": "", "priority": "低", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "直播与活动", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 65, "title": "多商品分享优化", "products": "通用", "platforms": "后台", "version": "", "priority": "低", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "客户端与UI", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 64, "title": "返现2.0", "products": "通用", "platforms": "小程序", "version": "", "priority": "低", "status": "已上线", "prd_url": "", "notes": "https://fightorflightt.github.io/dmj-cashback-review/?v=1.2.2#docs/overview", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "返现", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 63, "title": "【主题活动】1）分享功能2）分享出去的活动需转链", "products": "通用", "platforms": "H5", "version": "", "priority": "低", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "转链", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 62, "title": "直属店主及非直属店主团队需有分佣", "products": "呆萌价", "platforms": "其他", "version": "", "priority": "低", "status": "待开发", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "订单与账单", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 61, "title": "商店介绍图", "products": "呆萌价", "platforms": "APP", "version": "", "priority": "低", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "客户端与UI", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 60, "title": "订单、弹窗、商品卡、商品详情：需要根据活动打标签", "products": "呆萌价", "platforms": "APP", "version": "", "priority": "低", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "订单与账单", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 59, "title": "补贴明细：所有原生页面改成h5", "products": "通用", "platforms": "H5", "version": "", "priority": "低", "status": "待开发", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "补贴", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 58, "title": "【发单管家】发单与服务：开启转发运营信息（运营群：如返现、积分等）", "products": "通用", "platforms": "H5", "version": "", "priority": "低", "status": "待开发", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "返现", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 57, "title": "【发单管家】群管理、关键词回复、群成员订阅、定时推送", "products": "通用", "platforms": "H5", "version": "", "priority": "低", "status": "待开发", "prd_url": "", "notes": "〔合并 2026-11-03〕呆萌原名：群管理、关键词回复、群成员订阅、定时推送｜状态：芝麻=待开发，呆萌=暂搁置｜负责人：芝麻=伟龙，呆萌=空", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "发单管家", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 56, "title": "【我的粉丝】参考悦拜", "products": "呆萌价", "platforms": "APP", "version": "", "priority": "低", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "客户端与UI", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 55, "title": "【首页】商品卡片+升级返（UI）", "products": "呆萌价", "platforms": "APP", "version": "", "priority": "低", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "客户端与UI", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 54, "title": "【首页】金刚区新增抖音快手", "products": "呆萌价", "platforms": "APP", "version": "", "priority": "低", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "客户端与UI", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 53, "title": "礼金风控表", "products": "芝麻知妈", "platforms": "后台", "version": "", "priority": "低", "status": "设计中", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "礼金", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 52, "title": "【我的收益】新增活动补贴", "products": "芝麻知妈,呆萌价", "platforms": "APP", "version": "", "priority": "低", "status": "需求池", "prd_url": "", "notes": "〔合并 2026-11-03〕呆萌原名：【补贴统计】我的收益-增加补贴｜优先级：芝麻=低，呆萌=中", "source": "需求池", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "补贴", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 51, "title": "【转链】更改为h5", "products": "芝麻知妈,呆萌价", "platforms": "APP", "version": "3.7.1, 5.3.6", "priority": "高", "status": "待开发", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-12-14", "module": "", "theme": "转链", "submitted_at": "2026-11-04", "version_zhima": "3.7.1", "version_dmj": "5.3.6", "images": "[]"}, {"id": 50, "title": "【转链】京东淘宝特殊券", "products": "芝麻知妈,呆萌价", "platforms": "APP", "version": "3.7.1, 5.3.6", "priority": "高", "status": "待开发", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-12-02", "launched_at": "", "updated_at": "2026-12-14", "module": "", "theme": "转链", "submitted_at": "2026-12-02", "version_zhima": "3.7.1", "version_dmj": "5.3.6", "images": "[]"}, {"id": 49, "title": "APP整体性能优化", "products": "芝麻知妈,呆萌价", "platforms": "APP", "version": "3.7.0, 5.3.4", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-05", "launched_at": "2026-12-14", "updated_at": "2026-12-14", "module": "", "theme": "客户端与UI", "submitted_at": "2026-11-05", "version_zhima": "3.7.0", "version_dmj": "5.3.4", "images": "[]"}, {"id": 48, "title": "新增备用补贴", "products": "芝麻知妈,呆萌价", "platforms": "APP", "version": "3.7.0, 5.3.4", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "2026-12-14", "updated_at": "2026-12-14", "module": "", "theme": "补贴", "submitted_at": "2026-11-04", "version_zhima": "3.7.0", "version_dmj": "5.3.4", "images": "[]"}, {"id": 47, "title": "【字体侵权】检察：分享好友（UI）", "products": "呆萌价", "platforms": "APP", "version": "", "priority": "低", "status": "需求池", "prd_url": "", "notes": "", "source": "需求池", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-12-11", "module": "", "theme": "客户端与UI", "submitted_at": "", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 46, "title": "【代理后台】转链优化", "products": "呆萌价", "platforms": "后台", "version": "", "priority": "中", "status": "待开发", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "转链", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 45, "title": "优化模糊搜索、筛选页面，只能搜前6个月订单", "products": "通用", "platforms": "其他", "version": "", "priority": "低", "status": "待开发", "prd_url": "", "notes": "需确认", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "订单与账单", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 44, "title": "账单提现失败-可提现余额显示", "products": "呆萌价", "platforms": "其他", "version": "", "priority": "高", "status": "开发中", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-17", "launched_at": "", "updated_at": "2026-12-14", "module": "", "theme": "返现", "submitted_at": "2026-11-17", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 42, "title": "【我的订单】其他补贴 需显示具体活动标签（如膨胀佣金）", "products": "呆萌价", "platforms": "后端", "version": "", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-05", "launched_at": "2026-12-14", "updated_at": "2026-12-14", "module": "", "theme": "补贴", "submitted_at": "2026-11-05", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 41, "title": "后台-广告位优化", "products": "芝麻知妈", "platforms": "后台", "version": "", "priority": "中", "status": "设计中", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "后台与运营", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 40, "title": "美团默认分享图更换", "products": "通用", "platforms": "H5", "version": "", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "客户端与UI", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 39, "title": "呆萌价pc端链接", "products": "通用", "platforms": "H5", "version": "", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "客户端与UI", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 38, "title": "专属补贴优化：1、仅普通、仅礼金（官方）、普通+礼金（官方）2、礼金活动增加可支持礼金数 3、创建多个同一礼金，礼金补贴无需多次编辑，只需新增一次其他自动归属", "products": "通用", "platforms": "其他", "version": "", "priority": "高", "status": "已上线", "prd_url": "", "notes": "〔合并 2026-11-03〕优先级：芝麻=低，呆萌=高", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "礼金", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 37, "title": "【礼金红包】\n\t1）淘宝京东唯品会（口令）按钮优化\n\t2）榜单", "products": "通用", "platforms": "H5", "version": "", "priority": "高", "status": "测试中", "prd_url": "", "notes": "〔合并 2026-11-03〕呆萌原名：礼金红包优化：\n\t1）淘宝京东唯品会（口令）按钮优化\n\t2）榜单｜状态：芝麻=测试中，呆萌=开发中", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-12-14", "module": "", "theme": "礼金", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 36, "title": "转链&发单：【淘宝京东】新增万能转链常规链接（无活动）特殊字符", "products": "通用", "platforms": "后端,其他", "version": "", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-07", "launched_at": "", "updated_at": "2026-11-07", "module": "", "theme": "转链", "submitted_at": "2026-11-07", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 35, "title": "优惠标签：只取主券，官方1个、88vip1个标签，只显示大于券后价的第一个", "products": "芝麻知妈,呆萌价", "platforms": "其他", "version": "", "priority": "高", "status": "已上线", "prd_url": "", "notes": "新\n〔合并 2026-11-03〕状态：芝麻=测试中，呆萌=待开发", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "其他", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 34, "title": "【活动】京东高补", "products": "通用", "platforms": "H5", "version": "", "priority": "高", "status": "已上线", "prd_url": "", "notes": "〔合并 2026-11-03〕状态：芝麻=开发中，呆萌=测试中", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "补贴", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 33, "title": "【账单】红包扣款需点击后跳转红包-查询记录-订单明细的相应订单页面", "products": "通用", "platforms": "H5", "version": "", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "2026-12-14", "updated_at": "2026-12-14", "module": "", "theme": "礼金", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 32, "title": "【已注销】提示：该账号已被注销，无法进行注册和登录！请联系客服处理", "products": "呆萌价", "platforms": "后端", "version": "", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "客户端与UI", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 31, "title": "【鸿蒙】bug：京东授权跳转、鸿蒙转链失败仍带【失败】", "products": "呆萌价", "platforms": "APP", "version": "5.3.4", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-05", "launched_at": "", "updated_at": "2026-11-05", "module": "", "theme": "转链", "submitted_at": "2026-11-05", "version_zhima": "", "version_dmj": "5.3.4", "images": "[]"}, {"id": 30, "title": "【礼金】运营商托管活动", "products": "呆萌价", "platforms": "H5", "version": "", "priority": "高", "status": "已上线", "prd_url": "", "notes": "局限：多个京东联盟需要多次分开包", "source": "总表", "created_at": "2026-11-04", "launched_at": "2026-12-14", "updated_at": "2026-12-14", "module": "", "theme": "礼金", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 29, "title": "【安卓】游客萌币提现点击跳转填写邀请码页面", "products": "呆萌价", "platforms": "APP", "version": "5.3.4", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "返现", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "5.3.4", "images": "[]"}, {"id": 28, "title": "【萌圈】新增评论、多个商品显示", "products": "呆萌价", "platforms": "APP", "version": "5.3.6", "priority": "中", "status": "开发中", "prd_url": "", "notes": "上面有几个链接商品，底下就显示多个商品信息，往右划的格式，参考蜜源", "source": "总表", "created_at": "2026-11-05", "launched_at": "", "updated_at": "2026-12-14", "module": "", "theme": "群素材", "submitted_at": "2026-11-05", "version_zhima": "", "version_dmj": "5.3.6", "images": "[\"req_28/20261214_164343_bb7e34.jpg\", \"req_28/20261214_164343_6d79f6.jpg\", \"req_28/20261214_164343_283b15.jpg\"]"}, {"id": 27, "title": "外卖返现更改为本地生活", "products": "呆萌价", "platforms": "APP", "version": "5.3.5", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "2026-12-14", "updated_at": "2026-12-14", "module": "", "theme": "返现", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "5.3.5", "images": "[]"}, {"id": 26, "title": "审核未通过：念妈、高婷", "products": "通用", "platforms": "小程序", "version": "", "priority": "高", "status": "待开发", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "其他", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 25, "title": "积分管理-新增特殊积分商品设置", "products": "通用", "platforms": "小程序", "version": "", "priority": "高", "status": "已上线", "prd_url": "", "notes": "等接口", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "后台与运营", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 24, "title": "返现4.0\n1、b端奖励管理-奖励记录：切换时间UI需与h5一致；下方申请列表也随之筛选\n2、c端下单奖励：粘贴无内容时，点击需提示【暂无可粘贴的内容】", "products": "通用", "platforms": "小程序", "version": "", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-06", "launched_at": "2026-12-14", "updated_at": "2026-12-14", "module": "", "theme": "返现", "submitted_at": "2026-11-06", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 23, "title": "小程序查询：新增补贴显示", "products": "通用", "platforms": "小程序", "version": "", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-11", "launched_at": "", "updated_at": "2026-11-11", "module": "", "theme": "补贴", "submitted_at": "2026-11-11", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 22, "title": "返现3.0：支持呆萌价；显示优化；app-h5直接跳转至小程序管理（原生永久/短期30天）", "products": "通用", "platforms": "小程序", "version": "", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "返现", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 21, "title": "【主题活动】分享短链", "products": "芝麻知妈", "platforms": "H5", "version": "", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "转链", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 20, "title": "安卓：广告位支持gif", "products": "芝麻知妈", "platforms": "APP", "version": "3.7.0", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "2026-12-14", "updated_at": "2026-12-14", "module": "", "theme": "后台与运营", "submitted_at": "2026-11-04", "version_zhima": "3.7.0", "version_dmj": "", "images": "[]"}, {"id": 19, "title": "账单改成h5", "products": "芝麻知妈", "platforms": "APP", "version": "3.7.0", "priority": "高", "status": "测试中", "prd_url": "", "notes": "\nh5还有问题，跳转/暂无数据", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-12-14", "module": "", "theme": "订单与账单", "submitted_at": "2026-11-04", "version_zhima": "3.7.0", "version_dmj": "", "images": "[]"}, {"id": 18, "title": "淘宝、京东活动页复制口令、复制链接、进入会场", "products": "芝麻知妈,呆萌价", "platforms": "H5", "version": "", "priority": "高", "status": "待开发", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "转链", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 17, "title": "京东礼金：官方号创建优化", "products": "芝麻知妈,呆萌价", "platforms": "H5", "version": "", "priority": "高", "status": "已上线", "prd_url": "", "notes": "〔合并 2026-11-03〕呆萌原名：京东礼金官方号创建", "source": "总表", "created_at": "2026-11-04", "launched_at": "2026-12-14", "updated_at": "2026-12-14", "module": "", "theme": "礼金", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 16, "title": "平台补贴集合页", "products": "芝麻知妈,呆萌价", "platforms": "H5", "version": "", "priority": "高", "status": "测试中", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-12-14", "module": "", "theme": "补贴", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 15, "title": "需支持返现h5跳转小程序", "products": "芝麻知妈,呆萌价", "platforms": "APP", "version": "3.7.0, 5.3.4", "priority": "高", "status": "已上线", "prd_url": "", "notes": "〔合并 2026-11-03〕负责人：芝麻=蓉蓉，呆萌=宝林、思汉、蓉蓉", "source": "总表", "created_at": "2026-11-04", "launched_at": "2026-12-14", "updated_at": "2026-12-14", "module": "", "theme": "返现", "submitted_at": "2026-11-04", "version_zhima": "3.7.0", "version_dmj": "5.3.4", "images": "[]"}, {"id": 14, "title": "【我的订单】新增礼金订单分类", "products": "芝麻知妈,呆萌价", "platforms": "APP", "version": "3.7.0, 5.3.4", "priority": "高", "status": "已上线", "prd_url": "", "notes": "〔合并 2026-11-03〕呆萌原名：【我的订单】新增礼金订单筛选｜状态：芝麻=待开发，呆萌=设计中", "source": "总表", "created_at": "2026-11-04", "launched_at": "2026-12-14", "updated_at": "2026-12-14", "module": "", "theme": "礼金", "submitted_at": "2026-11-04", "version_zhima": "3.7.0", "version_dmj": "5.3.4", "images": "[]"}, {"id": 13, "title": "【iOS】百亿补贴更改为礼金红包", "products": "呆萌价", "platforms": "APP", "version": "5.3.5", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "2026-12-14", "updated_at": "2026-12-14", "module": "", "theme": "礼金", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "5.3.5", "images": "[]"}, {"id": 12, "title": "【安卓】订单搜索页面需能筛选礼金订单", "products": "呆萌价", "platforms": "APP", "version": "5.3.5", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-12-01", "launched_at": "2026-12-14", "updated_at": "2026-12-14", "module": "", "theme": "礼金", "submitted_at": "2026-12-01", "version_zhima": "", "version_dmj": "5.3.5", "images": "[]"}, {"id": 11, "title": "首页中间轮播图需有梯型颜色预留8pt，上下都为8pt", "products": "呆萌价", "platforms": "APP", "version": "", "priority": "中", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-12-07", "launched_at": "2026-12-14", "updated_at": "2026-12-14", "module": "", "theme": "客户端与UI", "submitted_at": "2026-12-07", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 10, "title": "抖音团长高佣", "products": "芝麻知妈,呆萌价", "platforms": "H5", "version": "", "priority": "高", "status": "已上线", "prd_url": "", "notes": "〔合并 2026-11-03〕负责人：芝麻=振达，呆萌=小明", "source": "总表", "created_at": "2026-11-04", "launched_at": "2026-12-14", "updated_at": "2026-12-14", "module": "", "theme": "补贴", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 9, "title": "【ai客服】", "products": "芝麻知妈,呆萌价", "platforms": "H5", "version": "", "priority": "高", "status": "设计中", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "后台与运营", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 8, "title": "芝麻全案托管", "products": "芝麻知妈", "platforms": "H5", "version": "", "priority": "高", "status": "设计中", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "后台与运营", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 7, "title": "【作业】发布兼职任务", "products": "芝麻知妈", "platforms": "H5", "version": "", "priority": "高", "status": "设计中", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "后台与运营", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 6, "title": "抖音京东淘宝直播选品中心", "products": "芝麻知妈,呆萌价", "platforms": "H5", "version": "", "priority": "高", "status": "设计中", "prd_url": "", "notes": "〔合并 2026-11-03〕负责人：芝麻=蓉蓉、伟龙，呆萌=蓉蓉、振达", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-11-04", "module": "", "theme": "直播与活动", "submitted_at": "2026-11-04", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 5, "title": "网页版需与app一样", "products": "呆萌价", "platforms": "H5", "version": "", "priority": "中", "status": "待开发", "prd_url": "", "notes": "网页版：http://wx.dmjvip.com/dmjwechat/wechat/sale", "source": "总表", "created_at": "2026-11-21", "launched_at": "", "updated_at": "2026-11-21", "module": "", "theme": "客户端与UI", "submitted_at": "2026-11-21", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 4, "title": "【群素材】UI优化+一键分享笔记", "products": "芝麻知妈,呆萌价", "platforms": "H5", "version": "", "priority": "高", "status": "开发中", "prd_url": "https://fightorflightt.github.io/rebate-project-pages/dmj-news/", "notes": "用户可以按群浏览或全库搜索推广素材，勾选多条图文后生成笔记链接。\n1. 素材库首页展示素材群列表，点击「查看素材」进入群详情。顶部搜索框进入全库搜索，底部「立即分享」复制素材库首页链接。\n2. 全库搜索用卡片展示命中的消息原文，高亮关键词，卡片底部显示群图标、群名和发送时间。点击卡片进入对应群并定位到原消息，返回时保留搜索关键词。\n3. 群素材详情按发送时间展示消息。文案和口令用绿色气泡，支持单条复制、图片下载、群内搜索和商品预览。底部居中显示「一键分享笔记」，未选时灰显，选中后启用并显示已选数量。未勾选且未看到最后一条时，显示「最新素材」快捷入口。\n4. 笔记分享弹窗默认标题为「好价笔记」，支持原位编辑。「复制文案」复制标题和链接，「仅复制链接」复制链接。接收方打开后，按原顺序看到勾选的素材。（已给蓉蓉）", "source": "总表", "created_at": "2026-11-19", "launched_at": "", "updated_at": "2026-12-14", "module": "", "theme": "群素材", "submitted_at": "2026-11-19", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 3, "title": "【运营商补贴】京东高补、专属补贴新增【运营商额外补贴】", "products": "呆萌价", "platforms": "H5", "version": "", "priority": "高", "status": "待开发", "prd_url": "", "notes": "京东高补已做运营商补贴", "source": "总表", "created_at": "2026-11-19", "launched_at": "", "updated_at": "2026-11-19", "module": "", "theme": "补贴", "submitted_at": "2026-11-19", "version_zhima": "", "version_dmj": "", "images": "[]"}, {"id": 2, "title": "【转链】淘宝直播优化", "products": "芝麻知妈,呆萌价", "platforms": "APP", "version": "3.7.1, 5.3.6", "priority": "高", "status": "开发中", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "", "updated_at": "2026-12-14", "module": "", "theme": "转链", "submitted_at": "2026-11-04", "version_zhima": "3.7.1", "version_dmj": "5.3.6", "images": "[]"}, {"id": 1, "title": "【唯品会商单补贴】原生兼容改造（弹窗）", "products": "芝麻知妈,呆萌价", "platforms": "APP", "version": "3.7.0, 5.3.4", "priority": "高", "status": "已上线", "prd_url": "", "notes": "", "source": "总表", "created_at": "2026-11-04", "launched_at": "2026-12-14", "updated_at": "2026-12-14", "module": "", "theme": "补贴", "submitted_at": "2026-11-04", "version_zhima": "3.7.0", "version_dmj": "5.3.4", "images": "[]"}], "tasks": [{"id": 1, "requirement_id": 1, "product": "芝麻知妈", "assignee": "王宝林", "role": "安卓", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 2, "requirement_id": 1, "product": "呆萌价", "assignee": "王宝林", "role": "安卓", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 3, "requirement_id": 1, "product": "芝麻知妈", "assignee": "柯思汉", "role": "iOS", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 4, "requirement_id": 1, "product": "呆萌价", "assignee": "柯思汉", "role": "iOS", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 5, "requirement_id": 1, "product": "芝麻知妈", "assignee": "罗振达", "role": "后端", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 6, "requirement_id": 1, "product": "呆萌价", "assignee": "罗振达", "role": "后端", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 7, "requirement_id": 2, "product": "芝麻知妈", "assignee": "罗振达", "role": "后端", "status": "开发中", "zentao_bug_id": "已建(历史)", "updated_at": "2026-11-04"}, {"id": 8, "requirement_id": 2, "product": "呆萌价", "assignee": "罗振达", "role": "后端", "status": "开发中", "zentao_bug_id": "已建(历史)", "updated_at": "2026-11-04"}, {"id": 9, "requirement_id": 2, "product": "芝麻知妈", "assignee": "王宝林", "role": "安卓", "status": "开发中", "zentao_bug_id": "已建(历史)", "updated_at": "2026-11-04"}, {"id": 10, "requirement_id": 2, "product": "呆萌价", "assignee": "王宝林", "role": "安卓", "status": "开发中", "zentao_bug_id": "已建(历史)", "updated_at": "2026-11-04"}, {"id": 11, "requirement_id": 2, "product": "芝麻知妈", "assignee": "柯思汉", "role": "iOS", "status": "开发中", "zentao_bug_id": "已建(历史)", "updated_at": "2026-11-04"}, {"id": 12, "requirement_id": 2, "product": "呆萌价", "assignee": "柯思汉", "role": "iOS", "status": "开发中", "zentao_bug_id": "已建(历史)", "updated_at": "2026-11-04"}, {"id": 13, "requirement_id": 3, "product": "呆萌价", "assignee": "黄伟龙", "role": "后端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-19"}, {"id": 14, "requirement_id": 3, "product": "呆萌价", "assignee": "罗振达", "role": "后端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-19"}, {"id": 15, "requirement_id": 3, "product": "呆萌价", "assignee": "曾蓉蓉", "role": "前端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-19"}, {"id": 16, "requirement_id": 4, "product": "芝麻知妈", "assignee": "曾蓉蓉", "role": "前端", "status": "开发中", "zentao_bug_id": "", "updated_at": "2026-11-19"}, {"id": 17, "requirement_id": 4, "product": "呆萌价", "assignee": "曾蓉蓉", "role": "前端", "status": "开发中", "zentao_bug_id": "", "updated_at": "2026-11-19"}, {"id": 18, "requirement_id": 4, "product": "芝麻知妈", "assignee": "黄伟龙", "role": "后端", "status": "开发中", "zentao_bug_id": "", "updated_at": "2026-11-19"}, {"id": 19, "requirement_id": 4, "product": "呆萌价", "assignee": "黄伟龙", "role": "后端", "status": "开发中", "zentao_bug_id": "", "updated_at": "2026-11-19"}, {"id": 20, "requirement_id": 5, "product": "呆萌价", "assignee": "曾蓉蓉", "role": "前端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-21"}, {"id": 21, "requirement_id": 6, "product": "芝麻知妈", "assignee": "曾蓉蓉", "role": "前端", "status": "设计中", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 22, "requirement_id": 6, "product": "呆萌价", "assignee": "曾蓉蓉", "role": "前端", "status": "设计中", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 23, "requirement_id": 6, "product": "芝麻知妈", "assignee": "黄伟龙", "role": "后端", "status": "设计中", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 24, "requirement_id": 6, "product": "呆萌价", "assignee": "黄伟龙", "role": "后端", "status": "设计中", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 25, "requirement_id": 6, "product": "芝麻知妈", "assignee": "罗振达", "role": "后端", "status": "设计中", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 26, "requirement_id": 6, "product": "呆萌价", "assignee": "罗振达", "role": "后端", "status": "设计中", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 27, "requirement_id": 7, "product": "芝麻知妈", "assignee": "曾蓉蓉", "role": "前端", "status": "设计中", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 28, "requirement_id": 7, "product": "芝麻知妈", "assignee": "黄伟龙", "role": "后端", "status": "设计中", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 29, "requirement_id": 8, "product": "芝麻知妈", "assignee": "曾蓉蓉", "role": "前端", "status": "设计中", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 30, "requirement_id": 8, "product": "芝麻知妈", "assignee": "柳启明", "role": "后端", "status": "设计中", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 31, "requirement_id": 9, "product": "芝麻知妈", "assignee": "柳启明", "role": "后端", "status": "设计中", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 32, "requirement_id": 9, "product": "呆萌价", "assignee": "柳启明", "role": "后端", "status": "设计中", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 33, "requirement_id": 10, "product": "芝麻知妈", "assignee": "罗振达", "role": "后端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 34, "requirement_id": 10, "product": "呆萌价", "assignee": "罗振达", "role": "后端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 35, "requirement_id": 11, "product": "呆萌价", "assignee": "王宝林", "role": "安卓", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 36, "requirement_id": 11, "product": "呆萌价", "assignee": "柯思汉", "role": "iOS", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 37, "requirement_id": 12, "product": "呆萌价", "assignee": "王宝林", "role": "安卓", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 38, "requirement_id": 13, "product": "呆萌价", "assignee": "柯思汉", "role": "iOS", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 39, "requirement_id": 14, "product": "芝麻知妈", "assignee": "王宝林", "role": "安卓", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 40, "requirement_id": 14, "product": "呆萌价", "assignee": "王宝林", "role": "安卓", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 41, "requirement_id": 14, "product": "芝麻知妈", "assignee": "柯思汉", "role": "iOS", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 42, "requirement_id": 14, "product": "呆萌价", "assignee": "柯思汉", "role": "iOS", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 43, "requirement_id": 14, "product": "芝麻知妈", "assignee": "罗振达", "role": "后端", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 44, "requirement_id": 14, "product": "呆萌价", "assignee": "罗振达", "role": "后端", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 45, "requirement_id": 15, "product": "芝麻知妈", "assignee": "曾蓉蓉", "role": "前端", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 46, "requirement_id": 15, "product": "呆萌价", "assignee": "曾蓉蓉", "role": "前端", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 47, "requirement_id": 15, "product": "芝麻知妈", "assignee": "王宝林", "role": "安卓", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 48, "requirement_id": 15, "product": "呆萌价", "assignee": "王宝林", "role": "安卓", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 49, "requirement_id": 15, "product": "芝麻知妈", "assignee": "柯思汉", "role": "iOS", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 50, "requirement_id": 15, "product": "呆萌价", "assignee": "柯思汉", "role": "iOS", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 51, "requirement_id": 16, "product": "芝麻知妈", "assignee": "曾蓉蓉", "role": "前端", "status": "测试中", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 52, "requirement_id": 16, "product": "呆萌价", "assignee": "曾蓉蓉", "role": "前端", "status": "测试中", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 53, "requirement_id": 16, "product": "芝麻知妈", "assignee": "罗振达", "role": "后端", "status": "测试中", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 54, "requirement_id": 16, "product": "呆萌价", "assignee": "罗振达", "role": "后端", "status": "测试中", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 55, "requirement_id": 17, "product": "芝麻知妈", "assignee": "柳启明", "role": "后端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 56, "requirement_id": 17, "product": "呆萌价", "assignee": "柳启明", "role": "后端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 57, "requirement_id": 17, "product": "芝麻知妈", "assignee": "曾蓉蓉", "role": "前端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 58, "requirement_id": 17, "product": "呆萌价", "assignee": "曾蓉蓉", "role": "前端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 59, "requirement_id": 18, "product": "芝麻知妈", "assignee": "罗振达", "role": "后端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 60, "requirement_id": 18, "product": "呆萌价", "assignee": "罗振达", "role": "后端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 61, "requirement_id": 18, "product": "芝麻知妈", "assignee": "曾蓉蓉", "role": "前端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 62, "requirement_id": 18, "product": "呆萌价", "assignee": "曾蓉蓉", "role": "前端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 63, "requirement_id": 19, "product": "芝麻知妈", "assignee": "曾蓉蓉", "role": "前端", "status": "测试中", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 64, "requirement_id": 20, "product": "芝麻知妈", "assignee": "王宝林", "role": "安卓", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 65, "requirement_id": 21, "product": "芝麻知妈", "assignee": "罗振达", "role": "后端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 66, "requirement_id": 22, "product": "通用", "assignee": "柳启明", "role": "后端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 67, "requirement_id": 22, "product": "通用", "assignee": "曾蓉蓉", "role": "前端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 68, "requirement_id": 25, "product": "通用", "assignee": "曾蓉蓉", "role": "前端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 69, "requirement_id": 25, "product": "通用", "assignee": "柳启明", "role": "后端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 70, "requirement_id": 26, "product": "通用", "assignee": "曾蓉蓉", "role": "前端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 71, "requirement_id": 27, "product": "呆萌价", "assignee": "王宝林", "role": "安卓", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 72, "requirement_id": 27, "product": "呆萌价", "assignee": "柯思汉", "role": "iOS", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 73, "requirement_id": 28, "product": "呆萌价", "assignee": "王宝林", "role": "安卓", "status": "开发中", "zentao_bug_id": "4461", "updated_at": "2026-12-14"}, {"id": 74, "requirement_id": 28, "product": "呆萌价", "assignee": "柯思汉", "role": "iOS", "status": "开发中", "zentao_bug_id": "4462", "updated_at": "2026-12-14"}, {"id": 75, "requirement_id": 28, "product": "呆萌价", "assignee": "柳启明", "role": "后端", "status": "开发中", "zentao_bug_id": "4463", "updated_at": "2026-12-14"}, {"id": 76, "requirement_id": 29, "product": "呆萌价", "assignee": "王宝林", "role": "安卓", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 77, "requirement_id": 30, "product": "呆萌价", "assignee": "曾蓉蓉", "role": "前端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 78, "requirement_id": 30, "product": "呆萌价", "assignee": "柳启明", "role": "后端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 79, "requirement_id": 31, "product": "呆萌价", "assignee": "王宝林", "role": "安卓", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-11-05"}, {"id": 80, "requirement_id": 32, "product": "呆萌价", "assignee": "罗振达", "role": "后端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 81, "requirement_id": 33, "product": "通用", "assignee": "曾蓉蓉", "role": "前端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 82, "requirement_id": 33, "product": "通用", "assignee": "罗振达", "role": "后端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 83, "requirement_id": 34, "product": "通用", "assignee": "罗振达", "role": "后端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 84, "requirement_id": 34, "product": "通用", "assignee": "黄伟龙", "role": "后端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 85, "requirement_id": 34, "product": "通用", "assignee": "曾蓉蓉", "role": "前端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 86, "requirement_id": 35, "product": "芝麻知妈", "assignee": "罗振达", "role": "后端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 87, "requirement_id": 35, "product": "呆萌价", "assignee": "罗振达", "role": "后端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 88, "requirement_id": 36, "product": "通用", "assignee": "罗振达", "role": "后端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-11-07"}, {"id": 89, "requirement_id": 37, "product": "通用", "assignee": "柳启明", "role": "后端", "status": "测试中", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 90, "requirement_id": 37, "product": "通用", "assignee": "曾蓉蓉", "role": "前端", "status": "测试中", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 91, "requirement_id": 41, "product": "芝麻知妈", "assignee": "罗振达", "role": "后端", "status": "设计中", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 92, "requirement_id": 42, "product": "呆萌价", "assignee": "罗振达", "role": "后端", "status": "已上线", "zentao_bug_id": "", "updated_at": "2026-12-14"}, {"id": 93, "requirement_id": 44, "product": "呆萌价", "assignee": "罗振达", "role": "后端", "status": "开发中", "zentao_bug_id": "4460", "updated_at": "2026-12-14"}, {"id": 94, "requirement_id": 45, "product": "通用", "assignee": "罗振达", "role": "后端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 95, "requirement_id": 46, "product": "呆萌价", "assignee": "罗振达", "role": "后端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 96, "requirement_id": 46, "product": "呆萌价", "assignee": "曾蓉蓉", "role": "前端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 97, "requirement_id": 48, "product": "芝麻知妈", "assignee": "罗振达", "role": "后端", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 98, "requirement_id": 48, "product": "呆萌价", "assignee": "罗振达", "role": "后端", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 99, "requirement_id": 48, "product": "芝麻知妈", "assignee": "王宝林", "role": "安卓", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 100, "requirement_id": 48, "product": "呆萌价", "assignee": "王宝林", "role": "安卓", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 101, "requirement_id": 48, "product": "芝麻知妈", "assignee": "柯思汉", "role": "iOS", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 102, "requirement_id": 48, "product": "呆萌价", "assignee": "柯思汉", "role": "iOS", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 103, "requirement_id": 49, "product": "芝麻知妈", "assignee": "王宝林", "role": "安卓", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 104, "requirement_id": 49, "product": "呆萌价", "assignee": "王宝林", "role": "安卓", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 105, "requirement_id": 49, "product": "芝麻知妈", "assignee": "柯思汉", "role": "iOS", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 106, "requirement_id": 49, "product": "呆萌价", "assignee": "柯思汉", "role": "iOS", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 107, "requirement_id": 49, "product": "芝麻知妈", "assignee": "黄伟龙", "role": "后端", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 108, "requirement_id": 49, "product": "呆萌价", "assignee": "黄伟龙", "role": "后端", "status": "已上线", "zentao_bug_id": "已建(历史)", "updated_at": "2026-12-14"}, {"id": 109, "requirement_id": 50, "product": "芝麻知妈", "assignee": "罗振达", "role": "后端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-12-02"}, {"id": 110, "requirement_id": 50, "product": "呆萌价", "assignee": "罗振达", "role": "后端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-12-02"}, {"id": 111, "requirement_id": 50, "product": "芝麻知妈", "assignee": "王宝林", "role": "安卓", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-12-02"}, {"id": 112, "requirement_id": 50, "product": "呆萌价", "assignee": "王宝林", "role": "安卓", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-12-02"}, {"id": 113, "requirement_id": 50, "product": "芝麻知妈", "assignee": "柯思汉", "role": "iOS", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-12-02"}, {"id": 114, "requirement_id": 50, "product": "呆萌价", "assignee": "柯思汉", "role": "iOS", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-12-02"}, {"id": 115, "requirement_id": 51, "product": "芝麻知妈", "assignee": "曾蓉蓉", "role": "前端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 116, "requirement_id": 51, "product": "呆萌价", "assignee": "曾蓉蓉", "role": "前端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 117, "requirement_id": 53, "product": "芝麻知妈", "assignee": "柳启明", "role": "后端", "status": "设计中", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 118, "requirement_id": 57, "product": "通用", "assignee": "黄伟龙", "role": "后端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 119, "requirement_id": 58, "product": "通用", "assignee": "黄伟龙", "role": "后端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 120, "requirement_id": 59, "product": "通用", "assignee": "曾蓉蓉", "role": "前端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 121, "requirement_id": 62, "product": "呆萌价", "assignee": "罗振达", "role": "后端", "status": "待开发", "zentao_bug_id": "", "updated_at": "2026-11-04"}, {"id": 122, "requirement_id": 78, "product": "通用", "assignee": "柳启明", "role": "后端", "status": "开发中", "zentao_bug_id": "", "updated_at": "2026-11-07"}, {"id": 123, "requirement_id": 79, "product": "呆萌价", "assignee": "柳启明", "role": "后端", "status": "开发中", "zentao_bug_id": "", "updated_at": "2026-11-13"}, {"id": 124, "requirement_id": 103, "product": "呆萌价", "assignee": "罗振达", "role": "后端", "status": "待开发", "zentao_bug_id": "4437", "updated_at": "2026-12-14"}, {"id": 125, "requirement_id": 103, "product": "芝麻知妈", "assignee": "罗振达", "role": "后端", "status": "待开发", "zentao_bug_id": "4457", "updated_at": "2026-12-14"}, {"id": 126, "requirement_id": 103, "product": "呆萌价", "assignee": "曾蓉蓉", "role": "前端", "status": "待开发", "zentao_bug_id": "4458", "updated_at": "2026-12-14"}, {"id": 127, "requirement_id": 103, "product": "芝麻知妈", "assignee": "曾蓉蓉", "role": "前端", "status": "待开发", "zentao_bug_id": "4459", "updated_at": "2026-12-14"}, {"id": 128, "requirement_id": 28, "product": "呆萌价", "assignee": "曾蓉蓉", "role": "前端", "status": "开发中", "zentao_bug_id": "4464", "updated_at": "2026-12-14"}], "memos": [{"id": 16, "record_date": "11.19", "tag": "返现", "content": "11.19 【返现】呆萌价（奖&锦）返现关键词与芝麻（奖&津）不一致，不会发返现活动；一致会发返现活动；关键词后台直接改", "status": "生效", "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 15, "record_date": "11.19", "tag": "iOS", "content": "11.19 【iOS】不强制更新，每次杀掉都会弹；【安卓】可以不弹更新", "status": "生效", "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 14, "record_date": "11.17", "tag": "千万补贴", "content": "11.17 【千万补贴】拼多多剪贴板弹窗、批量转链点击购买跳转至拼多多千万补贴会场", "status": "生效", "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 13, "record_date": "11.11", "tag": "京东ID", "content": "11.11【京东ID】芝麻已是拆单显示，呆萌需重新设计 jdOrderId", "status": "生效", "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 12, "record_date": "11.10", "tag": "订单", "content": "11.10 【订单】呆萌价订单标签说明是由后端给的 弹窗是因为值太长为显示完整", "status": "生效", "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 11, "record_date": "11.9", "tag": "转链", "content": "11.9 【转链】特殊字符：諨&梨 t&b", "status": "生效", "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 10, "record_date": "11.9", "tag": "京东高补", "content": "11.9【京东高补】芝麻呆萌需同时开启才能互转补贴；只能上普通订单；要上礼金高补要上专属补贴", "status": "生效", "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 9, "record_date": "11.4", "tag": "额外补贴", "content": "11.4【额外补贴】商品详情、复制弹窗、商品列表用通用标签；订单列表新增补贴类型", "status": "生效", "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 8, "record_date": "11.4", "tag": "其他补贴", "content": "11.4 【其他补贴】优先佣金膨胀、千万补贴、单单补、佣金翻倍、京东高补等", "status": "生效", "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 7, "record_date": "11.4", "tag": "礼金补贴", "content": "11.4 【礼金补贴】芝麻（呆萌）弹窗不显示专属补贴；转链结果显示【弹窗未转链 不知礼金权限】", "status": "生效", "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 6, "record_date": "11.3", "tag": "发单转链", "content": "11.3 【发单转链】芝麻：发单-h5 转链-原生 | 呆萌：发单-h5 转链-原生", "status": "生效", "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 5, "record_date": "11.3", "tag": "抖音", "content": "11.3 【抖音】芝麻（呆萌）普通85%、高佣90% \n【原始】穿山甲高佣无技术服务费、普通10%；现在普通加收5%技术服务费\n【拿值】芝麻（呆萌）直接拿穿山甲处理后的（高-0、普-15%）；\n【截取高佣10%】芝麻（呆萌）高佣按之前好单库逻辑拿10%", "status": "生效", "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 4, "record_date": "11.3", "tag": "京东礼金补贴", "content": "11.3【京东礼金补贴】合并礼金（同一活动）无需分别上补贴，已添加该礼金补贴前提下，再创建礼金无需创建补贴", "status": "生效", "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 3, "record_date": "11.3", "tag": "京东高补", "content": "11.3 【京东高补】芝麻呆萌需同时开启才能互转补贴；不区分普通/礼金订单；只上礼金高补要上专属补贴", "status": "生效", "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 2, "record_date": "10.30", "tag": "抖音技术服务费", "content": "10.30 【抖音技术服务费】由10%调整为15%", "status": "生效", "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 1, "record_date": "", "tag": "各平台分佣", "content": "【各平台分佣】\n淘宝订单佣金  未扣除（10%）\n京东订单佣金  已扣除\n多多订单佣金  已扣除\n唯品会订单佣金  已扣除\n抖音快手    已扣除\n本地生活    已扣除\n淘宝直播    未扣除（10%）", "status": "生效", "created_at": "2026-12-14", "updated_at": "2026-12-14"}], "prds": [{"id": 1, "doc_date": "2026-12-11", "title": "直播返利小程序（抖音淘宝）", "summary": "含在线评审工作台（PRD / 功能列表 / 高保真 UI / 管理后台 / 测试用例）、Design System v2.0 规范与 14 张正式切图说明。", "url": "https://fightorflightt.github.io/rebate-project-pages/live-rebate/#ui", "requirement_id": 107, "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 2, "doc_date": "2026-12-05", "title": "礼金数据展示优化", "summary": "新增时间筛选、预估收益展示优化。", "url": "https://fightorflightt.github.io/rebate-project-pages/", "requirement_id": 83, "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 3, "doc_date": "2026-12-04", "title": "返现后台优化", "summary": "1、新增数据、风控页面；2、优化返现活动、返现申请、打款审核页面。", "url": "https://fightorflightt.github.io/dmj-cashback-review/admin-preview/#prd", "requirement_id": null, "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 4, "doc_date": "2026-11-18", "title": "商品播报 / 云发单素材库 H5 优化", "summary": "呆萌价·云发单素材库 H5：素材群列表、全库搜索定位原消息、群内搜索/下载/勾选一键分享笔记（好价笔记原位编辑）。", "url": "https://fightorflightt.github.io/rebate-project-pages/dmj-news/", "requirement_id": 4, "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 5, "doc_date": "2026-11-13", "title": "代理后台新增礼金工具原型", "summary": "呆萌价代理后台礼金工具交互原型。", "url": "https://fightorflightt.github.io/gift-admin-prototype/", "requirement_id": 79, "created_at": "2026-12-14", "updated_at": "2026-12-14"}, {"id": 6, "doc_date": "2026-11-04", "title": "返现 2.0 评审文档", "summary": "小程序返现 2.0 需求评审与交互说明。", "url": "https://fightorflightt.github.io/dmj-cashback-review/?v=1.2.2#docs/overview", "requirement_id": 64, "created_at": "2026-12-14", "updated_at": "2026-12-14"}], "team": {"developers": [{"name": "罗振达", "role": "后端"}, {"name": "曾蓉蓉", "role": "前端"}, {"name": "王宝林", "role": "安卓"}, {"name": "柯思汉", "role": "iOS"}, {"name": "柳启明", "role": "后端"}, {"name": "黄伟龙", "role": "后端"}], "products": {"芝麻知妈": {"aliases": ["芝麻", "芝麻知妈"]}, "呆萌价": {"aliases": ["呆萌", "呆萌价"]}}}};
+
+const IS_STATIC = Boolean(window.__STATIC_DATA__);
+const STATUSES = ["待开发", "开发中", "测试中", "设计中", "已上线", "暂搁置"];
+const PRIORITIES = ["高", "中", "低"];
+const PLATFORM_GROUPS = ["APP", "H5", "小程序", "后台", "其他"];
+const THEMES = ["返现", "转链", "礼金", "补贴", "群素材", "发单管家", "订单与账单", "直播与活动", "后台与运营", "客户端与UI", "其他"];
+
+function getPlatformGroup(platforms) {
+  const p = (platforms || "").toLowerCase();
+  if (p.includes("app")) return "APP";
+  if (p.includes("h5")) return "H5";
+  if (p.includes("小程序")) return "小程序";
+  if (p.includes("后台")) return "后台";
+  return "其他";
+}
+
+let STATE = {
+  requirements: [],
+  tasks: [],
+  memos: [],
+  prds: [],
+  team: { developers: [], products: {} },
+  generated_at: "",
+  activeTab: "master",
+  filters: { product: "", status: "ACTIVE", platformGroup: "", groupByPlatform: true, theme: "", priority: "", assignee: "", version: "", search: "" },
+  poolFilter: { theme: "", search: "", grouped: true },
+  poolSelected: new Set(),
+  selectedDev: null,
+  memoFilter: { tag: "", search: "", showAll: false },
+  drawerReqId: null,
+  addModalOpen: false,
+  pendingNewImages: [],
+  lightbox: { list: [], index: 0 }
+};
+
+function parseReqImages(r) {
+  if (!r || !r.images) return [];
+  if (Array.isArray(r.images)) return r.images;
+  try {
+    const arr = JSON.parse(r.images);
+    return Array.isArray(arr) ? arr.filter(Boolean) : [];
+  } catch (e) { return []; }
+}
+
+function imgSrc(rel) {
+  if (!rel) return "";
+  if (rel.startsWith("data:") || rel.startsWith("http")) return rel;
+  return "attachments/" + rel.replace(/^\/+/, "");
+}
+
+function openLightbox(list, index = 0) {
+  if (!list || !list.length) return;
+  STATE.lightbox = { list, index };
+  renderLightbox();
+  document.getElementById("lightbox").classList.add("open");
+}
+
+function renderLightbox() {
+  const { list, index } = STATE.lightbox;
+  document.getElementById("lightboxImg").src = imgSrc(list[index]);
+  document.getElementById("lightboxCounter").textContent = `${index + 1} / ${list.length}`;
+}
+
+function stepLightbox(delta) {
+  const { list, index } = STATE.lightbox;
+  if (!list.length) return;
+  STATE.lightbox.index = (index + delta + list.length) % list.length;
+  renderLightbox();
+}
+
+function closeLightbox() {
+  document.getElementById("lightbox").classList.remove("open");
+}
+
+function openReqLightbox(reqId, idx = 0) {
+  const r = STATE.requirements.find(x => x.id === reqId);
+  if (!r) return;
+  openLightbox(parseReqImages(r), idx);
+}
+
+function filesToDataUris(fileList) {
+  const files = [...fileList].filter(f => f && f.type && f.type.startsWith("image/"));
+  return Promise.all(files.map(f => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(f);
+  })));
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window.__tTimer);
+  window.__tTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+async function api(path, method = "GET", body = null) {
+  if (IS_STATIC) { toast("线上只读版不支持修改操作"); throw new Error("readonly"); }
+  const opts = { method, headers: {} };
+  if (body !== null) {
+    opts.headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(body);
+  }
+  const res = await fetch(path, opts);
+  const data = await res.json();
+  if (!res.ok || data.error) throw new Error(data.error || "请求失败");
+  return data;
+}
+
+async function loadData() {
+  if (IS_STATIC) {
+    document.body.classList.add("is-static");
+    const mb = document.getElementById("modeBadge");
+    mb.textContent = "线上只读看板 · 纯静态零API";
+    mb.className = "mode-pill mode-static";
+    applyData(window.__STATIC_DATA__);
+  } else {
+    const data = await api("/api/bootstrap");
+    applyData(data);
+  }
+}
+
+function applyData(data) {
+  STATE.requirements = data.requirements || [];
+  STATE.tasks = data.tasks || [];
+  STATE.memos = data.memos || [];
+  STATE.prds = data.prds || [];
+  STATE.team = data.team || { developers: [], products: {} };
+  STATE.generated_at = data.generated_at || "";
+  if (STATE.generated_at) {
+    document.getElementById("genTime").textContent = "数据更新：" + STATE.generated_at;
+  }
+  renderKpis();
+  renderCurrentTab();
+}
+
+function tasksByReq(reqId) {
+  return STATE.tasks.filter(t => t.requirement_id === reqId);
+}
+
+function renderKpis() {
+  const master = STATE.requirements.filter(r => r.source === "总表");
+  const active = master.filter(r => !["已上线", "暂搁置"].includes(r.status));
+  const inDev = master.filter(r => r.status === "开发中").length;
+  const inTest = master.filter(r => r.status === "测试中").length;
+  const todo = master.filter(r => r.status === "待开发").length;
+  const launched = master.filter(r => r.status === "已上线").length;
+  const pool = STATE.requirements.filter(r => r.source === "需求池" && !["已上线", "暂搁置"].includes(r.status));
+  const activeMemos = STATE.memos.filter(m => m.status === "生效");
+
+  document.getElementById("cntMaster").textContent = active.length + "/" + master.length;
+  document.getElementById("cntPool").textContent = pool.length;
+  document.getElementById("cntDev").textContent = STATE.team.developers.length;
+  document.getElementById("cntVer").textContent = buildVersionBuckets().length;
+  document.getElementById("cntMemo").textContent = activeMemos.length;
+  document.getElementById("cntPrd").textContent = STATE.prds.length;
+
+  document.getElementById("kpiRow").innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">总表进行中</div><div class="kpi-val" style="color:var(--primary)">${active.length}</div><div class="kpi-sub">开发 ${inDev} · 测试 ${inTest} · 待开发 ${todo}</div></div>
+    <div class="kpi-card"><div class="kpi-label">已上线需求</div><div class="kpi-val" style="color:var(--success)">${launched}</div><div class="kpi-sub">历史累计归档</div></div>
+    <div class="kpi-card"><div class="kpi-label">需求池待整理</div><div class="kpi-val" style="color:var(--warn)">${pool.length}</div><div class="kpi-sub">可按主题聚合或转总表</div></div>
+    <div class="kpi-card"><div class="kpi-label">生效说明备忘</div><div class="kpi-val">${activeMemos.length}</div><div class="kpi-sub">顶部搜索随时直查</div></div>
+    <div class="kpi-card"><div class="kpi-label">PRD 文档库</div><div class="kpi-val">${STATE.prds.length}</div><div class="kpi-sub">设计规范与交互原型</div></div>
+  `;
+}
+
+function renderCurrentTab() {
+  const el = document.getElementById("tabContent");
+  if (STATE.activeTab === "master") renderMasterTab(el);
+  else if (STATE.activeTab === "pool") renderPoolTab(el);
+  else if (STATE.activeTab === "workload") renderWorkloadTab(el);
+  else if (STATE.activeTab === "versions") renderVersionsTab(el);
+  else if (STATE.activeTab === "memos") renderMemosTab(el);
+  else if (STATE.activeTab === "prds") renderPrdsTab(el);
+}
+
+/* ---------------- Tab 1: 需求总表 ---------------- */
+function renderMasterTableHtml(rows, groupLabel = "") {
+  let html = `<div class="table-card group-table-wrap">`;
+  if (groupLabel) {
+    html += `
+      <div class="group-table-hdr">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span>📱 ${esc(groupLabel)}</span>
+          <span class="tab-count">${rows.length} 条</span>
+        </div>
+      </div>
+    `;
+  }
+  html += `
+    <table>
+      <thead>
+        <tr>
+          <th style="width:52px">ID</th>
+          <th style="width:84px">主题</th>
+          <th>需求名称 / 备注</th>
+          <th style="width:125px">产品 / 端</th>
+          <th style="width:110px">双端版本</th>
+          <th style="width:66px">优先级</th>
+          <th style="width:94px">状态</th>
+          <th style="width:240px">负责人与禅道单</th>
+          <th style="width:155px">提出 / 提交 / 上线</th>
+          ${IS_STATIC ? "" : '<th style="width:130px">操作</th>'}
+        </tr>
+      </thead>
+      <tbody>
+  `;
+  if (!rows.length) {
+    html += `<tr><td colspan="${IS_STATIC ? 9 : 10}" class="empty">当前筛选条件下暂无需求</td></tr>`;
+  } else {
+    for (const r of rows) {
+      const ts = tasksByReq(r.id);
+      const prodTags = (r.products || "").split(",").filter(Boolean).map(p => `<span class="badge b-prod">${esc(p.replace("知妈","").replace("价",""))}</span>`).join("");
+      const verTags = [
+        r.version_zhima ? `<span class="badge b-ver">芝 ${esc(r.version_zhima)}</span>` : "",
+        r.version_dmj ? `<span class="badge b-ver">呆 ${esc(r.version_dmj)}</span>` : "",
+        (!r.version_zhima && !r.version_dmj && r.version) ? `<span class="badge b-ver">${esc(r.version)}</span>` : ""
+      ].join("") || '<span style="color:#cbd5e1">-</span>';
+
+      const taskHtml = ts.length ? ts.map(t => {
+        const pShort = (t.product || "").replace("芝麻知妈", "芝").replace("呆萌价", "呆");
+        let ztHtml = '<span class="zt-miss">未提</span>';
+        if (t.zentao_bug_id) {
+          if (/^\d+$/.test(t.zentao_bug_id) && t.zentao_url && !IS_STATIC) {
+            ztHtml = `<a href="${esc(t.zentao_url)}" target="_blank">#${esc(t.zentao_bug_id)}</a>`;
+          } else {
+            ztHtml = `<span style="color:var(--success);font-weight:700">#${esc(t.zentao_bug_id)}</span>`;
+          }
+        }
+        return `<span class="task-chip">${esc(t.assignee)}<span style="color:var(--muted)">(${esc(pShort)})</span> ${ztHtml}</span>`;
+      }).join("") : '<span style="color:var(--muted);font-size:11px">未分配</span>';
+
+      const statusCell = IS_STATIC
+        ? `<span class="badge s-${esc(r.status)}">${esc(r.status)}</span>`
+        : `<select class="inline-select s-${esc(r.status)}" onchange="quickUpdate(${r.id}, {status:this.value})">${STATUSES.map(s => `<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join("")}</select>`;
+
+      const priCell = IS_STATIC
+        ? `<span class="badge b-p-${esc(r.priority)}">${esc(r.priority)}</span>`
+        : `<select class="inline-select b-p-${esc(r.priority)}" onchange="quickUpdate(${r.id}, {priority:this.value})">${PRIORITIES.map(p => `<option value="${p}" ${r.priority===p?'selected':''}>${p}</option>`).join("")}</select>`;
+
+      const prdBadge = r.prd_url ? ` <a href="${esc(r.prd_url)}" target="_blank" class="badge" style="background:#ecfeff;color:#0e7490;text-decoration:none" onclick="event.stopPropagation()">PRD ↗</a>` : "";
+      const imgs = parseReqImages(r);
+      const imgBadge = imgs.length ? ` <span class="img-badge" title="点击查看 ${imgs.length} 张截图" onclick="event.stopPropagation();openReqLightbox(${r.id}, 0)">🖼 ${imgs.length}</span>` : "";
+      const hasPendingZt = ts.some(t => !t.zentao_bug_id);
+
+      html += `
+        <tr>
+          <td class="req-id">#${r.id}</td>
+          <td><span class="badge b-theme">${esc(r.theme || "其他")}</span></td>
+          <td>
+            <div class="req-title" onclick="openDetailDrawer(${r.id})">${esc(r.title)}${prdBadge}${imgBadge}</div>
+            ${r.notes ? `<div class="req-note-preview" title="${esc(r.notes)}">${esc(r.notes)}</div>` : ""}
+          </td>
+          <td>${prodTags}<span class="badge b-plat">${esc(r.platforms || "-")}</span></td>
+          <td>${verTags}</td>
+          <td>${priCell}</td>
+          <td>${statusCell}</td>
+          <td>${taskHtml}</td>
+          <td class="dates-col">
+            提出：<b>${esc(r.created_at || "-")}</b><br/>
+            提交：<b>${esc(r.submitted_at || "-")}</b><br/>
+            上线：<b style="color:${r.launched_at?'var(--success)':'var(--muted)'}">${esc(r.launched_at || "-")}</b>
+          </td>
+          ${IS_STATIC ? "" : `
+          <td>
+            <div style="display:flex;gap:4px;flex-wrap:wrap">
+              <button class="btn btn-sm" onclick="openDetailDrawer(${r.id})">编辑</button>
+              ${hasPendingZt ? `<button class="btn btn-sm" style="color:var(--primary);border-color:#bfdbfe" onclick="openZentaoPreview(${r.id})">提禅道</button>` : ""}
+            </div>
+          </td>`}
+        </tr>
+      `;
+    }
+  }
+  html += `</tbody></table></div>`;
+  return html;
+}
+
+function renderMasterTab(el) {
+  const f = STATE.filters;
+  let baseRows = STATE.requirements.filter(r => r.source === "总表");
+  if (f.status === "ACTIVE") baseRows = baseRows.filter(r => !["已上线", "暂搁置"].includes(r.status));
+  else if (f.status && f.status !== "ALL") baseRows = baseRows.filter(r => r.status === f.status);
+  if (f.product) baseRows = baseRows.filter(r => (r.products || "").includes(f.product));
+  if (f.theme) baseRows = baseRows.filter(r => (r.theme || "其他") === f.theme);
+  if (f.priority) baseRows = baseRows.filter(r => r.priority === f.priority);
+  if (f.version) baseRows = baseRows.filter(r => `${r.version_zhima} ${r.version_dmj} ${r.version}`.includes(f.version));
+  if (f.assignee) {
+    baseRows = baseRows.filter(r => tasksByReq(r.id).some(t => t.assignee === f.assignee));
+  }
+  if (f.search) {
+    const q = f.search.toLowerCase();
+    baseRows = baseRows.filter(r => `${r.id} ${r.title} ${r.notes} ${r.theme} ${r.version} ${r.platforms}`.toLowerCase().includes(q));
+  }
+
+  // 统计各端分类条数
+  const groupCounts = {};
+  for (const g of PLATFORM_GROUPS) groupCounts[g] = 0;
+  for (const r of baseRows) groupCounts[getPlatformGroup(r.platforms)]++;
+
+  let rows = f.platformGroup ? baseRows.filter(r => getPlatformGroup(r.platforms) === f.platformGroup) : baseRows.slice();
+
+  const pRank = { "高": 1, "中": 2, "低": 3 };
+  const sRank = { "开发中": 1, "测试中": 2, "待开发": 3, "设计中": 4, "已上线": 5, "暂搁置": 6 };
+  rows.sort((a, b) => (sRank[a.status] || 9) - (sRank[b.status] || 9) || (pRank[a.priority] || 9) - (pRank[b.priority] || 9) || b.id - a.id);
+
+  const devOpts = STATE.team.developers.map(d => `<option value="${esc(d.name)}" ${f.assignee===d.name?'selected':''}>${esc(d.name)}（${esc(d.role)}）</option>`).join("");
+  const themeOpts = THEMES.map(t => `<option value="${esc(t)}" ${f.theme===t?'selected':''}>${esc(t)}</option>`).join("");
+
+  let html = `
+    <div class="plat-pills">
+      <button class="plat-pill ${!f.platformGroup?'active':''}" onclick="STATE.filters.platformGroup='';renderCurrentTab()">
+        全部端 <span class="tab-count">${baseRows.length}</span>
+      </button>
+      ${PLATFORM_GROUPS.map(g => `
+        <button class="plat-pill ${f.platformGroup===g?'active':''}" onclick="STATE.filters.platformGroup='${g}';renderCurrentTab()">
+          ${g} <span class="tab-count">${groupCounts[g]}</span>
+        </button>
+      `).join("")}
+      <button class="btn" style="margin-left:auto" onclick="STATE.filters.groupByPlatform=!STATE.filters.groupByPlatform;renderCurrentTab()">
+        ${f.groupByPlatform ? "视图：按端分类展示" : "视图：平铺总表"}
+      </button>
+    </div>
+    <div class="toolbar">
+      <select class="select" onchange="STATE.filters.status=this.value;renderCurrentTab()">
+        <option value="ACTIVE" ${f.status==='ACTIVE'?'selected':''}>状态：进行中（不含上线/搁置）</option>
+        <option value="ALL" ${f.status==='ALL'?'selected':''}>状态：全部</option>
+        ${STATUSES.map(s => `<option value="${s}" ${f.status===s?'selected':''}>${s}</option>`).join("")}
+      </select>
+      <select class="select" onchange="STATE.filters.product=this.value;renderCurrentTab()">
+        <option value="">全部产品</option>
+        <option value="芝麻知妈" ${f.product==='芝麻知妈'?'selected':''}>芝麻知妈</option>
+        <option value="呆萌价" ${f.product==='呆萌价'?'selected':''}>呆萌价</option>
+        <option value="通用" ${f.product==='通用'?'selected':''}>通用</option>
+      </select>
+      <select class="select" onchange="STATE.filters.theme=this.value;renderCurrentTab()">
+        <option value="">全部主题</option>${themeOpts}
+      </select>
+      <select class="select" onchange="STATE.filters.assignee=this.value;renderCurrentTab()">
+        <option value="">全部开发</option>${devOpts}
+      </select>
+      <select class="select" onchange="STATE.filters.priority=this.value;renderCurrentTab()">
+        <option value="">全部优先级</option>
+        ${PRIORITIES.map(p => `<option value="${p}" ${f.priority===p?'selected':''}>${p}优</option>`).join("")}
+      </select>
+      <input class="input" style="width:120px" placeholder="版本号筛选" value="${esc(f.version)}" oninput="STATE.filters.version=this.value;renderCurrentTab()" />
+      <input class="input" style="width:190px" placeholder="当前表内搜索..." value="${esc(f.search)}" oninput="STATE.filters.search=this.value;renderCurrentTab()" />
+      <span style="margin-left:auto;font-size:12px;color:var(--muted)">共 ${rows.length} 条</span>
+    </div>
+  `;
+
+  if (f.groupByPlatform && !f.platformGroup) {
+    let anyRendered = false;
+    for (const g of PLATFORM_GROUPS) {
+      const gRows = rows.filter(r => getPlatformGroup(r.platforms) === g);
+      if (!gRows.length) continue;
+      anyRendered = true;
+      html += renderMasterTableHtml(gRows, g);
+    }
+    if (!anyRendered) {
+      html += `<div class="card empty">当前筛选条件下暂无需求</div>`;
+    }
+  } else {
+    html += renderMasterTableHtml(rows, f.platformGroup || "");
+  }
+  el.innerHTML = html;
+}
+
+/* ---------------- Tab 2: 需求池 ---------------- */
+function renderPoolTab(el) {
+  const pf = STATE.poolFilter;
+  let rows = STATE.requirements.filter(r => r.source === "需求池" && !["已上线", "暂搁置"].includes(r.status));
+  if (pf.theme) rows = rows.filter(r => (r.theme || "其他") === pf.theme);
+  if (pf.search) {
+    const q = pf.search.toLowerCase();
+    rows = rows.filter(r => `${r.id} ${r.title} ${r.notes} ${r.theme}`.toLowerCase().includes(q));
+  }
+
+  const selCnt = STATE.poolSelected.size;
+  const themeOpts = THEMES.map(t => `<option value="${esc(t)}" ${pf.theme===t?'selected':''}>${esc(t)}</option>`).join("");
+
+  let html = `
+    <div class="toolbar">
+      <select class="select" onchange="STATE.poolFilter.theme=this.value;renderCurrentTab()">
+        <option value="">全部业务主题</option>${themeOpts}
+      </select>
+      <input class="input" style="width:220px" placeholder="搜索需求池..." value="${esc(pf.search)}" oninput="STATE.poolFilter.search=this.value;renderCurrentTab()" />
+      <button class="btn" onclick="STATE.poolFilter.grouped=!STATE.poolFilter.grouped;renderCurrentTab()">
+        ${pf.grouped ? "当前：按主题聚合" : "当前：平铺列表"}
+      </button>
+      ${!IS_STATIC && selCnt >= 2 ? `<button class="btn btn-primary" onclick="openMergeModal()">🔗 合并已选 ${selCnt} 条需求</button>` : ""}
+      ${!IS_STATIC && selCnt > 0 ? `<button class="btn" onclick="STATE.poolSelected.clear();renderCurrentTab()">取消勾选</button>` : ""}
+      <span style="margin-left:auto;font-size:12px;color:var(--muted)">共 ${rows.length} 条待整理${IS_STATIC ? "" : "（勾选 2 条以上可一键合并）"}</span>
+    </div>
+  `;
+
+  if (!rows.length) {
+    html += `<div class="card empty">需求池暂无匹配条目</div>`;
+    el.innerHTML = html;
+    return;
+  }
+
+  const groups = {};
+  if (pf.grouped) {
+    for (const r of rows) {
+      const k = r.theme || "其他";
+      (groups[k] = groups[k] || []).push(r);
+    }
+  } else {
+    groups["全部待整理需求"] = rows;
+  }
+
+  const sortedKeys = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length);
+  for (const gName of sortedKeys) {
+    const gRows = groups[gName];
+    html += `
+      <div class="theme-group">
+        <div class="theme-group-hdr">
+          <div class="theme-group-title">
+            <span>🗂️ ${esc(gName)}</span>
+            <span class="tab-count">${gRows.length} 条</span>
+          </div>
+          <span style="font-size:11px;color:var(--muted)">同主题聚合展示，方便集中梳理优化</span>
+        </div>
+    `;
+    for (const r of gRows) {
+      const checked = STATE.poolSelected.has(r.id) ? "checked" : "";
+      const prdBadge = r.prd_url ? ` <a href="${esc(r.prd_url)}" target="_blank" class="badge" style="background:#ecfeff;color:#0e7490;text-decoration:none">PRD ↗</a>` : "";
+      const imgs = parseReqImages(r);
+      const imgBadge = imgs.length ? ` <span class="img-badge" title="点击查看 ${imgs.length} 张截图" onclick="event.stopPropagation();openReqLightbox(${r.id}, 0)">🖼 ${imgs.length}</span>` : "";
+      html += `
+        <div class="pool-row">
+          ${IS_STATIC ? "" : `<input type="checkbox" style="margin-top:4px" ${checked} onchange="togglePoolSelect(${r.id}, this.checked)" />`}
+          <div class="pool-body">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span class="req-id">#${r.id}</span>
+              <span class="badge b-p-${esc(r.priority)}">${esc(r.priority)}优</span>
+              <span class="badge b-prod">${esc(r.products || "通用")}</span>
+              <span class="req-title" style="max-width:none" onclick="openDetailDrawer(${r.id})">${esc(r.title)}${prdBadge}${imgBadge}</span>
+            </div>
+            ${r.notes ? `<div style="font-size:12px;color:var(--muted);margin-top:4px;white-space:pre-wrap">${esc(r.notes.slice(0, 180))}${r.notes.length>180?'...':''}</div>` : ""}
+            <div style="font-size:11px;color:#94a3b8;margin-top:4px">提出时间：${esc(r.created_at || "-")}</div>
+          </div>
+          ${IS_STATIC ? "" : `
+          <div class="pool-actions">
+            <button class="btn btn-sm btn-primary" onclick="openPromoteModal(${r.id})">转入总表</button>
+            <button class="btn btn-sm" onclick="openDetailDrawer(${r.id})">编辑</button>
+          </div>`}
+        </div>
+      `;
+    }
+    html += `</div>`;
+  }
+  el.innerHTML = html;
+}
+
+function togglePoolSelect(id, checked) {
+  if (checked) STATE.poolSelected.add(id);
+  else STATE.poolSelected.delete(id);
+  renderCurrentTab();
+}
+
+/* ---------------- Tab 3: 6 人负载与追踪 ---------------- */
+function renderWorkloadTab(el) {
+  const activeReqMap = new Map(STATE.requirements.map(r => [r.id, r]));
+  const devs = STATE.team.developers || [];
+  if (!STATE.selectedDev && devs.length) STATE.selectedDev = devs[0].name;
+
+  let cardsHtml = '<div class="grid-3">';
+  for (const d of devs) {
+    const myTasks = STATE.tasks.filter(t => {
+      const r = activeReqMap.get(t.requirement_id);
+      return t.assignee === d.name && r && !["已上线", "暂搁置"].includes(t.status) && !["已上线", "暂搁置"].includes(r.status);
+    });
+    const reqIds = new Set(myTasks.map(t => t.requirement_id));
+    const cDev = myTasks.filter(t => t.status === "开发中").length;
+    const cTest = myTasks.filter(t => t.status === "测试中").length;
+    const cTodo = myTasks.filter(t => t.status === "待开发").length;
+    const cDes = myTasks.filter(t => t.status === "设计中").length;
+    const total = myTasks.length || 1;
+    const selected = STATE.selectedDev === d.name ? "selected" : "";
+
+    cardsHtml += `
+      <div class="card dev-card ${selected}" onclick="STATE.selectedDev='${esc(d.name)}';renderCurrentTab()">
+        <div class="dev-hdr">
+          <div>
+            <span class="dev-name">${esc(d.name)}</span>
+            <span class="badge b-theme" style="margin-left:6px">${esc(d.role)}</span>
+          </div>
+          <div style="text-align:right">
+            <span style="font-size:20px;font-weight:800;color:${myTasks.length>=15?'var(--danger)':'var(--primary)'}">${myTasks.length}</span>
+            <span style="font-size:11px;color:var(--muted)"> 子任务 / ${reqIds.size} 需求</span>
+          </div>
+        </div>
+        <div class="bar-track">
+          <div class="bar-seg-dev" style="width:${(cDev/total)*100}%"></div>
+          <div class="bar-seg-test" style="width:${(cTest/total)*100}%"></div>
+          <div class="bar-seg-todo" style="width:${(cTodo/total)*100}%"></div>
+          <div class="bar-seg-design" style="width:${(cDes/total)*100}%"></div>
+        </div>
+        <div class="stat-pills">
+          <span class="badge s-开发中">开发中 ${cDev}</span>
+          <span class="badge s-待开发">待开发 ${cTodo}</span>
+          <span class="badge s-测试中">测试中 ${cTest}</span>
+          <span class="badge s-设计中">设计中 ${cDes}</span>
+        </div>
+      </div>
+    `;
+  }
+  cardsHtml += '</div>';
+
+  // Selected dev details
+  const selName = STATE.selectedDev;
+  const selTasks = STATE.tasks.filter(t => {
+    const r = activeReqMap.get(t.requirement_id);
+    return t.assignee === selName && r && !["已上线", "暂搁置"].includes(t.status) && !["已上线", "暂搁置"].includes(r.status);
+  });
+  const sOrder = { "开发中": 1, "测试中": 2, "待开发": 3, "设计中": 4 };
+  selTasks.sort((a, b) => (sOrder[a.status] || 9) - (sOrder[b.status] || 9) || b.requirement_id - a.requirement_id);
+
+  let detailHtml = `
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:15px;font-weight:700">📋 ${esc(selName)} 当前在手任务明细（${selTasks.length} 条子任务）</div>
+      </div>
+      <div style="overflow-x:auto">
+        <table style="min-width:800px">
+          <thead><tr><th>需求ID</th><th>状态</th><th>优先级</th><th>产品 / 端</th><th>版本</th><th>需求名称</th><th>禅道单</th></tr></thead>
+          <tbody>
+  `;
+  if (!selTasks.length) {
+    detailHtml += `<tr><td colspan="7" class="empty">当前没有在手任务</td></tr>`;
+  } else {
+    for (const t of selTasks) {
+      const r = activeReqMap.get(t.requirement_id);
+      const zt = t.zentao_bug_id
+        ? (t.zentao_url && /^\d+$/.test(t.zentao_bug_id) && !IS_STATIC
+            ? `<a href="${esc(t.zentao_url)}" target="_blank" class="prd-link">#${esc(t.zentao_bug_id)}</a>`
+            : `<span style="color:var(--success);font-weight:700">#${esc(t.zentao_bug_id)}</span>`)
+        : `<span class="zt-miss">未提禅道</span>`;
+      const stCell = IS_STATIC
+        ? `<span class="badge s-${esc(t.status)}">${esc(t.status)}</span>`
+        : `<select class="inline-select s-${esc(t.status)}" onchange="quickUpdateTask(${t.id}, this.value)">${STATUSES.map(s => `<option value="${s}" ${t.status===s?'selected':''}>${s}</option>`).join("")}</select>`;
+      detailHtml += `
+        <tr>
+          <td class="req-id">#${r.id}</td>
+          <td>${stCell}</td>
+          <td><span class="badge b-p-${esc(r.priority)}">${esc(r.priority)}</span></td>
+          <td><span class="badge b-prod">${esc(t.product)}</span><span class="badge b-plat">${esc(r.platforms || "-")}</span></td>
+          <td><span class="badge b-ver">${esc(r.version || "-")}</span></td>
+          <td><div class="req-title" onclick="openDetailDrawer(${r.id})">${esc(r.title)}</div></td>
+          <td>${zt}</td>
+        </tr>
+      `;
+    }
+  }
+  detailHtml += `</tbody></table></div></div>`;
+  el.innerHTML = cardsHtml + detailHtml;
+}
+
+/* ---------------- Tab 4: 版本排期 ---------------- */
+function buildVersionBuckets() {
+  const buckets = {};
+  for (const r of STATE.requirements) {
+    if (r.source !== "总表") continue;
+    const tags = new Set();
+    (r.version_zhima || "").split(/[,，\s]+/).filter(Boolean).forEach(v => tags.add("芝麻 " + v));
+    (r.version_dmj || "").split(/[,，\s]+/).filter(Boolean).forEach(v => tags.add("呆萌 " + v));
+    if (!tags.size && r.version) tags.add(r.version);
+    for (const t of tags) (buckets[t] = buckets[t] || []).push(r);
+  }
+  return Object.keys(buckets).sort().reverse().map(name => ({ name, items: buckets[name] }));
+}
+
+function renderVersionsTab(el) {
+  const buckets = buildVersionBuckets();
+  if (!buckets.length) { el.innerHTML = `<div class="card empty">暂无标注版本号的总表需求</div>`; return; }
+  let html = '<div class="grid-2">';
+  for (const b of buckets) {
+    const done = b.items.filter(x => x.status === "已上线").length;
+    const pct = Math.round((done / b.items.length) * 100);
+    html += `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:15px;font-weight:800">🚀 ${esc(b.name)}</div>
+          <span class="badge ${pct===100?'s-已上线':'s-开发中'}">已上线 ${done} / ${b.items.length}（${pct}%）</span>
+        </div>
+        <div class="bar-track"><div class="bar-seg-done" style="width:${pct}%"></div></div>
+        <div style="margin-top:8px">
+          ${b.items.map(r => `
+            <div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--line-soft)">
+              <span class="req-id">#${r.id}</span>
+              <span class="badge s-${esc(r.status)}">${esc(r.status)}</span>
+              <span class="req-title" style="flex:1;max-width:none" onclick="openDetailDrawer(${r.id})">${esc(r.title)}</span>
+              <span style="font-size:11px;color:var(--muted)">${esc(r.launched_at || r.submitted_at || "")}</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+/* ---------------- Tab 5: 说明备忘库 ---------------- */
+function renderMemosTab(el) {
+  const mf = STATE.memoFilter;
+  const tags = [...new Set(STATE.memos.map(m => m.tag || "通用规则"))];
+  let rows = STATE.memos.filter(m => mf.showAll ? true : m.status === "生效");
+  if (mf.tag) rows = rows.filter(m => (m.tag || "通用规则") === mf.tag);
+  if (mf.search) {
+    const q = mf.search.toLowerCase();
+    rows = rows.filter(m => `${m.tag} ${m.record_date} ${m.content}`.toLowerCase().includes(q));
+  }
+
+  let html = `
+    <div class="toolbar">
+      <select class="select" onchange="STATE.memoFilter.tag=this.value;renderCurrentTab()">
+        <option value="">全部标签</option>
+        ${tags.map(t => `<option value="${esc(t)}" ${mf.tag===t?'selected':''}>${esc(t)}</option>`).join("")}
+      </select>
+      <input class="input" style="width:240px" placeholder="检索业务规则 / 关键词..." value="${esc(mf.search)}" oninput="STATE.memoFilter.search=this.value;renderCurrentTab()" />
+      <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px">
+        <input type="checkbox" ${mf.showAll?'checked':''} onchange="STATE.memoFilter.showAll=this.checked;renderCurrentTab()" /> 显示已过期
+      </label>
+      <span style="margin-left:auto;font-size:12px;color:var(--muted)">共 ${rows.length} 条</span>
+    </div>
+    <div class="grid-2">
+  `;
+  if (!rows.length) {
+    html += `<div class="card empty" style="grid-column:1/-1">没有查到相关说明备忘</div>`;
+  } else {
+    for (const m of rows) {
+      const expired = m.status !== "生效";
+      html += `
+        <div class="card" style="${expired ? 'opacity:.6' : ''}">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span class="req-id">#${m.id}</span>
+              <span class="badge b-prod">${esc(m.tag || "通用规则")}</span>
+              <span class="badge b-plat">${esc(m.record_date || "未标日期")}</span>
+              ${expired ? '<span class="badge s-暂搁置">已过期</span>' : '<span class="badge s-已上线">生效中</span>'}
+            </div>
+            ${!IS_STATIC && !expired ? `<button class="btn btn-sm" onclick="deprecateMemo(${m.id})">标为过期</button>` : ""}
+          </div>
+          <div class="memo-content">${esc(m.content)}</div>
+        </div>
+      `;
+    }
+  }
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+/* ---------------- Tab 6: PRD 文档库 ---------------- */
+function renderPrdsTab(el) {
+  let html = `
+    <div class="toolbar">
+      <span style="font-weight:700">📄 设计原型、PRD 文档与验收规范索引</span>
+      ${IS_STATIC ? "" : `<button class="btn btn-primary" style="margin-left:auto" onclick="openPrdModal()">+ 新增 PRD 文档</button>`}
+    </div>
+    <div class="grid-2">
+  `;
+  if (!STATE.prds.length) {
+    html += `<div class="card empty" style="grid-column:1/-1">暂无 PRD 文档</div>`;
+  } else {
+    for (const p of STATE.prds) {
+      html += `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div style="font-size:15px;font-weight:700">${esc(p.title)}</div>
+            <span class="badge b-plat">${esc(p.doc_date || "-")}</span>
+          </div>
+          ${p.requirement_id ? `<div style="margin-top:6px"><button class="btn btn-sm" onclick="openDetailDrawer(${p.requirement_id})">关联需求 #${p.requirement_id}</button></div>` : ""}
+          <div style="color:var(--muted);margin:8px 0;white-space:pre-wrap">${esc(p.summary || "无摘要")}</div>
+          ${p.url ? `<a href="${esc(p.url)}" target="_blank" class="prd-link">🔗 打开在线文档 / 原型 ↗</a>` : ""}
+        </div>
+      `;
+    }
+  }
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+/* ---------------- 全局纯前端极速检索（零 API） ---------------- */
+function runGlobalSearch(raw) {
+  const q = raw.trim().toLowerCase();
+  const pop = document.getElementById("searchPopover");
+  const clr = document.getElementById("searchClear");
+  clr.style.display = q ? "block" : "none";
+  if (!q) { pop.classList.remove("open"); return; }
+
+  const tokens = q.split(/\s+/).filter(Boolean);
+  const match = txt => tokens.every(tk => (txt || "").toLowerCase().includes(tk));
+
+  const hitMemos = STATE.memos.filter(m => match(`${m.tag} ${m.record_date} ${m.content}`)).slice(0, 5);
+  const hitReqs = STATE.requirements.filter(r => {
+    const assignees = tasksByReq(r.id).map(t => `${t.assignee} ${t.zentao_bug_id}`).join(" ");
+    return match(`#${r.id} ${r.title} ${r.products} ${r.platforms} ${r.theme} ${r.version} ${r.version_zhima} ${r.version_dmj} ${r.status} ${r.notes} ${assignees}`);
+  }).slice(0, 8);
+  const hitPrds = STATE.prds.filter(p => match(`${p.title} ${p.summary} ${p.url}`)).slice(0, 4);
+
+  let html = "";
+  if (hitMemos.length) {
+    html += `<div class="sp-sec"><div class="sp-sec-title">📝 说明备忘命中（${hitMemos.length}）</div>`;
+    for (const m of hitMemos) {
+      html += `<div class="sp-item" onclick="jumpToTab('memos', '${esc(raw)}')">
+        <div class="sp-item-main">[${esc(m.record_date || "规则")}｜${esc(m.tag)}] ${esc(m.content.split("\n")[0].slice(0, 68))}</div>
+        <div class="sp-item-sub">${esc(m.status)} · 点击定位备忘库</div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+  if (hitReqs.length) {
+    html += `<div class="sp-sec"><div class="sp-sec-title">📌 需求命中（${hitReqs.length}）</div>`;
+    for (const r of hitReqs) {
+      const people = [...new Set(tasksByReq(r.id).map(t => t.assignee))].join("、") || "未分配";
+      html += `<div class="sp-item" onclick="document.getElementById('searchPopover').classList.remove('open');openDetailDrawer(${r.id})">
+        <div class="sp-item-main">#${r.id} [${esc(r.source)}/${esc(r.status)}] ${esc(r.title)}</div>
+        <div class="sp-item-sub">${esc(r.products)} · ${esc(r.version || "无版本")} · 负责：${esc(people)} ${r.launched_at ? "· 上线：" + esc(r.launched_at) : ""}</div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+  if (hitPrds.length) {
+    html += `<div class="sp-sec"><div class="sp-sec-title">📄 PRD 文档命中（${hitPrds.length}）</div>`;
+    for (const p of hitPrds) {
+      html += `<div class="sp-item" onclick="window.open('${esc(p.url)}','_blank')">
+        <div class="sp-item-main">${esc(p.title)} (${esc(p.doc_date || "-")}) ↗</div>
+        <div class="sp-item-sub">${esc((p.summary || "").slice(0, 80))}</div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+  if (!html) html = `<div class="empty" style="padding:18px">未检索到与「${esc(raw)}」相关的需求、备忘或 PRD</div>`;
+  pop.innerHTML = html;
+  pop.classList.add("open");
+}
+
+function jumpToTab(tab, kw) {
+  document.getElementById("searchPopover").classList.remove("open");
+  STATE.activeTab = tab;
+  if (tab === "memos") STATE.memoFilter.search = kw;
+  syncTabButtons();
+  renderCurrentTab();
+}
+
+/* ---------------- Drawer & Mutations (Local Only) ---------------- */
+function openDetailDrawer(reqId) {
+  const r = STATE.requirements.find(x => x.id === reqId);
+  if (!r) return;
+  STATE.drawerReqId = reqId;
+  const ts = tasksByReq(reqId);
+  const imgs = parseReqImages(r);
+  document.getElementById("drawerTitle").textContent = `#${r.id} ${r.source} · 需求详情`;
+  const ro = IS_STATIC ? "disabled" : "";
+
+  document.getElementById("drawerBody").innerHTML = `
+    <div class="form-grid">
+      <div class="field full">
+        <label>需求名称</label>
+        <input id="edTitle" value="${esc(r.title)}" ${ro} />
+      </div>
+      <div class="field">
+        <label>所属列表</label>
+        <select id="edSource" ${ro}>
+          <option value="总表" ${r.source==='总表'?'selected':''}>总表（进入开发）</option>
+          <option value="需求池" ${r.source==='需求池'?'selected':''}>需求池（待整理）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>业务主题</label>
+        <select id="edTheme" ${ro}>
+          ${THEMES.map(t => `<option value="${t}" ${(r.theme||'其他')===t?'selected':''}>${t}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field">
+        <label>所属产品（逗号分隔）</label>
+        <input id="edProducts" value="${esc(r.products)}" ${ro} />
+      </div>
+      <div class="field">
+        <label>涉及端</label>
+        <input id="edPlatforms" list="platOptions" value="${esc(r.platforms)}" ${ro} />
+      </div>
+      <div class="field">
+        <label>芝麻版本号</label>
+        <input id="edVz" value="${esc(r.version_zhima || "")}" placeholder="如 3.7.1" ${ro} />
+      </div>
+      <div class="field">
+        <label>呆萌版本号</label>
+        <input id="edVd" value="${esc(r.version_dmj || "")}" placeholder="如 5.3.5" ${ro} />
+      </div>
+      <div class="field">
+        <label>优先级</label>
+        <select id="edPriority" ${ro}>${PRIORITIES.map(p => `<option value="${p}" ${r.priority===p?'selected':''}>${p}</option>`).join("")}</select>
+      </div>
+      <div class="field">
+        <label>当前状态</label>
+        <select id="edStatus" ${ro}>
+          ${[...STATUSES, "需求池"].map(s => `<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field">
+        <label>提出时间</label>
+        <input id="edCreated" type="date" value="${esc(r.created_at || "")}" ${ro} />
+      </div>
+      <div class="field">
+        <label>提交开发时间</label>
+        <input id="edSubmitted" type="date" value="${esc(r.submitted_at || "")}" ${ro} />
+      </div>
+      <div class="field full">
+        <label>实际上线时间（仅记录实际）</label>
+        <input id="edLaunched" type="date" value="${esc(r.launched_at || "")}" ${ro} />
+      </div>
+      <div class="field full">
+        <label>PRD / 原型链接</label>
+        <input id="edPrd" value="${esc(r.prd_url || "")}" placeholder="https://..." ${ro} />
+      </div>
+      <div class="field full">
+        <label>需求说明与备注</label>
+        <textarea id="edNotes" ${ro}>${esc(r.notes || "")}</textarea>
+      </div>
+    </div>
+    <div style="margin-top:8px;padding-top:12px;border-top:1px solid var(--line)">
+      <div style="font-size:12px;font-weight:700;margin-bottom:8px">🖼 需求截图与参考图（${imgs.length} 张 · 提禅道时自动附带）</div>
+      ${IS_STATIC ? "" : `
+        <div class="img-dropzone" id="drawerDropzone"
+             onclick="document.getElementById('drawerFileInput').click()"
+             ondragover="event.preventDefault();this.classList.add('dragover')"
+             ondragleave="this.classList.remove('dragover')"
+             ondrop="handleDrawerDrop(event, ${r.id})">
+          点击选图、拖拽图片到此，或直接按 <b>Command + V</b> 粘贴截图
+          <input id="drawerFileInput" type="file" accept="image/*" multiple style="display:none" onchange="uploadDrawerFiles(${r.id}, this.files)" />
+        </div>
+      `}
+      ${imgs.length ? `
+        <div class="img-grid">
+          ${imgs.map((rel, idx) => `
+            <div class="img-thumb-wrap">
+              <img src="${esc(imgSrc(rel))}" alt="截图 ${idx+1}" onclick="openReqLightbox(${r.id}, ${idx})" />
+              ${IS_STATIC ? "" : `<button class="img-del-btn" title="删除图片" onclick="deleteReqImage(${r.id}, '${esc(rel)}')">×</button>`}
+            </div>
+          `).join("")}
+        </div>
+      ` : '<div style="color:var(--muted);font-size:12px">暂无截图</div>'}
+    </div>
+    <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+      <div style="font-size:12px;font-weight:700;margin-bottom:8px">干系人子任务与禅道单（${ts.length}）</div>
+      ${ts.length ? ts.map(t => `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:#f8fafc;border-radius:6px;margin-bottom:6px">
+          <span><b>${esc(t.assignee)}</b>（${esc(t.product)} / ${esc(t.role)}）· <span class="badge s-${esc(t.status)}">${esc(t.status)}</span></span>
+          <span>${t.zentao_bug_id ? `禅道 #${esc(t.zentao_bug_id)}` : '<span class="zt-miss">未提禅道</span>'}</span>
+        </div>
+      `).join("") : '<div style="color:var(--muted);font-size:12px">暂未分配开发</div>'}
+      ${IS_STATIC ? "" : `
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <input id="addAssigneesInput" class="input" style="flex:1" placeholder="补充负责人，如：振达,蓉蓉" />
+          <button class="btn" onclick="assignMore(${r.id})">+ 分配开发</button>
+        </div>
+      `}
+    </div>
+  `;
+
+  document.getElementById("drawerFooter").innerHTML = IS_STATIC
+    ? `<button class="btn" onclick="closeDrawer()">关闭</button>`
+    : `
+      <button class="btn btn-danger" style="margin-right:auto" onclick="deleteReq(${r.id})">删除</button>
+      <button class="btn" onclick="openZentaoPreview(${r.id})">预览提禅道</button>
+      <button class="btn btn-primary" onclick="saveDrawer(${r.id})">保存修改</button>
+    `;
+  document.getElementById("drawerOverlay").classList.add("open");
+}
+
+function closeDrawer() {
+  STATE.drawerReqId = null;
+  document.getElementById("drawerOverlay").classList.remove("open");
+}
+function closeModal() {
+  STATE.addModalOpen = false;
+  STATE.pendingNewImages = [];
+  document.getElementById("modalOverlay").classList.remove("open");
+}
+
+async function uploadDrawerFiles(reqId, files) {
+  if (!files || !files.length) return;
+  try {
+    const uris = await filesToDataUris(files);
+    if (!uris.length) return;
+    toast("正在上传并压缩图片...");
+    const res = await api(`/api/requirements/${reqId}/images`, "POST", { images: uris });
+    applyData(res.data);
+    openDetailDrawer(reqId);
+    toast(`已添加 ${uris.length} 张截图`);
+  } catch (e) { toast("上传失败：" + e.message); }
+}
+
+function handleDrawerDrop(e, reqId) {
+  e.preventDefault();
+  e.currentTarget.classList.remove("dragover");
+  uploadDrawerFiles(reqId, e.dataTransfer.files);
+}
+
+async function deleteReqImage(reqId, relPath) {
+  if (!confirm("确定删除这张截图吗？")) return;
+  try {
+    const res = await api(`/api/requirements/${reqId}/images/delete`, "POST", { path: relPath });
+    applyData(res.data);
+    openDetailDrawer(reqId);
+    toast("已删除截图");
+  } catch (e) { toast("删除失败：" + e.message); }
+}
+
+async function quickUpdate(reqId, patch) {
+  try {
+    const res = await api(`/api/requirements/${reqId}`, "PATCH", patch);
+    applyData(res.data);
+    toast("已更新需求 #" + reqId);
+  } catch (e) { toast("更新失败：" + e.message); }
+}
+
+async function quickUpdateTask(taskId, status) {
+  try {
+    const res = await api(`/api/tasks/${taskId}`, "PATCH", { status });
+    applyData(res.data);
+    toast("已更新任务状态为 " + status);
+  } catch (e) { toast("更新失败：" + e.message); }
+}
+
+async function saveDrawer(reqId) {
+  const payload = {
+    title: document.getElementById("edTitle").value.trim(),
+    source: document.getElementById("edSource").value,
+    theme: document.getElementById("edTheme").value,
+    products: document.getElementById("edProducts").value.trim(),
+    platforms: document.getElementById("edPlatforms").value.trim(),
+    version_zhima: document.getElementById("edVz").value.trim(),
+    version_dmj: document.getElementById("edVd").value.trim(),
+    priority: document.getElementById("edPriority").value,
+    status: document.getElementById("edStatus").value,
+    created_at: document.getElementById("edCreated").value,
+    submitted_at: document.getElementById("edSubmitted").value,
+    launched_at: document.getElementById("edLaunched").value,
+    prd_url: document.getElementById("edPrd").value.trim(),
+    notes: document.getElementById("edNotes").value
+  };
+  try {
+    const res = await api(`/api/requirements/${reqId}`, "PATCH", payload);
+    applyData(res.data);
+    closeDrawer();
+    toast("已保存需求 #" + reqId);
+  } catch (e) { toast("保存失败：" + e.message); }
+}
+
+async function assignMore(reqId) {
+  const val = document.getElementById("addAssigneesInput").value.trim();
+  if (!val) return;
+  try {
+    const res = await api(`/api/requirements/${reqId}/assign`, "POST", { assignees: val });
+    applyData(res.data);
+    openDetailDrawer(reqId);
+    toast("已补充负责人");
+  } catch (e) { toast("分配失败：" + e.message); }
+}
+
+async function deleteReq(reqId) {
+  if (!confirm(`确定删除需求 #${reqId} 及其关联子任务吗？`)) return;
+  try {
+    const res = await api(`/api/requirements/${reqId}`, "DELETE");
+    applyData(res.data);
+    closeDrawer();
+    toast("已删除需求 #" + reqId);
+  } catch (e) { toast("删除失败：" + e.message); }
+}
+
+function renderNewModalImages() {
+  const wrap = document.getElementById("newImgGrid");
+  if (!wrap) return;
+  wrap.innerHTML = STATE.pendingNewImages.map((uri, idx) => `
+    <div class="img-thumb-wrap">
+      <img src="${uri}" onclick="openLightbox(STATE.pendingNewImages, ${idx})" />
+      <button class="img-del-btn" onclick="STATE.pendingNewImages.splice(${idx},1);renderNewModalImages()">×</button>
+    </div>
+  `).join("");
+}
+
+async function addNewModalFiles(files) {
+  const uris = await filesToDataUris(files);
+  if (!uris.length) return;
+  STATE.pendingNewImages.push(...uris);
+  renderNewModalImages();
+  toast(`已暂存 ${uris.length} 张截图`);
+}
+
+function openAddModal(targetSource) {
+  const isPool = targetSource === "需求池";
+  STATE.addModalOpen = true;
+  STATE.pendingNewImages = [];
+  document.getElementById("modalTitle").textContent = isPool ? "📥 丢进需求池（自动查重）" : "📌 新增需求到总表";
+  document.getElementById("modalBody").innerHTML = `
+    <div class="form-grid">
+      <div class="field full"><label>需求名称 *</label><input id="newTitle" placeholder="一句话描述需求..." /></div>
+      <div class="field"><label>所属产品</label><input id="newProducts" value="芝麻知妈,呆萌价" /></div>
+      <div class="field"><label>涉及端</label><input id="newPlatforms" list="platOptions" value="${isPool ? '其他' : 'H5'}" /></div>
+      <div class="field"><label>业务主题（留空自动识别）</label><select id="newTheme"><option value="">自动识别</option>${THEMES.map(t=>`<option value="${t}">${t}</option>`).join("")}</select></div>
+      <div class="field"><label>优先级</label><select id="newPriority"><option value="高">高</option><option value="中" selected>中</option><option value="低">低</option></select></div>
+      ${isPool ? "" : `
+      <div class="field"><label>芝麻版本</label><input id="newVz" placeholder="如 3.7.1" /></div>
+      <div class="field"><label>呆萌版本</label><input id="newVd" placeholder="如 5.3.5" /></div>
+      <div class="field full"><label>分配开发（逗号分隔，支持简称）</label><input id="newAssignees" placeholder="如：振达,蓉蓉,宝林,思汉" /></div>
+      `}
+      <div class="field full"><label>PRD 链接</label><input id="newPrd" placeholder="https://..." /></div>
+      <div class="field full"><label>备注说明</label><textarea id="newNotes" placeholder="需求背景、聊天记录要点..."></textarea></div>
+      <div class="field full">
+        <label>需求截图（支持直接 Command + V 粘贴）</label>
+        <div class="img-dropzone"
+             onclick="document.getElementById('newFileInput').click()"
+             ondragover="event.preventDefault();this.classList.add('dragover')"
+             ondragleave="this.classList.remove('dragover')"
+             ondrop="event.preventDefault();this.classList.remove('dragover');addNewModalFiles(event.dataTransfer.files)">
+          点击选图、拖拽或直接 <b>Command + V</b> 粘贴截图
+          <input id="newFileInput" type="file" accept="image/*" multiple style="display:none" onchange="addNewModalFiles(this.files)" />
+        </div>
+        <div id="newImgGrid" class="img-grid"></div>
+      </div>
+    </div>
+  `;
+  document.getElementById("modalFooter").innerHTML = `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" onclick="submitNewReq(${isPool})">确认录入</button>
+  `;
+  document.getElementById("modalOverlay").classList.add("open");
+}
+
+async function submitNewReq(isPool) {
+  const title = document.getElementById("newTitle").value.trim();
+  if (!title) { toast("请填写需求名称"); return; }
+  const payload = {
+    pool: isPool,
+    title,
+    products: document.getElementById("newProducts").value.trim(),
+    platforms: document.getElementById("newPlatforms").value.trim(),
+    theme: document.getElementById("newTheme").value,
+    priority: document.getElementById("newPriority").value,
+    version_zhima: isPool ? "" : document.getElementById("newVz").value.trim(),
+    version_dmj: isPool ? "" : document.getElementById("newVd").value.trim(),
+    assignees: isPool ? "" : document.getElementById("newAssignees").value.trim(),
+    prd_url: document.getElementById("newPrd").value.trim(),
+    notes: document.getElementById("newNotes").value.trim(),
+    images: STATE.pendingNewImages.slice()
+  };
+  try {
+    const res = await api("/api/requirements", "POST", payload);
+    applyData(res.data);
+    closeModal();
+    toast(res.warning ? res.warning : "已成功录入 #" + res.id);
+  } catch (e) { toast("录入失败：" + e.message); }
+}
+
+function openPromoteModal(reqId) {
+  const r = STATE.requirements.find(x => x.id === reqId);
+  if (!r) return;
+  document.getElementById("modalTitle").textContent = `🚀 移入总表并派发开发：#${r.id}`;
+  document.getElementById("modalBody").innerHTML = `
+    <div style="margin-bottom:10px;font-weight:700">${esc(r.title)}</div>
+    <div class="form-grid">
+      <div class="field"><label>所属产品</label><input id="proProducts" value="${esc(r.products)}" /></div>
+      <div class="field"><label>涉及端</label><input id="proPlatforms" list="platOptions" value="${esc(r.platforms === '待定' ? 'H5' : r.platforms)}" /></div>
+      <div class="field"><label>芝麻版本</label><input id="proVz" value="${esc(r.version_zhima || '')}" placeholder="如 3.7.1" /></div>
+      <div class="field"><label>呆萌版本</label><input id="proVd" value="${esc(r.version_dmj || '')}" placeholder="如 5.3.5" /></div>
+      <div class="field"><label>优先级</label><select id="proPriority">${PRIORITIES.map(p=>`<option value="${p}" ${r.priority===p?'selected':''}>${p}</option>`).join("")}</select></div>
+      <div class="field"><label>目标状态</label><select id="proStatus"><option value="待开发">待开发</option><option value="开发中">开发中</option><option value="设计中">设计中</option></select></div>
+      <div class="field full"><label>分配开发（逗号分隔）</label><input id="proAssignees" placeholder="如：振达,蓉蓉" /></div>
+    </div>
+  `;
+  document.getElementById("modalFooter").innerHTML = `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" onclick="submitPromote(${r.id})">确认移入总表</button>
+  `;
+  document.getElementById("modalOverlay").classList.add("open");
+}
+
+async function submitPromote(reqId) {
+  try {
+    const res = await api(`/api/requirements/${reqId}/promote`, "POST", {
+      products: document.getElementById("proProducts").value.trim(),
+      platforms: document.getElementById("proPlatforms").value.trim(),
+      version_zhima: document.getElementById("proVz").value.trim(),
+      version_dmj: document.getElementById("proVd").value.trim(),
+      priority: document.getElementById("proPriority").value,
+      status: document.getElementById("proStatus").value,
+      assignees: document.getElementById("proAssignees").value.trim()
+    });
+    applyData(res.data);
+    closeModal();
+    toast("已移入总表并记录提交时间");
+  } catch (e) { toast("操作失败：" + e.message); }
+}
+
+function openMergeModal() {
+  const ids = [...STATE.poolSelected];
+  const items = ids.map(id => STATE.requirements.find(r => r.id === id)).filter(Boolean);
+  document.getElementById("modalTitle").textContent = `🔗 合并 ${items.length} 条需求`;
+  document.getElementById("modalBody").innerHTML = `
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">请选择保留哪一条作为主需求，其余条目的标题和备注会自动归档进主需求备注中，不丢任何信息：</div>
+    ${items.map((r, i) => `
+      <label style="display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:7px;margin-bottom:6px;cursor:pointer">
+        <input type="radio" name="mergeKeep" value="${r.id}" ${i===0?'checked':''} style="margin-top:3px" />
+        <div><b>#${r.id} ${esc(r.title)}</b><div style="font-size:11px;color:var(--muted)">${esc(r.products)} · ${esc(r.theme)}</div></div>
+      </label>
+    `).join("")}
+  `;
+  document.getElementById("modalFooter").innerHTML = `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" onclick="submitMerge()">确认合并</button>
+  `;
+  document.getElementById("modalOverlay").classList.add("open");
+}
+
+async function submitMerge() {
+  const keep = Number(document.querySelector('input[name="mergeKeep"]:checked').value);
+  const absorb = [...STATE.poolSelected].filter(id => id !== keep);
+  try {
+    const res = await api("/api/requirements/merge", "POST", { keep, absorb });
+    STATE.poolSelected.clear();
+    applyData(res.data);
+    closeModal();
+    toast("已合并入 #" + keep);
+  } catch (e) { toast("合并失败：" + e.message); }
+}
+
+function openMemoModal() {
+  document.getElementById("modalTitle").textContent = "📝 随口记一条说明备忘";
+  document.getElementById("modalBody").innerHTML = `
+    <div class="form-grid">
+      <div class="field"><label>模块/平台标签</label><input id="memoTag" placeholder="如：抖音 / 京东高补 / 返现" /></div>
+      <div class="field"><label>记录日期（留空默认今天）</label><input id="memoDate" placeholder="如 12.14" /></div>
+      <div class="field full"><label>规则结论内容 *</label><textarea id="memoContent" placeholder="直接粘贴对话结论或规则说明..."></textarea></div>
+    </div>
+  `;
+  document.getElementById("modalFooter").innerHTML = `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" onclick="submitMemo()">保存备忘</button>
+  `;
+  document.getElementById("modalOverlay").classList.add("open");
+}
+
+async function submitMemo() {
+  const content = document.getElementById("memoContent").value.trim();
+  if (!content) { toast("请填写备忘内容"); return; }
+  try {
+    const res = await api("/api/memos", "POST", {
+      tag: document.getElementById("memoTag").value.trim() || "通用规则",
+      record_date: document.getElementById("memoDate").value.trim(),
+      content
+    });
+    applyData(res.data);
+    closeModal();
+    toast(res.warning ? res.warning : "已记入说明备忘");
+  } catch (e) { toast("保存失败：" + e.message); }
+}
+
+async function deprecateMemo(id) {
+  try {
+    const res = await api(`/api/memos/${id}/deprecate`, "POST");
+    applyData(res.data);
+    toast("备忘 #" + id + " 已标为过期");
+  } catch (e) { toast("操作失败：" + e.message); }
+}
+
+function openPrdModal() {
+  document.getElementById("modalTitle").textContent = "📄 新增 PRD / 原型文档";
+  document.getElementById("modalBody").innerHTML = `
+    <div class="form-grid">
+      <div class="field full"><label>文档标题 *</label><input id="prdTitle" /></div>
+      <div class="field"><label>文档日期</label><input id="prdDate" type="date" /></div>
+      <div class="field"><label>关联需求 ID（选填）</label><input id="prdReqId" type="number" placeholder="如 107" /></div>
+      <div class="field full"><label>在线链接</label><input id="prdUrl" placeholder="https://..." /></div>
+      <div class="field full"><label>核心摘要</label><textarea id="prdSummary"></textarea></div>
+    </div>
+  `;
+  document.getElementById("modalFooter").innerHTML = `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" onclick="submitPrd()">保存文档</button>
+  `;
+  document.getElementById("modalOverlay").classList.add("open");
+}
+
+async function submitPrd() {
+  const title = document.getElementById("prdTitle").value.trim();
+  if (!title) { toast("请填写文档标题"); return; }
+  try {
+    const res = await api("/api/prds", "POST", {
+      title,
+      doc_date: document.getElementById("prdDate").value,
+      requirement_id: document.getElementById("prdReqId").value ? Number(document.getElementById("prdReqId").value) : null,
+      url: document.getElementById("prdUrl").value.trim(),
+      summary: document.getElementById("prdSummary").value.trim()
+    });
+    applyData(res.data);
+    closeModal();
+    toast("已录入 PRD 文档");
+  } catch (e) { toast("保存失败：" + e.message); }
+}
+
+async function openZentaoPreview(reqId) {
+  document.getElementById("modalTitle").textContent = `🔍 禅道拆单预览（需求 #${reqId}）`;
+  document.getElementById("modalBody").innerHTML = `
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+      <input id="ztModOverride" class="input" style="flex:1" placeholder="可选：覆盖模块名（如 h5 / 后台管理）" />
+      <button class="btn" onclick="refreshZtPreview(${reqId})">重新预览</button>
+    </div>
+    <div id="ztPreviewOut" class="pre-box">正在连接禅道查重并生成预览...</div>
+  `;
+  document.getElementById("modalFooter").innerHTML = `
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" onclick="confirmZtPush(${reqId})">确认推送禅道</button>
+  `;
+  document.getElementById("modalOverlay").classList.add("open");
+  refreshZtPreview(reqId);
+}
+
+async function refreshZtPreview(reqId) {
+  const mod = document.getElementById("ztModOverride").value.trim();
+  document.getElementById("ztPreviewOut").textContent = "正在生成预览并查重...";
+  try {
+    const res = await api(`/api/zentao/preview`, "POST", { req_id: reqId, module: mod });
+    document.getElementById("ztPreviewOut").textContent = res.output;
+  } catch (e) {
+    document.getElementById("ztPreviewOut").textContent = "预览失败：" + e.message;
+  }
+}
+
+async function confirmZtPush(reqId) {
+  const mod = document.getElementById("ztModOverride").value.trim();
+  if (!confirm(`确认要向禅道正式批量创建需求 #${reqId} 的 Bug 吗？`)) return;
+  document.getElementById("ztPreviewOut").textContent = "正在向禅道正式建单...";
+  try {
+    const res = await api(`/api/zentao/push`, "POST", { req_id: reqId, module: mod });
+    document.getElementById("ztPreviewOut").textContent = res.output;
+    applyData(res.data);
+    toast("禅道推送完成");
+  } catch (e) {
+    document.getElementById("ztPreviewOut").textContent = "推送失败：" + e.message;
+  }
+}
+
+async function syncZentao() {
+  toast("正在拉取禅道最新状态...");
+  try {
+    const res = await api("/api/zentao/sync", "POST");
+    applyData(res.data);
+    document.getElementById("modalTitle").textContent = "🔄 禅道状态同步结果";
+    document.getElementById("modalBody").innerHTML = `<div class="pre-box">${esc(res.output)}</div>`;
+    document.getElementById("modalFooter").innerHTML = `<button class="btn btn-primary" onclick="closeModal()">知道了</button>`;
+    document.getElementById("modalOverlay").classList.add("open");
+  } catch (e) { toast("同步失败：" + e.message); }
+}
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+
+async function copyShareLink(url, label = "链接") {
+  const ok = await copyText(url);
+  toast(ok ? `✅ 已复制${label}，可直接去微信粘贴` : "请手动选中上方链接复制");
+}
+
+async function shareStaticPage() {
+  const btn = document.getElementById("shareBtn");
+  const oldText = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 正在同步线上..."; }
+  toast("正在打包脱敏静态页并同步至线上...");
+  try {
+    const res = await api("/api/share-static", "POST");
+    const url = res.url;
+    const copied = await copyText(url);
+    const wxText = `【芝麻知妈 / 呆萌价 需求进度与规则看板】\n在线查看（免登录、可搜索进度/备忘/PRD）：\n${url}`;
+    STATE.lastShareWxText = wxText;
+    document.getElementById("modalTitle").textContent = "🔗 线上只读页已同步，链接已复制";
+    document.getElementById("modalBody").innerHTML = `
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;padding:10px 12px;border-radius:8px;font-size:12px;margin-bottom:12px">
+        ${copied ? "✅ <b>公网链接已自动复制到剪贴板</b>，切到微信直接 <b>Command + V</b> 即可发送！" : "ℹ️ 已同步完成，点击下方按钮即可一键复制链接。"}
+        <div style="color:#166534;margin-top:4px">推送状态：${res.pushed ? "已推送最新改动（GitHub Pages 约 15~30 秒后全球生效）" : "内容无变化，线上已是最新版本"} · 提交 ${esc(res.commit)}</div>
+      </div>
+      <div class="field">
+        <label>公网只读访问地址（零 API、已脱敏）</label>
+        <div style="display:flex;gap:6px">
+          <input id="shareUrlInput" class="input" style="flex:1;font-family:ui-monospace,monospace" value="${esc(url)}" readonly onclick="this.select()" />
+          <button class="btn btn-primary" onclick="copyShareLink('${esc(url)}', '公网链接')">复制链接</button>
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px">快捷复制直达子页（发给不同角色更省事）：</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm" onclick="copyShareLink(STATE.lastShareWxText, '微信分享文案')">📋 复制微信分享文案</button>
+          <button class="btn btn-sm" onclick="copyShareLink('${esc(url)}#workload', '6人负载链接')">复制「6人负载」链接</button>
+          <button class="btn btn-sm" onclick="copyShareLink('${esc(url)}#memos', '说明备忘链接')">复制「说明备忘」链接</button>
+          <button class="btn btn-sm" onclick="copyShareLink('${esc(url)}#prds', 'PRD文档链接')">复制「PRD文档」链接</button>
+        </div>
+      </div>
+    `;
+    document.getElementById("modalFooter").innerHTML = `
+      <a class="btn" href="${esc(url)}" target="_blank" style="text-decoration:none">浏览器打开预览 ↗</a>
+      <button class="btn btn-primary" onclick="closeModal()">完成</button>
+    `;
+    document.getElementById("modalOverlay").classList.add("open");
+    toast(copied ? "✅ 已发布并自动复制链接！" : "✅ 已发布到线上");
+  } catch (e) {
+    toast("分享发布失败：" + e.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = oldText; }
+  }
+}
+
+async function exportCsv() {
+  try {
+    const res = await api("/api/export-csv", "POST");
+    toast("已导出 CSV 至 exports/ 目录");
+  } catch (e) { toast("导出失败：" + e.message); }
+}
+
+function syncTabButtons() {
+  document.querySelectorAll(".nav-tab").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === STATE.activeTab);
+  });
+}
+
+document.getElementById("navTabs").addEventListener("click", e => {
+  const btn = e.target.closest(".nav-tab");
+  if (!btn) return;
+  STATE.activeTab = btn.dataset.tab;
+  history.replaceState(null, "", "#" + STATE.activeTab);
+  syncTabButtons();
+  renderCurrentTab();
+});
+
+const gs = document.getElementById("globalSearch");
+gs.addEventListener("input", () => runGlobalSearch(gs.value));
+gs.addEventListener("focus", () => { if (gs.value.trim()) runGlobalSearch(gs.value); });
+document.getElementById("searchClear").addEventListener("click", () => {
+  gs.value = "";
+  runGlobalSearch("");
+});
+document.addEventListener("click", e => {
+  if (!e.target.closest(".global-search-wrap")) {
+    document.getElementById("searchPopover").classList.remove("open");
+  }
+});
+
+// 支持在编辑抽屉 / 新增弹窗内直接 Command+V / Ctrl+V 粘贴截图
+document.addEventListener("paste", e => {
+  if (IS_STATIC) return;
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  const imgFiles = [];
+  for (const it of items) {
+    if (it.type && it.type.startsWith("image/")) {
+      const f = it.getAsFile();
+      if (f) imgFiles.push(f);
+    }
+  }
+  if (!imgFiles.length) return;
+  if (STATE.addModalOpen) {
+    e.preventDefault();
+    addNewModalFiles(imgFiles);
+  } else if (STATE.drawerReqId) {
+    e.preventDefault();
+    uploadDrawerFiles(STATE.drawerReqId, imgFiles);
+  }
+});
+
+// 灯箱键盘控制（Esc 关闭，左右翻页）
+document.addEventListener("keydown", e => {
+  const lb = document.getElementById("lightbox");
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "Escape") closeLightbox();
+  else if (e.key === "ArrowLeft") stepLightbox(-1);
+  else if (e.key === "ArrowRight") stepLightbox(1);
+});
+
+// 支持通过 URL hash 定位页签（如 #pool / #workload / #memos）及 ?q= 预搜索
+const initHash = location.hash.replace("#", "");
+if (["master", "pool", "workload", "versions", "memos", "prds"].includes(initHash)) {
+  STATE.activeTab = initHash;
+  syncTabButtons();
+}
+loadData().then(() => {
+  const qParam = new URLSearchParams(location.search).get("q");
+  if (qParam) {
+    gs.value = qParam;
+    runGlobalSearch(qParam);
+  }
+});
+</script>
+</body>
+</html>
