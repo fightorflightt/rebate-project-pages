@@ -6,5 +6,6 @@
 - `my-orders.html`：“我的订单”占位页，内容沿用原逻辑。
 - `dmj-news/index.html`：[呆萌线报（云发单素材库）原型](https://fightorflightt.github.io/rebate-project-pages/dmj-news/)，2026-12-08 获用户授权公开。
 - `live-rebate/index.html`：[直播商品返利方案与原型](https://fightorflightt.github.io/rebate-project-pages/live-rebate/)，2026-12-09 获用户授权部署，含 PRD、功能列表、场景与交互原型。
+- `subsidy-registration/index.html`：[呆萌价补贴专区报名引导与拦截（5 屏交互 + 前端可复制代码 + 全栈技术方案）](https://fightorflightt.github.io/rebate-project-pages/subsidy-registration/)，2026-12-16 获用户授权部署。
 
 该仓库只用于 GitHub Pages 公开预览；主仓库 `fightorflightt/rebate-project` 保持私有。礼金首页与订单页来自主仓库的 `docs/`，呆萌线报原始静态文件来自主仓库的 `dmj-news/`。直播返利公开范围仅为 `live-rebate/` 内的当前方案、原型和引用资源；不包含其他知识库笔记、凭证或业务系统。
