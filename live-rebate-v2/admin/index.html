@@ -1,0 +1,2202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抖音返利 v2 · 管理后台交互原型</title>
+<style>
+  :root {
+    --bg:#f4f6f8; --paper:#fff; --ink:#1f2933; --sub:#5f6b7a; --line:#dde3ea;
+    --primary:#2455a4; --primary-soft:#eaf1fc; --on:#fff;
+    --good:#1f6b43; --good-soft:#e6f4ec; --bad:#a3322a; --bad-soft:#fbeceb;
+    --warn:#8a5410; --warn-soft:#fdf3e2; --rose:#d42c4a; --rose-soft:#fdf0f3;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-size:13px; line-height:1.56; }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  button { cursor:pointer; border:1px solid var(--line); background:var(--paper); border-radius:6px; padding:5px 11px; min-height:30px; }
+  button:hover { border-color:var(--primary); color:var(--primary); }
+  button.primary { background:var(--primary); border-color:var(--primary); color:var(--on); }
+  button.primary:hover { opacity:.9; color:var(--on); }
+  button.danger { color:var(--bad); border-color:#e9b9b5; }
+  button.primary.danger { background:var(--bad); border-color:var(--bad); color:#fff; }
+  button.link { border:0; background:none; color:var(--primary); padding:0 5px; min-height:auto; font-weight:500; }
+  button.link.danger { color:var(--bad); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  input, select, textarea { border:1px solid var(--line); border-radius:6px; padding:5px 9px; background:var(--paper); min-width:0; }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--primary-soft); border-color:var(--primary); }
+
+  .topbar { height:52px; display:flex; align-items:center; justify-content:space-between; padding:0 20px; background:var(--paper); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  .topbar strong { font-size:15px; }
+  .topbar .tag { font-size:12px; color:var(--warn); background:var(--warn-soft); border-radius:4px; padding:2px 8px; margin-left:10px; }
+  .topbar .tag-dy { font-size:11.5px; color:#161823; background:#eceef2; border-radius:4px; padding:2px 7px; margin-left:8px; font-weight:600; }
+  .topbar .who { color:var(--sub); }
+  .layout { display:grid; grid-template-columns:198px minmax(0,1fr); min-height:calc(100vh - 52px); }
+  nav { background:var(--paper); border-right:1px solid var(--line); padding:10px 10px; }
+  nav .group { color:var(--sub); font-size:11.5px; padding:10px 10px 3px; font-weight:700; letter-spacing:.02em; }
+  nav a { display:flex; justify-content:space-between; align-items:center; padding:6px 10px; border-radius:6px; color:var(--ink); text-decoration:none; margin-bottom:2px; font-size:13px; }
+  nav a.sub { padding-left:20px; }
+  nav a:hover { background:var(--bg); }
+  nav a.active { background:var(--primary-soft); color:var(--primary); font-weight:600; }
+  nav a .badge { background:var(--bad); color:#fff; border-radius:10px; font-size:11px; padding:0 6px; line-height:18px; }
+  nav a .dirty-dot { width:7px; height:7px; border-radius:50%; background:#e08e26; display:inline-block; flex-shrink:0; }
+  main { padding:18px 20px 44px; min-width:0; }
+  h1 { font-size:18px; margin:0; font-weight:700; }
+  .head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:12px; flex-wrap:wrap; }
+  .head p { margin:2px 0 0; color:var(--sub); font-size:12.5px; }
+  .card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:15px; }
+  .grid { display:grid; gap:12px; }
+  .g4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .g3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .g2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  @media (max-width:1180px) { .g4 { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .kpi .label { color:var(--sub); font-size:12px; }
+  .kpi .num { font-size:22px; font-weight:700; margin-top:3px; font-variant-numeric:tabular-nums; }
+  .kpi .hint { color:var(--sub); font-size:12px; margin-top:2px; }
+  .todo { cursor:pointer; display:block; text-decoration:none; color:inherit; }
+  .todo:hover { border-color:var(--primary); }
+  .todo .num { color:var(--bad); }
+  .todo.zero .num { color:var(--good); }
+  .section-title { font-size:14px; font-weight:700; margin:18px 0 9px; }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .filters input[type=search] { width:236px; }
+  .tabs { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:12px; border-bottom:1px solid var(--line); }
+  .tabs button { border:0; border-bottom:2px solid transparent; border-radius:0; background:none; padding:6px 12px; }
+  .tabs button.on { border-bottom-color:var(--primary); color:var(--primary); font-weight:600; }
+  .tabs button .c { color:var(--sub); font-weight:400; margin-left:4px; }
+  .table-wrap { background:var(--paper); border:1px solid var(--line); border-radius:8px; overflow:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:8px 8px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  th { color:var(--sub); font-weight:600; background:#f8fafc; font-size:12px; white-space:nowrap; }
+  td { white-space:nowrap; }
+  td.wrap, span.wrap { white-space:normal; min-width:118px; max-width:148px; line-height:1.38; }
+  .sticky-act { position:sticky; right:0; background:var(--paper); box-shadow:-4px 0 8px rgba(15,23,32,.04); }
+  thead .sticky-act { background:#f8fafc; }
+  tr:last-child td { border-bottom:0; }
+  tbody tr:hover td { background:#fafbfd; }
+  tbody tr:hover td.sticky-act { background:#fafbfd; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  td small { display:block; color:var(--sub); font-size:11px; line-height:1.42; }
+  .plus { color:var(--good); } .minus { color:var(--bad); } .warn-txt { color:var(--warn); }
+  .pill { display:inline-block; padding:1px 7px; border-radius:10px; font-size:11.5px; font-weight:600; background:var(--bg); color:var(--sub); white-space:nowrap; }
+  .pill.good { background:var(--good-soft); color:var(--good); }
+  .pill.bad { background:var(--bad-soft); color:var(--bad); }
+  .pill.warn { background:var(--warn-soft); color:var(--warn); }
+  .pill.info { background:var(--primary-soft); color:var(--primary); }
+  .pill.dark { background:#272d36; color:#fff; }
+  .plat { display:inline-block; font-size:11px; padding:0 5px; border-radius:4px; margin-right:4px; font-weight:600; vertical-align:1px; background:#eceff3; color:#1f2933; }
+  .subtabs { display:inline-flex; gap:4px; background:var(--bg); padding:4px; border-radius:7px; margin-bottom:14px; flex-wrap:wrap; }
+  .subtabs button { border:1px solid transparent; background:none; padding:4px 12px; min-height:28px; border-radius:5px; font-size:12px; color:var(--sub); }
+  .subtabs button.on { background:var(--paper); border-color:var(--line); color:var(--primary); font-weight:600; }
+  .parse-box { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px 12px; margin:10px 0; }
+  .empty { padding:34px; text-align:center; color:var(--sub); }
+  .notice { background:var(--warn-soft); color:var(--warn); border-radius:6px; padding:8px 12px; margin-bottom:12px; font-size:12.5px; }
+  .notice.info { background:var(--primary-soft); color:var(--primary); }
+  .notice.bad { background:var(--bad-soft); color:var(--bad); }
+  .bars { display:flex; align-items:flex-end; gap:14px; height:156px; padding-top:10px; }
+  .bars .col { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; justify-content:flex-end; }
+  .bars .bar { width:100%; max-width:34px; background:var(--primary); border-radius:4px 4px 0 0; }
+  .bars .v, .bars .d { font-size:11px; color:var(--sub); }
+  .split { display:flex; height:10px; border-radius:5px; overflow:hidden; margin:10px 0 6px; }
+  .legend { display:flex; justify-content:space-between; color:var(--sub); font-size:12px; gap:8px; flex-wrap:wrap; }
+
+  .money-stack { display:grid; grid-template-columns:repeat(2, auto); gap:2px 10px; font-size:11.5px; font-variant-numeric:tabular-nums; }
+  .money-stack span { color:var(--sub); }
+  .money-stack b { color:var(--ink); font-weight:600; }
+  .time-stack { font-size:11.5px; line-height:1.48; font-variant-numeric:tabular-nums; }
+  .time-stack span { color:var(--sub); display:inline-block; width:30px; }
+
+  /* 抽屉与弹窗 */
+  .mask { position:fixed; inset:0; background:rgba(15,23,32,.44); z-index:20; }
+  .mask.sub { z-index:25; background:rgba(15,23,32,.36); }
+  .drawer { position:fixed; top:0; right:0; bottom:0; width:560px; max-width:100%; background:var(--paper); z-index:21; display:flex; flex-direction:column; box-shadow:-8px 0 28px rgba(15,23,32,.14); animation:drawerIn .18s ease-out; }
+  @keyframes drawerIn { from { transform:translateX(28px); opacity:.6; } to { transform:translateX(0); opacity:1; } }
+  .drawer.wide { width:720px; max-width:95vw; }
+  .drawer.user-xl { width:1080px; max-width:95vw; }
+  .drawer header, .modal header { display:flex; justify-content:space-between; align-items:center; padding:12px 18px; border-bottom:1px solid var(--line); flex-shrink:0; gap:10px; }
+  .drawer header h2, .modal header h2 { font-size:15px; margin:0; font-weight:700; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .drawer .body { padding:16px 18px; overflow:auto; flex:1; }
+  .drawer footer, .modal footer { padding:11px 18px; border-top:1px solid var(--line); display:flex; gap:8px; justify-content:flex-end; align-items:center; flex-shrink:0; background:#fafbfd; }
+  .modal footer { border-radius:0 0 10px 10px; }
+  .kv { display:grid; grid-template-columns:112px 1fr; gap:6px 12px; margin-bottom:14px; }
+  .kv dt { color:var(--sub); } .kv dd { margin:0; }
+  .modal { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:500px; max-width:calc(100% - 28px); max-height:calc(100vh - 36px); display:flex; flex-direction:column; background:var(--paper); border-radius:10px; z-index:22; box-shadow:0 20px 54px rgba(15,23,32,.22); }
+  .modal.sub { z-index:26; }
+  .modal.wide { width:680px; }
+  .modal.xl { width:1080px; max-width:calc(100% - 28px); max-height:calc(100vh - 28px); }
+  .modal .body { padding:15px 18px; overflow:auto; flex:1; }
+  .modal textarea { width:100%; min-height:66px; margin-top:6px; }
+  .modal label { display:block; margin-top:10px; }
+  .net-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); }
+  .net-grid .sub-k { color:var(--sub); font-size:11px; }
+  .net-grid .sub-v { font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .sec-row { display:flex; justify-content:space-between; align-items:center; margin:16px 0 8px; }
+  .sec-row .section-title { margin:0; }
+  .err { color:var(--bad); font-size:12px; margin-top:6px; }
+  .toast { position:fixed; left:50%; top:66px; transform:translateX(-50%); background:#1f2933; color:#fff; padding:8px 16px; border-radius:6px; z-index:30; }
+  .form-row { display:grid; grid-template-columns:154px 1fr; gap:12px; align-items:center; padding:10px 0; border-bottom:1px dashed var(--line); }
+  .form-row:last-child { border-bottom:0; }
+  .form-row .help { color:var(--sub); font-size:12px; }
+  .form-row input[type=number] { width:96px; }
+  .tier-table input[type=number] { width:72px; }
+  .tier-table input[type=text] { width:146px; }
+  .tier-table td, .tier-table th { padding:7px 8px; }
+  .switch { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+
+  /* 账号健康分卡 */
+  .health-banner {
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:11px 14px; border-radius:8px; border:1px solid var(--line); margin-bottom:12px; background:#f8fafc;
+  }
+  .health-banner.good { background:var(--good-soft); border-color:#c6e6d3; }
+  .health-banner.warn { background:var(--warn-soft); border-color:#f2d8ae; }
+  .health-banner.bad { background:var(--bad-soft); border-color:#f1c2be; }
+  .health-score-num { font-size:28px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+  .health-bar-track { height:6px; background:rgba(0,0,0,0.08); border-radius:999px; overflow:hidden; width:150px; margin-top:5px; }
+  .health-bar-fill { height:100%; border-radius:999px; }
+
+  /* 统一右侧用户详情抽屉与订单统计样式 */
+  .audit-av-circle { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#e23d59,#f06b7f); color:#fff; font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center; }
+  .stat-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .stat-chip { padding:3px 9px; border-radius:5px; font-size:11.5px; font-weight:600; border:1px solid; font-variant-numeric:tabular-nums; }
+  .stat-chip.orange { background:#fff7ed; border-color:#fed7aa; color:#c2410c; }
+  .stat-chip.rose { background:#fff1f2; border-color:#fecdd3; color:#be123c; }
+  .stat-chip.green { background:#ecfdf5; border-color:#a7f3d0; color:#047857; }
+  .stat-chip.amber { background:#fefce8; border-color:#fde047; color:#a16207; }
+  .stat-chip.purple { background:#f5f3ff; border-color:#ddd6fe; color:#6d28d9; }
+  .stat-chip.blue { background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8; }
+  .drawer-audit-foot { width:100%; display:flex; flex-direction:column; gap:8px; }
+  .drawer-audit-row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .drawer-audit-top {
+    padding:12px 20px; background:linear-gradient(180deg,#fffaf5 0%,#fff4eb 100%);
+    border-bottom:1px solid #f0d7c3; display:flex; flex-direction:column; gap:8px; flex-shrink:0;
+  }
+  .drawer-audit-top.done { background:#f8fafc; border-bottom-color:var(--line); }
+  .user-link-btn { border:0; background:none; padding:0; min-height:auto; color:var(--primary); font-weight:700; cursor:pointer; text-align:left; }
+  .user-link-btn:hover { text-decoration:underline; }
+  .user-inline { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
+
+  /* 订单详情优化排版 */
+  .od-hero { border:1px solid var(--line); border-radius:8px; padding:13px 15px; background:#fafbfd; margin-bottom:12px; }
+  .od-hero-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; }
+  .od-id { font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .od-title { margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); font-size:13.5px; font-weight:600; color:var(--ink); }
+  .od-money-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-bottom:10px; }
+  @media (max-width:720px) { .od-money-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .od-mcard { border:1px solid var(--line); border-radius:8px; padding:9px 10px; background:#fff; }
+  .od-mcard .k { font-size:11px; color:var(--sub); }
+  .od-mcard .v { font-size:16px; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .od-mcard .s { font-size:11px; color:var(--sub); margin-top:1px; }
+  .od-two-col { display:grid; grid-template-columns:1.15fr 1fr; gap:12px; margin-top:12px; }
+  @media (max-width:640px) { .od-two-col { grid-template-columns:1fr; } }
+  .od-panel { border:1px solid var(--line); border-radius:8px; padding:12px 14px; background:#fff; }
+  .od-panel-title { font-size:12.5px; font-weight:700; color:var(--ink); margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid #eef2f6; }
+  .od-row { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:4px 0; font-size:12.5px; }
+  .od-row .ok { color:var(--sub); flex-shrink:0; }
+  .od-row .ov { text-align:right; font-weight:500; }
+  .od-timeline { position:relative; padding-left:18px; display:flex; flex-direction:column; gap:12px; }
+  .od-timeline::before { content:""; position:absolute; left:5px; top:6px; bottom:6px; width:2px; background:#e2e8f0; }
+  .od-tl-step { position:relative; }
+  .od-tl-dot { position:absolute; left:-18px; top:4px; width:12px; height:12px; border-radius:50%; border:2px solid #fff; background:#cbd5e1; box-shadow:0 0 0 1px #cbd5e1; }
+  .od-tl-step.done .od-tl-dot { background:var(--good); box-shadow:0 0 0 1px var(--good); }
+  .od-tl-step.active .od-tl-dot { background:var(--warn); box-shadow:0 0 0 1px var(--warn); }
+  .od-tl-step.bad .od-tl-dot { background:var(--bad); box-shadow:0 0 0 1px var(--bad); }
+  .od-tl-k { font-size:11.5px; color:var(--sub); }
+  .od-tl-v { font-size:12.5px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .tip-badge { display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; border-radius:50%; background:var(--primary-soft); color:var(--primary); font-size:10.5px; font-weight:700; cursor:help; margin-left:3px; vertical-align:1px; }
+  .lvl-badge-chip { display:inline-flex; align-items:center; justify-content:center; padding:1px 6px; border-radius:4px; font-size:11px; font-weight:700; background:var(--good-soft); color:var(--good); border:1px solid #c6e6d3; }
+
+  /* 定向返利：商品解析卡、用户检索选人、分组管理顶栏 */
+  .parsed-item-card { border:1px solid #b9d0f5; background:#f4f8ff; border-radius:8px; padding:11px 13px; margin:10px 0 12px; }
+  .parsed-item-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:9px; padding-top:9px; border-top:1px dashed #c8dbf7; }
+  .parsed-item-metrics .pm-k { font-size:11px; color:var(--sub); }
+  .parsed-item-metrics .pm-v { font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:1px; }
+  .pick-user-list { border:1px solid var(--line); border-radius:8px; margin-top:8px; max-height:220px; overflow:auto; background:#fff; }
+  .pick-user-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 11px; border-bottom:1px solid #eef2f6; }
+  .pick-user-row:last-child { border-bottom:0; }
+  .pick-user-row:hover { background:#f8fafc; }
+  .pick-user-left { display:flex; align-items:center; gap:9px; min-width:0; }
+  .pick-av { width:30px; height:30px; border-radius:50%; background:var(--primary-soft); color:var(--primary); font-weight:800; font-size:12.5px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .picked-user-box { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid #b7dfc8; background:var(--good-soft); border-radius:8px; margin:10px 0; }
+  .grp-head-card { border:1px solid var(--line); border-radius:8px; background:#fafbfd; padding:13px 15px; margin-bottom:14px; }
+  .grp-head-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; }
+  .grp-ratio-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); }
+  .grp-ratio-box { background:#fff; border:1px solid var(--line); border-radius:6px; padding:7px 10px; }
+  .grp-ratio-box .gk { font-size:11px; color:var(--sub); }
+  .grp-ratio-box .gv { font-size:16px; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .search-row { display:flex; gap:8px; align-items:center; }
+  .search-row input { flex:1; }
+
+  /* 11 套回复模板编辑器 */
+  .tpl-split { display:grid; grid-template-columns:280px minmax(0,1fr); gap:14px; align-items:start; }
+  @media (max-width:960px) { .tpl-split { grid-template-columns:1fr; } }
+  .tpl-list { border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .tpl-item { padding:8.5px 11px; border-bottom:1px solid var(--line); cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:6px; background:#fff; }
+  .tpl-item:last-child { border-bottom:0; }
+  .tpl-item:hover { background:#f8fafc; }
+  .tpl-item.active { background:var(--primary-soft); }
+  .tpl-item .t-name { font-weight:600; font-size:12.5px; }
+  .tpl-item .t-meta { font-size:11px; color:var(--sub); margin-top:1px; }
+  .var-chip { display:inline-block; padding:2px 7px; border-radius:4px; background:var(--primary-soft); color:var(--primary); font-size:11.5px; font-family:ui-monospace,Menlo,monospace; cursor:pointer; margin:2px 4px 2px 0; border:1px solid #cfe0fa; }
+  .var-chip:hover { background:var(--primary); color:#fff; }
+  .preview-bubble { background:#f7f6f7; border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:10px; }
+  .preview-bubble-card { background:#fff; border:1px solid #eae2e5; border-radius:10px; padding:10px 12px; font-size:12.5px; line-height:1.6; white-space:pre-wrap; }
+
+  .lvl-box { border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:12px; background:#fafbfd; }
+  .lvl-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:9px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div>
+    <strong>抖音返利 · 管理后台</strong>
+    <span class="tag-dy">纯抖音 · 两层分佣 v2.2</span>
+    <span class="tag">交互原型 · 演示数据 · 不实际打款</span>
+  </div>
+  <div class="who">管理员 · 运营小王</div>
+</div>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div id="overlay"></div>
+<div id="sub-overlay"></div>
+
+<script>
+const TODAY = '2026-12-17';
+const yuan = n => '¥' + Number(n).toFixed(2);
+const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + '¥' + Math.abs(n).toFixed(2);
+const floor2 = n => Math.floor(Number(n) * 100 + 1e-8) / 100;
+const sum = a => a.reduce((x, y) => x + y, 0);
+const pct = (a, b) => b ? (a / b * 100).toFixed(1) + '%' : '0.0%';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ========== 演示数据（全量保留原字段 + 增量新字段 + 审单全维字段） ========== */
+const users = [
+  { id:'U10021', name:'小鹿爱囤货', phone:'13800132210', inviteCode:'DY8821', inviterId:null, userType:'直接用户', alipay:'138****2210 · *丽', balance:134.60, reviewing:0, owed:0, pending:38.20, withdrawn:520.00, selfRebate:426.80, friendRebate:182.40, friendCount:12, orders:18, queries:248, withdrawCount:6, lastQuery:'2026-12-17 15:40:12', lastOrder:'2026-12-17 09:00:18', lastReviewer:'运营小王', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-10-12', blacklisted:false, rewardBlacklisted:false, blacklistReason:'',
+    riskHits:[] },
+  { id:'U10087', name:'阿杰', phone:'15900157731', inviteCode:'DY6087', inviterId:'U10021', userType:'好友用户', alipay:'159****7731 · *杰', balance:24.00, reviewing:150.00, owed:0, pending:14.60, withdrawn:300.00, selfRebate:312.50, friendRebate:48.20, friendCount:3, orders:7, queries:164, withdrawCount:4, lastQuery:'2026-12-17 14:12:08', lastOrder:'2026-12-17 09:14:22', lastReviewer:'运营小王', rejectCount:1, lastRejectTime:'2026-12-12 18:10:05', lastRejectBy:'财务小李', restrictUntil:'', mpAllowed:true, joined:'2026-11-05', blacklisted:false, rewardBlacklisted:false, blacklistReason:'',
+    riskHits:[ { rule:'近 7 天退款维权占比偏高', window:'近 7 天', metric:'33.3%（2/6 单，阈值 30%）', score:30, mode:'累计风险分' }, { rule:'单日查券频次偏高', window:'近 7 天', metric:'86 次（仅提示）', score:0, mode:'仅提示' } ] },
+  { id:'U10132', name:'直播间常客', phone:'18600180915', inviteCode:'DY3132', inviterId:'U10021', userType:'好友用户', alipay:'186****0915 · *敏', balance:0, reviewing:80.00, owed:6.00, pending:22.00, withdrawn:88.00, selfRebate:124.00, friendRebate:0, friendCount:0, orders:9, queries:356, withdrawCount:5, lastQuery:'2026-12-17 16:01:58', lastOrder:'2026-12-17 08:30:11', lastReviewer:'财务小李', rejectCount:3, lastRejectTime:'2026-12-17 16:22:40', lastRejectBy:'财务小李', restrictUntil:'', mpAllowed:true, joined:'2026-11-12', blacklisted:false, rewardBlacklisted:false, blacklistReason:'',
+    riskHits:[ { rule:'近 30 天已结算后维权扣回超标', window:'近 30 天', metric:'2 次（阈值 2 次）', score:35, mode:'累计风险分' }, { rule:'抖音联盟违规订单超标', window:'近 30 天', metric:'1 单（阈值 1 单）', score:30, mode:'累计风险分' }, { rule:'高频订单号认领失败', window:'近 7 天', metric:'7 次（阈值 5 次）', score:15, mode:'累计风险分' } ] },
+  { id:'U10208', name:'小花爱喝咖啡', phone:'13900139208', inviteCode:'DY9208', inviterId:'U10021', userType:'好友用户', alipay:'未绑定', balance:8.40, reviewing:0, owed:0, pending:12.80, withdrawn:0, selfRebate:21.20, friendRebate:0, friendCount:0, orders:0, queries:18, withdrawCount:0, lastQuery:'2026-12-17 10:40:00', lastOrder:'2026-12-17 10:42:15', lastReviewer:'—', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-12-17', blacklisted:false, rewardBlacklisted:false, blacklistReason:'',
+    riskHits:[] },
+  { id:'U10255', name:'省钱的猫', phone:'17700174402', inviteCode:'DY5255', inviterId:null, userType:'直接用户', alipay:'177****4402 · *婷', balance:46.80, reviewing:0, owed:0, pending:56.30, withdrawn:1360.00, selfRebate:1080.50, friendRebate:412.60, friendCount:28, orders:34, queries:612, withdrawCount:15, lastQuery:'2026-12-17 13:20:09', lastOrder:'2026-12-15 19:22:00', lastReviewer:'运营小王', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-09-18', blacklisted:false, rewardBlacklisted:false, blacklistReason:'',
+    riskHits:[] },
+  { id:'U10342', name:'周末逛逛', phone:'18800183317', inviteCode:'DY7342', inviterId:'U10255', userType:'好友用户', alipay:'188****3317 · *周', balance:18.50, reviewing:200.00, owed:0, pending:15.00, withdrawn:200.00, selfRebate:248.00, friendRebate:32.40, friendCount:2, orders:5, queries:192, withdrawCount:3, lastQuery:'2026-12-17 11:15:30', lastOrder:'2026-12-17 11:18:10', lastReviewer:'运营小王', rejectCount:1, lastRejectTime:'2026-12-14 19:05:12', lastRejectBy:'运营小王', restrictUntil:'', mpAllowed:true, joined:'2026-11-28', blacklisted:false, rewardBlacklisted:false, blacklistReason:'',
+    riskHits:[ { rule:'近 7 天退款维权占比偏高', window:'近 7 天', metric:'35.0%（阈值 30%）', score:25, mode:'累计风险分' }, { rule:'同设备关联多账号', window:'累计', metric:'2 个账号', score:20, mode:'累计风险分' } ] },
+  { id:'U10409', name:'羊毛测试号09', phone:'13700137409', inviteCode:'DY4409', inviterId:'U10255', userType:'好友用户', alipay:'137****7409 · *张', balance:12.00, reviewing:0, owed:0, pending:0, withdrawn:0, selfRebate:12.00, friendRebate:0, friendCount:0, orders:4, queries:420, withdrawCount:2, lastQuery:'2026-12-17 12:01:02', lastOrder:'2026-12-17 12:05:00', lastReviewer:'财务小李', rejectCount:2, lastRejectTime:'2026-12-16 17:40:10', lastRejectBy:'财务小李', restrictUntil:'2027-01-16', mpAllowed:false, joined:'2026-12-10', blacklisted:true, rewardBlacklisted:true, blacklistReason:'多次批量下单秒退刷高返，人工核实加入黑名单',
+    riskHits:[ { rule:'抖音联盟违规订单超标', window:'近 30 天', metric:'3 单（阈值 1 单）', score:50, mode:'累计风险分' }, { rule:'近 7 天退款维权占比偏高', window:'近 7 天', metric:'75.0%（阈值 30%）', score:25, mode:'累计风险分' } ] }
+];
+
+const getUser = id => users.find(u => u.id === id) || null;
+const uname = id => (getUser(id) || {}).name || '—';
+const findUserByQuery = q => {
+  const s = (q || '').trim().toUpperCase();
+  if (!s) return null;
+  return users.find(u => u.inviteCode.toUpperCase() === s || u.phone === s || u.id.toUpperCase() === s) || null;
+};
+
+function calcUserHealth(u, cfgObj) {
+  const c = (cfgObj || config).risk;
+  const riskScore = (u.riskHits || []).filter(h => h.mode === '累计风险分').reduce((s, h) => s + h.score, 0);
+  const health = Math.max(0, 100 - riskScore);
+  let level = '低风险', cls = 'good';
+  if (health <= c.highMaxHealth) { level = '高风险'; cls = 'bad'; }
+  else if (health <= c.medMaxHealth) { level = '中风险'; cls = 'warn'; }
+  return { riskScore, health, level, cls };
+}
+function levelNameOf(u) {
+  const lv = config.levels.find(l => u.orders >= l.minOrders && (l.maxOrders == null || u.orders <= l.maxOrders)) || config.levels[config.levels.length - 1];
+  return lv ? lv.name : '大众';
+}
+
+const orders = [
+  { id:'DY2026121700181', parent:'DY2026121700180', uid:'U10087', plat:'抖音', source:'抖音团长高佣', title:'珀莱雅双抗精华 3.0 30ml 抖音专享', pay:229.00, commission:36.00, rebate:19.80, parentRebate:4.32, status:'已收货', invalidType:'', invalidReason:'', riskLevel:'中风险', date:'2026-12-17', created:'2026-12-17 09:14', received:'2026-12-17 14:20', settle:'预计 2027-01-01 14:20', days:15, linked:true, claimed:false, ratioRule:'铂金等级 · 佣金≥¥30（自身55%/好友12%）', manualLogs:[] },
+  { id:'DY2026121700205', parent:'DY2026121700200', uid:'U10208', plat:'抖音', source:'抖音常规计划', title:'意式挂耳黑咖啡 20 袋 0 蔗糖醇香手冲', pay:39.90, commission:8.00, rebate:6.00, parentRebate:1.20, status:'已付款', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 10:42', received:'—', settle:'收货后 7 天', days:7, linked:true, claimed:true, ratioRule:'大众等级 · 佣金<¥10（自身75%/好友15%）', manualLogs:[] },
+  { id:'DY2026121700249', parent:'DY2026121700240', uid:'U10132', plat:'抖音', source:'抖音团长高佣', title:'戴森吹风机 HD15 礼盒款 抖音高佣', pay:2999.00, commission:120.00, rebate:54.00, parentRebate:9.60, status:'已收货', invalidType:'', invalidReason:'', riskLevel:'高风险', date:'2026-12-17', created:'2026-12-17 08:30', received:'2026-12-17 13:05', settle:'预计 2027-01-31 13:05', days:45, linked:true, claimed:false, ratioRule:'高客单保护 → 钻石默认档（自身45%/好友8%）', manualLogs:[] },
+  { id:'DY2026121700312', parent:'DY2026121700310', uid:'U10342', plat:'抖音', source:'抖音常规计划', title:'三只松鼠每日坚果 750g 30 袋 抖音特惠', pay:89.00, commission:18.00, rebate:0, parentRebate:0, lossComm:18.00, status:'已失效', invalidType:'退款维权', invalidReason:'维权退款：收货前买家全额退款', riskLevel:'中风险', date:'2026-12-17', created:'2026-12-17 11:18', received:'—', settle:'—', days:7, linked:true, claimed:false, ratioRule:'铂金等级 · 佣金¥10-30（自身60%/好友12%）', manualLogs:[] },
+  { id:'DY2026121700377', parent:'DY2026121700370', uid:'U10409', plat:'抖音', source:'抖音团长高佣', title:'可复美胶原棒次抛精华 30 支 抖音专享', pay:359.00, commission:68.00, rebate:0, parentRebate:0, lossComm:68.00, status:'已失效', invalidType:'违规订单', invalidReason:'违规扣罚：联盟判定异常刷单违规', riskLevel:'高风险', date:'2026-12-17', created:'2026-12-17 12:05', received:'—', settle:'—', days:30, linked:true, claimed:false, ratioRule:'铂金等级 · 佣金≥¥30（自身55%/好友12%）', manualLogs:[] },
+  { id:'DY2026121700401', parent:'DY2026121700400', uid:'U10021', plat:'抖音', source:'抖音常规计划', title:'无香型洗衣凝珠 60 颗 家庭装 深层洁净', pay:59.90, commission:6.00, rebate:4.20, parentRebate:0, status:'已结算', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 09:00', received:'2026-12-17 15:10', settle:'2026-12-17 15:10', days:0, linked:true, claimed:false, ratioRule:'用户分组（VIP 团长组 · 70%/0%，直接用户）', manualLogs:[] },
+  { id:'DY2026121700488', parent:'DY2026121700480', uid:null, plat:'抖音', source:'抖音常规计划', title:'安踏氢跑鞋 3 代 男款 抖音旗舰店', pay:299.00, commission:42.00, rebate:null, parentRebate:null, status:'已付款', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 15:46', received:'—', settle:'—', days:null, linked:false, claimed:false, ratioRule:'—', manualLogs:[] },
+  { id:'DY2026121500912', parent:'DY2026121500910', uid:'U10255', plat:'抖音', source:'抖音团长高佣', title:'挂耳式降噪蓝牙耳机 运动防汗升级款', pay:129.00, commission:26.00, rebate:19.50, parentRebate:0, status:'已结算', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-15', created:'2026-12-15 19:22', received:'2026-12-16 11:00', settle:'2026-12-16 11:00', days:0, linked:true, claimed:false, ratioRule:'指定用户（75%/10%，直接用户无上级）', manualLogs:[] },
+  { id:'DY2026121400661', parent:'DY2026121400660', uid:'U10132', plat:'抖音', source:'抖音团长高佣', title:'雅诗兰黛小棕瓶眼霜 15ml 官方旗舰店', pay:420.00, commission:52.00, rebate:0, parentRebate:0, lossComm:52.00, status:'已失效', invalidType:'退款维权', invalidReason:'售后维权：已结算后买家维权，已触发双层扣回', riskLevel:'高风险', date:'2026-12-14', created:'2026-12-14 21:10', received:'2026-12-15 10:00', settle:'—', days:15, linked:true, claimed:false, ratioRule:'指定商品（60%/12%）', manualLogs:[] }
+];
+
+const withdrawals = [
+  { id:'W20261217001', uid:'U10132', amount:80.00, fee:0, reward:0, rewardStatus:'无', mode:'风控人工', stage:'待审核', time:'12-17 14:15', reviewer:'—', note:'命中高风险（健康分 20），强制人工复核' },
+  { id:'W20261217002', uid:'U10087', amount:150.00, fee:0, reward:5.00, rewardStatus:'待发放', mode:'人工', stage:'待审核', time:'12-17 11:21', reviewer:'—', note:'单笔超 ¥100，需人工核查' },
+  { id:'W20261217003', uid:'U10342', amount:200.00, fee:0, reward:12.00, rewardStatus:'待发放', mode:'风控人工', stage:'待审核', time:'12-17 10:05', reviewer:'—', note:'中风险（健康分 55）强制人工审核' },
+  { id:'W20261217004', uid:'U10021', amount:50.00, fee:0, reward:0, rewardStatus:'无', mode:'自动', stage:'已通过', time:'12-17 09:58', reviewer:'系统自动' },
+  { id:'W20261216005', uid:'U10255', amount:120.00, fee:0, reward:5.00, rewardStatus:'已到账', mode:'人工', stage:'已通过', time:'12-16 16:40', reviewer:'运营小王' },
+  { id:'W20261215006', uid:'U10132', amount:100.00, fee:0, reward:5.00, rewardStatus:'未发放', mode:'人工', stage:'未通过', failType:'驳回', time:'12-15 10:20', reviewer:'财务小李', note:'驳回理由：关联订单存在售后维权与联盟违规，暂驳回核查' }
+];
+
+const ledger = [
+  { time:'12-17 15:10', uid:'U10021', type:'返利到账', bal:4.20, owed:0, plat:'抖音', ref:'DY2026121700401', title:'无香型洗衣凝珠 60 颗 家庭装' },
+  { time:'12-17 14:15', uid:'U10132', type:'提现申请', bal:-80.00, owed:0, ref:'' },
+  { time:'12-17 11:21', uid:'U10087', type:'提现申请', bal:-150.00, owed:0, ref:'' },
+  { time:'12-17 09:58', uid:'U10021', type:'提现申请', bal:-50.00, owed:0, ref:'' },
+  { time:'12-17 09:58', uid:'U10021', type:'提现成功', bal:0, owed:0, ref:'' },
+  { time:'12-16 19:15', uid:'U10021', type:'好友返利到账', bal:6.40, owed:0, plat:'抖音', ref:'DY2026121000031', title:'好友 阿杰 · 挂耳式蓝牙耳机' },
+  { time:'12-16 16:42', uid:'U10255', type:'提现奖励', bal:5.00, owed:0, ref:'' },
+  { time:'12-15 18:20', uid:'U10132', type:'自动扣回', bal:-2.00, owed:6.00, plat:'抖音', ref:'DY2026121400661', title:'雅诗兰黛小棕瓶眼霜 15ml（维权）' },
+  { time:'12-15 18:20', uid:'U10021', type:'好友返利扣回', bal:-1.80, owed:0, plat:'抖音', ref:'DY2026121400661', title:'好友 直播间常客 维权同步扣回' }
+];
+
+const clawbacks = [
+  { id:'K20261215003', uid:'U10132', role:'下单人', plat:'抖音', order:'DY2026121400661', title:'雅诗兰黛小棕瓶眼霜 15ml', reason:'维权退款失效', need:8.00, fromBal:2.00, toOwed:6.00, owedLeft:6.00, status:'待抵扣', time:'12-15 18:20' },
+  { id:'K20261215004', uid:'U10021', role:'上级好友', plat:'抖音', order:'DY2026121400661', title:'雅诗兰黛小棕瓶眼霜 15ml', reason:'好友订单维权同步扣回', need:1.80, fromBal:1.80, toOwed:0, owedLeft:0, status:'已扣回', time:'12-15 18:20' },
+  { id:'K20261213002', uid:'U10342', role:'下单人', plat:'抖音', order:'DY2026121099812', title:'SK-II 神仙水 75ml 礼盒', reason:'联盟判定违规订单扣回', need:24.00, fromBal:24.00, toOwed:0, owedLeft:0, status:'已扣回', time:'12-13 09:30' }
+];
+
+const days = ['12-11','12-12','12-13','12-14','12-15','12-16','12-17'];
+const daily = {
+  queries:[312,355,298,410,468,520,386],
+  queryOk:[287,326,274,379,433,482,358],
+  orders:[41,47,38,56,63,71,48],
+  gmv:[5050.5,6060.5,4640.8,7400.4,8570.5,10001.0,6890.6],
+  comm:[378.0,422.0,353.0,511.0,592.0,655.0,462.0],
+  selfReb:[211.0,236.5,196.2,284.0,328.6,362.4,254.8],
+  friendReb:[42.5,48.2,39.8,59.4,68.2,76.5,54.2],
+  refundComm:[28.4,34.0,21.6,45.2,52.0,49.8,36.4],
+  violationComm:[0,12.0,24.0,15.5,18.0,32.0,68.0],
+  timeSettledComm:[246.0,270.0,200.0,202.0,236.0,263.0,192.0],
+  timeSettledSelf:[132.4,146.2,108.5,110.2,128.0,141.5,102.6],
+  timeSettledFriend:[26.8,29.4,21.0,22.4,25.6,28.8,20.4],
+  rewardSettled:[0,5.0,0,5.0,5.0,10.0,5.0],
+  withdrawOk:[160,300,0,420,540,380,50],
+  withdrawPending:[0,0,0,0,0,0,430],
+};
+
+/* 用户价值（直接用户 + 好友用户） */
+const userValueData = {
+  today: {
+    direct: { newUsers:24, totalUsers:418, active:112, buyers:21, comm:208.00, selfReb:118.40, friendReb:0 },
+    friend: { newUsers:38, totalUsers:692, active:186, buyers:27, comm:254.00, selfReb:136.40, friendReb:54.20 }
+  },
+  d7: {
+    direct: { newUsers:164, totalUsers:418, active:296, buyers:118, comm:1485.00, selfReb:842.50, friendReb:0 },
+    friend: { newUsers:278, totalUsers:692, active:512, buyers:214, comm:1888.00, selfReb:1031.00, friendReb:388.80 }
+  }
+};
+
+const recon = [
+  { date:'12-17', upstream:0, settledSelf:102.60, settledFriend:20.40, advance:123.00, payout:50.00, receipt:50.00 },
+  { date:'12-16', upstream:186.20, settledSelf:141.50, settledFriend:28.80, advance:0, payout:380.00, receipt:380.00 },
+  { date:'12-15', upstream:142.00, settledSelf:128.00, settledFriend:25.60, advance:11.60, payout:540.00, receipt:540.00, gap:'1 笔提现驳回（W20261215006，¥100.00）已退回余额' },
+  { date:'12-14', upstream:136.50, settledSelf:110.20, settledFriend:22.40, advance:0, payout:420.00, receipt:420.00 }
+];
+
+/* ========== 参数配置（含双层用户等级矩阵 + 提现风控规则 + 11 套回复模板） ========== */
+let config = {
+  version: 10,
+  levels: [
+    { id:'L1', name:'大众', minOrders:0, maxOrders:0, bands:[
+      { minComm:0, maxComm:10, selfRatio:75, friendRatio:15 },
+      { minComm:10, maxComm:30, selfRatio:70, friendRatio:14 },
+      { minComm:30, maxComm:null, selfRatio:65, friendRatio:12 }
+    ]},
+    { id:'L2', name:'黄金', minOrders:1, maxOrders:3, bands:[
+      { minComm:0, maxComm:10, selfRatio:70, friendRatio:14 },
+      { minComm:10, maxComm:30, selfRatio:65, friendRatio:12 },
+      { minComm:30, maxComm:null, selfRatio:60, friendRatio:10 }
+    ]},
+    { id:'L3', name:'铂金', minOrders:4, maxOrders:9, bands:[
+      { minComm:0, maxComm:10, selfRatio:65, friendRatio:12 },
+      { minComm:10, maxComm:30, selfRatio:60, friendRatio:12 },
+      { minComm:30, maxComm:null, selfRatio:55, friendRatio:10 }
+    ]},
+    { id:'L4', name:'钻石', minOrders:10, maxOrders:null, bands:[
+      { minComm:0, maxComm:10, selfRatio:55, friendRatio:10 },
+      { minComm:10, maxComm:30, selfRatio:50, friendRatio:10 },
+      { minComm:30, maxComm:null, selfRatio:45, friendRatio:8 }
+    ]}
+  ],
+  rebate: {
+    guard: { enabled:true, payThreshold:500, commThreshold:80, capAmount:25 },
+    tiers: [ {min:0,max:5,days:0},{min:5,max:10,days:7},{min:10,max:20,days:15},{min:20,max:30,days:20},{min:30,max:50,days:30},{min:50,max:null,days:45} ]
+  },
+  special: {
+    items: [
+      { plat:'抖音', itemId:'3689120445', title:'珀莱雅双抗精华 30ml', price:229.00, commission:36.00, source:'抖音高佣商品库', selfRatio:65, friendRatio:12, start:'2026-12-10', end:'2026-12-31', enabled:true },
+      { plat:'抖音', itemId:'3901182245', title:'三只松鼠每日坚果 750g 30 袋', price:89.00, commission:18.00, source:'抖音普通商品库', selfRatio:68, friendRatio:10, start:'', end:'', enabled:true }
+    ],
+    groups: [
+      { id:'G01', name:'VIP 团长组', desc:'高活跃代理与铁粉，双层比例适当倾斜', selfRatio:70, friendRatio:15, members:['U10255','U10021'], enabled:true },
+      { id:'G02', name:'高退单观察组', desc:'近期退单偏多，压低双层返利比例', selfRatio:30, friendRatio:5, members:['U10132'], enabled:true }
+    ],
+    users: [
+      { uid:'U10255', note:'核心大代理，定向激励', selfRatio:75, friendRatio:10, enabled:true }
+    ]
+  },
+  risk: {
+    lowMinHealth: 71, medMaxHealth: 70, highMaxHealth: 40,
+    highAction: '人工高危复核',
+    rules: [
+      { id:'R1', action:'订单退款/维权占比超标', window:'近 7 天', minSample:3, op:'占比 ≥', threshold:30, unit:'%', score:25, mode:'累计风险分', enabled:true },
+      { id:'R2', action:'抖音联盟判定违规订单', window:'近 30 天', minSample:1, op:'次数 ≥', threshold:1, unit:'单', score:30, mode:'累计风险分', enabled:true },
+      { id:'R3', action:'已结算后维权自动扣回', window:'近 30 天', minSample:1, op:'次数 ≥', threshold:2, unit:'次', score:35, mode:'累计风险分', enabled:true },
+      { id:'R4', action:'同设备/同支付宝关联多账号', window:'累计', minSample:1, op:'账号 ≥', threshold:2, unit:'个', score:20, mode:'累计风险分', enabled:true },
+      { id:'R5', action:'高频订单号认领校验失败', window:'近 7 天', minSample:1, op:'次数 ≥', threshold:5, unit:'次', score:15, mode:'累计风险分', enabled:true },
+      { id:'R6', action:'单日高频异常查券预警', window:'近 7 天', minSample:1, op:'单日 ≥', threshold:80, unit:'次', score:0, mode:'仅提示', enabled:true }
+    ]
+  },
+  withdraw: { min:10, max:200, perDay:3, fee:0, manualFrom:100 },
+  reward: { enabled:true, perDay:1, tiers:[ {need:100,give:5},{need:200,give:12} ], inviteCashEnabled:false, inviteCashAmt:8.8 },
+  replyMeta: { recKeywords: '推荐,爆款,高佣推荐', claimValidDays: 7, claimDailyLimit: 10 },
+  templates: [
+    { id:1, name:'抖音低佣查询成功', channel:'聊天流', trigger:'抖音接口仅命中普通商品库', showServiceBtn:true, enabled:true, vars:['{商品名}','{券后价}','{预计返利}'],
+      body:'该商品预计返利 {预计返利}。下单 5 分钟后会收到付款通知，没收到请发送订单编号核查。' },
+    { id:2, name:'订单等待', channel:'聊天流 + 微信订阅消息', trigger:'确认收货进入等待期 / 运营延长等待', showServiceBtn:true, enabled:true, vars:['{订单号}','{商品名}','{等待天数}','{预计结算时间}'],
+      body:'您的抖音订单 {订单号}（{商品名}）已进入等待结算期，等待 {等待天数} 天，预计 {预计结算时间} 自动到账可提现余额。' },
+    { id:3, name:'抖音高佣查询成功', channel:'聊天流', trigger:'抖音接口仅命中高佣商品库', showServiceBtn:false, enabled:true, vars:['{商品名}','{券后价}','{预计返利}'],
+      body:'挖到高佣好物啦！{商品名} 券后 {券后价}，下单预计返 {预计返利}，下单 5 分钟后会收到付款通知。' },
+    { id:4, name:'抖音高低佣查询成功', channel:'聊天流', trigger:'抖音接口同时命中高佣商品库与普通商品库（双库均展示，默认选中高佣）', showServiceBtn:false, enabled:true, vars:['{商品名}','{普通返利}','{高佣返利}','{多返金额}'],
+      body:'发现同款存在「高佣活动」链路，已默认为您选中高佣（多返 {多返金额}），也可点击卡片切换普通链接下单！' },
+    { id:5, name:'抖音推荐列表', channel:'聊天流', trigger:'用户输入推荐关键词', showServiceBtn:false, enabled:true, vars:['{商品数量}','{最高返利}'],
+      body:'为你精选 {商品数量} 款今日抖音高佣爆款，最高单笔返 {最高返利}，点击卡片直接领券下单👇' },
+    { id:6, name:'抖音订单已被绑定', channel:'聊天流', trigger:'粘贴订单号已被他人或本人绑定', showServiceBtn:true, enabled:true, vars:['{订单号}'],
+      body:'订单号 {订单号} 已被绑定归属，无法重复认领。如有疑问请点击下方「联系客服」协助核实。' },
+    { id:7, name:'抖音找不到订单', channel:'聊天流', trigger:'推广位订单库查无此单', showServiceBtn:true, enabled:true, vars:['{订单号}','{认领有效期天}','{剩余次数}'],
+      body:'暂未查到订单 {订单号}，仅支持认领 {认领有效期天} 天内通过本小程序下单的抖音订单；如刚付款请 5 分钟后重试（今日剩余 {剩余次数} 次）。' },
+    { id:8, name:'抖音订单绑定成功', channel:'聊天流', trigger:'认领我方推广位未归属订单成功', showServiceBtn:false, enabled:true, vars:['{订单号}','{商品名}','{预计返利}'],
+      body:'恭喜！抖音订单 {订单号}（{商品名}）绑定成功，预计返利 {预计返利}，已同步写入「我的订单」。' },
+    { id:9, name:'订单取消', channel:'聊天流 + 微信订阅消息', trigger:'取消、退款或失效', showServiceBtn:true, enabled:true, vars:['{订单号}','{商品名}'],
+      body:'您的抖音订单 {订单号}（{商品名}）已取消或发生退款，本单返利已失效。如有疑问请联系在线客服核查。' },
+    { id:10, name:'订单支付成功', channel:'聊天流(合并) + 微信订阅消息', trigger:'同步新付款订单', showServiceBtn:false, enabled:true, vars:['{订单笔数}','{预计返利总额}'],
+      body:'已成功追踪到 {订单笔数} 笔新付款抖音订单，合计预计返利 {预计返利总额}，确认收货后自动进入等待结算流程。' },
+    { id:11, name:'订单结算', channel:'聊天流 + 微信订阅消息', trigger:'期满自动结算或运营手动立即结算', showServiceBtn:false, enabled:true, vars:['{订单号}','{商品名}','{到账金额}'],
+      body:'好消息！抖音订单 {订单号}（{商品名}）已结算，返利 {到账金额} 已入账可提现余额，随时可申请提现至支付宝！' }
+  ]
+};
+
+const configLogs = [
+  { v:10, time:'12-18 12:30', who:'运营小王', part:'后台交互 v2.2', change:'参数配置顶部 Tab 拆分为左侧导航独立子页；用户等级支持自由增删并自动衔接区间；全站用户详情统一为右侧推出全维抽屉（图 1 + 图 2 多 Tab）；订单明细风险等级移至用户旁并支持点用户弹抽屉、优化订单详情排版', reason:'进一步提升运营审单与参数配置操作效率' },
+  { v:9, time:'12-17 18:10', who:'运营小王', part:'全部 v2.1', change:'好友价值更名「用户价值」；用户管理保留原全量字段并增量展示好友/健康分/黑名单；提现通过/驳回统一打开全维综合审核弹窗；更新 11 套回复模板文案与联系客服按钮开关', reason:'按评审意见细化后台审单体验与前后台文案口径' },
+  { v:8, time:'12-17 15:30', who:'运营小王', part:'全部 v2.0', change:'升级纯抖音两层分佣；新增用户等级双层佣金矩阵、提现风控健康分规则与 11 套回复模板', reason:'代理拉新推广抖音返利小程序 v2 上线' }
+];
+
+/* ========== 状态管理 ========== */
+const S = {
+  page:'dashboard', f:{}, overlay:null, subOverlay:null, toast:null,
+  rSub:'matrix', sSub:'items', activeTplId:1,
+  draft:null, cfgErr:'',
+  udUid:null, udTab:'orders', udOrderStatus:'全部', udPenaltyOnly:false, udLedgerType:'全部',
+  udWdId:null, udWdMode:'detail', udHistory:[], udBackOrderId:null,
+  addItem:{ raw:'', parsed:null, err:'', sr:65, fr:12, start:'', end:'' },
+  addGroup:{ name:'', desc:'', sr:68, fr:15, enabled:true, err:'' },
+  groupMgr:{ idx:0, searchQ:'', filterQ:'' },
+  addUser:{ q:'', selectedUid:null, sr:70, fr:12, note:'', err:'' },
+  sim:{ uq:'DY6087', itemId:'', pay:189, comm:32 }
+};
+
+const $main = document.getElementById('main');
+const $nav = document.getElementById('nav');
+const $ov = document.getElementById('overlay');
+const $subOv = document.getElementById('sub-overlay');
+
+const stagePill = s => ({ '待审核':'warn', '已通过':'good', '未通过':'bad' }[s] || '');
+const orderPill = s => ({ '已付款':'info', '已收货':'warn', '已结算':'good', '已失效':'bad' }[s] || '');
+const riskPill = r => ({ '低风险':'good', '中风险':'warn', '高风险':'bad' }[r] || '');
+const rewardPill = r => ({ '待发放':'', '已到账':'good', '未发放':'', '无':'' }[r] || '');
+const pill = (t, k = '') => `<span class="pill ${k}">${t}</span>`;
+const sel = (key, opts, v, label) => `<label>${label} <select data-f="${key}">${opts.map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
+
+function counts() {
+  return {
+    review: withdrawals.filter(w => w.stage === '待审核').length,
+    highReview: withdrawals.filter(w => w.stage === '待审核' && calcUserHealth(getUser(w.uid)).level === '高风险').length,
+    unlinked: orders.filter(o => !o.linked).length,
+    owed: clawbacks.filter(k => k.status === '待抵扣').length,
+  };
+}
+function toast(msg) {
+  S.toast = msg; renderOverlay();
+  clearTimeout(toast.t); toast.t = setTimeout(() => { S.toast = null; renderOverlay(); }, 2400);
+}
+function table(heads, rows, emptyText = '暂无数据', stickyLast = false) {
+  const numCols = new Set();
+  rows.forEach(r => r.forEach((c, i) => { if (String(c).includes('class="num')) numCols.add(i); }));
+  const lastIdx = heads.length - 1;
+  return `<div class="table-wrap"><table><thead><tr>${heads.map((h, i) => `<th class="${numCols.has(i) ? 'num' : ''}${stickyLast && i === lastIdx ? ' sticky-act' : ''}">${h}</th>`).join('')}</tr></thead>
+    <tbody>${rows.length ? rows.map(r => `<tr>${r.map((c, i) => `<td class="${numCols.has(i) ? 'num' : ''}${stickyLast && i === lastIdx ? ' sticky-act' : ''}">${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${heads.length}" class="empty">${emptyText}</td></tr>`}</tbody></table></div>`;
+}
+function drawer(title, body, foot = '', cls = '', topBar = '', hideHeadClose = false) {
+  return `<div class="mask" data-act="close"></div><aside class="drawer ${cls}"><header><h2>${title}</h2>${hideHeadClose ? '' : '<button class="link" data-act="close">关闭</button>'}</header>${topBar}<div class="body">${body}</div>${foot ? `<footer>${foot}</footer>` : ''}</aside>`;
+}
+function modal(title, body, foot, cls = '') {
+  return `<div class="mask" data-act="close"></div><div class="modal ${cls}"><header><h2>${title}</h2><button class="link" data-act="close">关闭</button></header><div class="body">${body}</div><footer>${foot}</footer></div>`;
+}
+function subModal(title, body, foot, cls = '') {
+  return `<div class="mask sub" data-act="close-sub"></div><div class="modal sub ${cls}"><header><h2>${title}</h2><button class="link" data-act="close-sub">关闭</button></header><div class="body">${body}</div><footer>${foot}</footer></div>`;
+}
+function openUserDrawer(uid, opts = {}) {
+  const u = getUser(uid);
+  if (!u) return;
+  if (opts.pushHistory && S.udUid && S.udUid !== uid) S.udHistory.push(S.udUid);
+  else if (!opts.keepHistory) S.udHistory = [];
+  S.udUid = uid;
+  S.udTab = opts.tab || 'orders';
+  S.udOrderStatus = '全部';
+  S.udPenaltyOnly = false;
+  S.udLedgerType = '全部';
+  S.udWdId = opts.wdId || null;
+  S.udWdMode = opts.wdMode || 'detail';
+  S.udBackOrderId = opts.backOrderId || null;
+  S.subOverlay = null;
+  S.overlay = () => unifiedUserDrawer(getUser(S.udUid));
+  renderOverlay();
+}
+
+/* ========== 左侧导航（参数配置拆分为独立子页） ========== */
+const NAV = [
+  { key:'dashboard', label:'工作台' },
+  { group:'数据报表' },
+  { key:'overview', label:'数据概况', sub:true },
+  { key:'uservalue', label:'用户价值', sub:true },
+  { key:'orders', label:'订单明细', sub:true },
+  { key:'users', label:'用户管理', sub:true },
+  { group:'财务中心' },
+  { key:'withdraw', label:'提现审核与打款', sub:true },
+  { key:'ledger', label:'资金流水', sub:true },
+  { key:'clawback', label:'扣回记录', sub:true },
+  { key:'recon', label:'每日对账', sub:true },
+  { group:'参数配置' },
+  { key:'cfg-levels', label:'用户等级设置', sub:true },
+  { key:'cfg-special', label:'定向返利', sub:true },
+  { key:'cfg-sim', label:'规则试算', sub:true },
+  { key:'cfg-risk', label:'提现风控规则', sub:true },
+  { key:'cfg-withdraw', label:'提现与奖励', sub:true },
+  { key:'cfg-templates', label:'回复内容模板', sub:true },
+  { key:'cfg-logs', label:'修改记录', sub:true }
+];
+const CFG_PAGES = {
+  'cfg-levels': { tab:'levels', title:'用户等级设置', desc:'配置双层杀熟佣金矩阵（支持自由新增与删除等级）、高客单保护与结算等待天数。' },
+  'cfg-special': { tab:'special', title:'定向返利', desc:'按「指定用户 ＞ 用户分组 ＞ 指定商品」优先级配置双层定向分佣比例。' },
+  'cfg-sim': { tab:'sim', title:'规则试算', desc:'实时模拟任意下单用户与抖音订单的三层分佣结果（自身返利 + 上级好友 + 平台净收益）。' },
+  'cfg-risk': { tab:'risk', title:'提现风控规则', desc:'配置账号健康分三档区间、提现拦截策略与各风险动作滑动窗计分规则。' },
+  'cfg-withdraw': { tab:'withdraw', title:'提现与奖励', desc:'配置单笔提现限额、每日次数、手续费、人工审核起点、满额提现奖励与拉新奖励开关。' },
+  'cfg-templates': { tab:'templates', title:'回复内容模板', desc:'配置小程序 11 套自动回复模板文案、可用变量与「联系客服」按钮开关，所见即所得。' },
+  'cfg-logs': { tab:'logs', title:'修改记录', desc:'追溯历次参数配置版本变更内容、操作人与修改原因。' }
+};
+function renderNav() {
+  const c = counts();
+  const badge = { dashboard: c.review + c.unlinked, withdraw: c.review };
+  const dirty = S.draft && JSON.stringify(S.draft) !== JSON.stringify(config);
+  $nav.innerHTML = NAV.map(n => n.group
+    ? `<div class="group">${n.group}</div>`
+    : `<a href="#${n.key}" class="${n.sub ? 'sub' : ''} ${S.page === n.key ? 'active' : ''}"><span>${n.label}</span>${badge[n.key] ? `<span class="badge">${badge[n.key]}</span>` : (dirty && n.key.startsWith('cfg-') && n.key !== 'cfg-logs' && n.key !== 'cfg-sim' ? '<span class="dirty-dot" title="参数配置有未保存草稿"></span>' : '')}</a>`
+  ).join('');
+}
+
+/* ========== 页面 ========== */
+const pages = {};
+
+pages.dashboard = () => {
+  const c = counts();
+  const t = (n, label, hint, href) => `<a class="card todo kpi ${n ? '' : 'zero'}" href="${href}"><div class="label">${label}</div><div class="num">${n}</div><div class="hint">${hint}</div></a>`;
+  const i = days.length - 1;
+  const estNet = +(daily.comm[i] - daily.selfReb[i] - daily.friendReb[i]).toFixed(2);
+  const setRebTotal = +(daily.timeSettledSelf[i] + daily.timeSettledFriend[i]).toFixed(2);
+  const setNet = +(daily.timeSettledComm[i] - setRebTotal - daily.rewardSettled[i]).toFixed(2);
+  return `
+  <div class="head"><div><h1>工作台</h1><p>纯抖音两层分佣经营待办与今日核心指标（截至 18:00）。</p></div></div>
+  <div class="grid g3">
+    ${t(c.review, '待审核提现', c.highReview ? `含 ${c.highReview} 笔高风险申请，点通过/驳回看全维用户信息` : '超过自动审核起点或命中风控', '#withdraw?tab=待审核')}
+    ${t(c.unlinked, '未归属抖音订单', '同步到了，待用户粘贴订单号认领或排查', '#orders?link=未归属')}
+    ${t(c.owed, '扣回待抵扣', '余额不足，待后续返利自动抵扣', '#clawback')}
+  </div>
+  <div class="section-title">今日抖音经营概况</div>
+  <div class="grid g4">
+    <div class="card kpi"><div class="label">GMV（实付款）</div><div class="num">${yuan(daily.gmv[i])}</div><div class="hint">查询 ${daily.queries[i]} 次 · 有效单 ${daily.orders[i]} 笔</div></div>
+    <div class="card kpi"><div class="label">有效预估总佣金</div><div class="num">${yuan(daily.comm[i])}</div><div class="hint">已剔除维权与违规失效单</div></div>
+    <div class="card kpi"><div class="label">双层预计返利</div><div class="num">${yuan(daily.selfReb[i] + daily.friendReb[i])}</div><div class="hint">自身 ${yuan(daily.selfReb[i])} · 上级好友 ${yuan(daily.friendReb[i])}</div></div>
+    <div class="card kpi"><div class="label">预估平台净收益</div><div class="num plus">${yuan(estNet)}</div><div class="hint">毛利率 ${pct(estNet, daily.comm[i])} · 结算净收益 ${yuan(setNet)}</div></div>
+    <div class="card kpi"><div class="label">退款维权佣金</div><div class="num warn-txt">${yuan(daily.refundComm[i])}</div><div class="hint">今日买家退款/维权导致失效佣金</div></div>
+    <div class="card kpi"><div class="label">违规佣金</div><div class="num minus">${yuan(daily.violationComm[i])}</div><div class="hint">抖音联盟判定刷单/违规扣罚佣金</div></div>
+    <div class="card kpi"><div class="label">今日结算返利</div><div class="num">${yuan(setRebTotal)}</div><div class="hint">自身 ${yuan(daily.timeSettledSelf[i])} · 好友 ${yuan(daily.timeSettledFriend[i])}</div></div>
+    <div class="card kpi"><div class="label">今日有效提现</div><div class="num">${yuan(daily.withdrawOk[i] + daily.withdrawPending[i])}</div><div class="hint">已通过 ${yuan(daily.withdrawOk[i])} · 审核中 ${yuan(daily.withdrawPending[i])}</div></div>
+  </div>
+  <div class="section-title">最近自动扣回（上下级同步）</div>
+  ${table(['时间','用户','身份','关联抖音订单','原因','应扣','状态'], clawbacks.map(k => [
+    k.time, `<button class="user-link-btn" data-act="user" data-id="${k.uid}">${esc(uname(k.uid))}</button><small>${k.uid}</small>`, pill(k.role, k.role === '上级好友' ? 'warn' : 'info'),
+    `<span class="plat">抖音</span>${k.order}<small>${esc(k.title)}</small>`, esc(k.reason),
+    `<span class="num">${yuan(k.need)}</span>`, pill(k.status, k.status === '待抵扣' ? 'warn' : 'good')]))}`;
+};
+
+pages.overview = () => {
+  const r = S.f.range || '7', chart = S.f.chart || 'gmv';
+  const pick = a => r === '今天' ? a[a.length - 1] : sum(a);
+  const allQ = pick(daily.queries), allOk = pick(daily.queryOk), allO = pick(daily.orders);
+  const allG = pick(daily.gmv), allC = pick(daily.comm);
+  const allSelf = pick(daily.selfReb), allFrd = pick(daily.friendReb), allReb = +(allSelf + allFrd).toFixed(2);
+  const allRef = pick(daily.refundComm), allVio = pick(daily.violationComm), allLoss = +(allRef + allVio).toFixed(2);
+  const grossC = +(allC + allLoss).toFixed(2);
+  const estNet = +(allC - allReb).toFixed(2);
+  const allTC = pick(daily.timeSettledComm), allTSelf = pick(daily.timeSettledSelf), allTFrd = pick(daily.timeSettledFriend);
+  const allTS = +(allTSelf + allTFrd).toFixed(2), rwS = pick(daily.rewardSettled);
+  const setNet = +(allTC - allTS - rwS).toFixed(2);
+  const wdOk = pick(daily.withdrawOk), wdPend = pick(daily.withdrawPending);
+  const series = chart === 'gmv' ? daily.gmv.map(v => Math.round(v)) : chart === 'comm' ? daily.comm : chart === 'loss' ? daily.refundComm.map((v, i) => +(v + daily.violationComm[i]).toFixed(1)) : chart === 'net' ? daily.comm.map((v, i) => +(v - daily.selfReb[i] - daily.friendReb[i]).toFixed(1)) : daily.orders;
+  const max = Math.max(...series, 1);
+  return `
+  <div class="head"><div><h1>数据概况（纯抖音）</h1><p>有效预估佣金已剔除失效单；退款维权佣金与违规佣金独立核算损耗；净收益扣减下单人返利与上级好友返利。</p></div>
+    <div class="filters" style="margin:0">${['今天','7','30'].map(k => `<button class="${r === k ? 'primary' : ''}" data-act="range" data-v="${k}">${k === '今天' ? '今天' : `近 ${k} 天`}</button>`).join('')}</div></div>
+  <div class="grid g4">
+    <div class="card kpi"><div class="label">GMV（实付款）</div><div class="num">${yuan(allG)}</div><div class="hint">有效订单 ${allO} 笔 · 下单率 ${pct(allO, allQ)}</div></div>
+    <div class="card kpi"><div class="label">查询次数</div><div class="num">${allQ}</div><div class="hint">查券成功率 ${pct(allOk, allQ)}</div></div>
+    <div class="card kpi"><div class="label">退款维权佣金</div><div class="num warn-txt">${yuan(allRef)}</div><div class="hint">占总产生佣金 ${pct(allRef, grossC)} · 售后退单</div></div>
+    <div class="card kpi"><div class="label">违规佣金</div><div class="num minus">${yuan(allVio)}</div><div class="hint">占总产生佣金 ${pct(allVio, grossC)} · 联盟判违规</div></div>
+  </div>
+  <div class="section-title">平台净收益拆解（预估 vs 结算 · 三层分佣守恒）</div>
+  <div class="grid g2">
+    <div class="card kpi">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="label">预估平台净收益（有效单口径）</span>${pill('预估口径', 'info')}</div>
+      <div class="num plus">${yuan(estNet)}</div>
+      <div class="hint">公式：有效预估佣金 − 预计自身返利 − 预计上级好友返利（留存率 ${pct(estNet, allC)}）</div>
+      <div class="net-grid">
+        <div><div class="sub-k">有效预估佣金</div><div class="sub-v">${yuan(allC)}</div></div>
+        <div><div class="sub-k">预计自身返利</div><div class="sub-v">${yuan(allSelf)}</div></div>
+        <div><div class="sub-k">预计好友返利</div><div class="sub-v">${yuan(allFrd)}</div></div>
+        <div><div class="sub-k">失效/违规损耗</div><div class="sub-v minus">${yuan(allLoss)}</div></div>
+      </div>
+    </div>
+    <div class="card kpi">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="label">结算平台净收益（按结算时间）</span>${pill('结算口径', 'good')}</div>
+      <div class="num plus">${yuan(setNet)}</div>
+      <div class="hint">公式：当期结算佣金 − 自身结算返利 − 好友结算返利 − 提现奖励</div>
+      <div class="net-grid">
+        <div><div class="sub-k">当期结算佣金</div><div class="sub-v">${yuan(allTC)}</div></div>
+        <div><div class="sub-k">自身 + 好友结算</div><div class="sub-v">${yuan(allTS)}</div></div>
+        <div><div class="sub-k">提现奖励支出</div><div class="sub-v">${yuan(rwS)}</div></div>
+        <div><div class="sub-k">有效提现合计</div><div class="sub-v">${yuan(wdOk + wdPend)}</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><b>每日趋势（纯抖音）</b>
+      <div>${[['gmv','GMV'],['orders','订单数'],['comm','预估佣金'],['net','预估净收益'],['loss','维权+违规损耗']].map(([k, l]) => `<button class="${chart === k ? 'primary' : ''}" style="min-height:26px;padding:2px 7px;font-size:12px" data-act="chart" data-v="${k}">${l}</button>`).join('')}</div></div>
+      <div class="bars">${series.map((v, i) => `<div class="col"><span class="v">${chart === 'orders' ? v : '¥' + v}</span><div class="bar" style="height:${Math.round(v / max * 112)}px;${chart === 'loss' ? 'background:#c24b3d' : ''}"></div><span class="d">${days[i]}</span></div>`).join('')}</div>
+    </div>
+    <div class="card"><b>佣金结构与损耗占比</b>
+      <div class="split">
+        <span style="width:${Math.round(allSelf / grossC * 100)}%;background:#2455a4"></span>
+        <span style="width:${Math.round(allFrd / grossC * 100)}%;background:#e08e26"></span>
+        <span style="width:${Math.round(estNet / grossC * 100)}%;background:#1f6b43"></span>
+        <span style="width:${Math.max(2, Math.round(allLoss / grossC * 100))}%;background:#c24b3d"></span>
+      </div>
+      <div class="legend"><span>■ 自身返利 ${pct(allSelf, grossC)}</span><span>■ 上级好友 ${pct(allFrd, grossC)}</span><span>■ 平台留存 ${pct(estNet, grossC)}</span><span class="minus">■ 维权/违规 ${pct(allLoss, grossC)}</span></div>
+      <dl class="kv" style="margin-top:14px;margin-bottom:0">
+        <dt>退款维权佣金</dt><dd class="warn-txt"><b>${yuan(allRef)}</b> <small style="color:var(--sub)">（占总佣金 ${pct(allRef, grossC)}）</small></dd>
+        <dt>违规扣罚佣金</dt><dd class="minus"><b>${yuan(allVio)}</b> <small style="color:var(--sub)">（占总佣金 ${pct(allVio, grossC)}）</small></dd>
+        <dt>用户待抵扣欠款</dt><dd>${yuan(users.reduce((s,u)=>s+u.owed,0))}</dd>
+        <dt>垫付敞口</dt><dd>${yuan(recon.reduce((s, x) => s + x.advance, 0))}</dd>
+      </dl>
+    </div>
+  </div>`;
+};
+
+/* 2.2 用户价值（同时覆盖直接用户与好友用户） */
+pages.uservalue = () => {
+  const r = S.f.frange || '7';
+  const d = r === '今天' ? userValueData.today : userValueData.d7;
+  const dirNet = +(d.direct.comm - d.direct.selfReb).toFixed(2);
+  const frdNet = +(d.friend.comm - d.friend.selfReb - d.friend.friendReb).toFixed(2);
+  const totNew = d.direct.newUsers + d.friend.newUsers;
+  const totAll = d.direct.totalUsers + d.friend.totalUsers;
+  const totAct = d.direct.active + d.friend.active;
+  const totBuy = d.direct.buyers + d.friend.buyers;
+  const totComm = +(d.direct.comm + d.friend.comm).toFixed(2);
+  const totNet = +(dirNet + frdNet).toFixed(2);
+  const frdShare = Math.round(d.friend.comm / totComm * 100);
+  return `
+  <div class="head"><div><h1>用户价值（直接用户 vs 好友用户）</h1><p>全面对比自然注册的「直接用户」与通过小程序邀请卡片注册的「好友用户」拉新、活跃、转化与净收益产出。</p></div>
+    <div class="filters" style="margin:0">${['今天','7','30'].map(k => `<button class="${r === k ? 'primary' : ''}" data-act="frange" data-v="${k}">${k === '今天' ? '今天' : `近 ${k} 天`}</button>`).join('')}</div></div>
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="card kpi"><div class="label">直接用户 · 预估净收益</div><div class="num plus">${yuan(dirNet)}</div><div class="hint">新增 ${d.direct.newUsers} 人（累计 ${d.direct.totalUsers}） · 活跃 ${d.direct.active} 人</div></div>
+    <div class="card kpi"><div class="label">好友用户 · 预估净收益</div><div class="num plus">${yuan(frdNet)}</div><div class="hint">新增 ${d.friend.newUsers} 人（累计 ${d.friend.totalUsers}） · 活跃 ${d.friend.active} 人</div></div>
+    <div class="card kpi"><div class="label">直接用户 · 预估佣金</div><div class="num">${yuan(d.direct.comm)}</div><div class="hint">下单 ${d.direct.buyers} 人 · 占总佣金 ${100 - frdShare}%</div></div>
+    <div class="card kpi"><div class="label">好友用户 · 预估佣金</div><div class="num">${yuan(d.friend.comm)}</div><div class="hint">下单 ${d.friend.buyers} 人 · 占总佣金 ${frdShare}%</div></div>
+  </div>
+  ${table(['用户类型','人数（期内新增 / 累计）','活跃（有查询行为）','下单人数','下单转化率','预估佣金','自身+上级预计返利','预估净收益','人均净收益'], [
+    [`${pill('直接用户', 'info')}<small>自然注册，无上级分佣</small>`, `<span class="num"><b>${d.direct.newUsers}</b> 人<small>累计 ${d.direct.totalUsers} 人</small></span>`, `<span class="num">${d.direct.active} 人</span>`, `<span class="num">${d.direct.buyers} 人</span>`, `<span class="num">${pct(d.direct.buyers, d.direct.active)}</span>`, `<span class="num">${yuan(d.direct.comm)}</span>`, `<span class="num">${yuan(d.direct.selfReb)}<small>上级 ¥0.00</small></span>`, `<span class="num plus"><b>${yuan(dirNet)}</b></span>`, `<span class="num">${yuan(dirNet / Math.max(1, d.direct.buyers))}</span>`],
+    [`${pill('好友用户', 'warn')}<small>经小程序邀请链接注册</small>`, `<span class="num"><b>${d.friend.newUsers}</b> 人<small>累计 ${d.friend.totalUsers} 人</small></span>`, `<span class="num">${d.friend.active} 人</span>`, `<span class="num">${d.friend.buyers} 人</span>`, `<span class="num">${pct(d.friend.buyers, d.friend.active)}</span>`, `<span class="num">${yuan(d.friend.comm)}</span>`, `<span class="num">${yuan(d.friend.selfReb + d.friend.friendReb)}<small>含上级 ${yuan(d.friend.friendReb)}</small></span>`, `<span class="num plus"><b>${yuan(frdNet)}</b></span>`, `<span class="num">${yuan(frdNet / Math.max(1, d.friend.buyers))}</span>`],
+    [`<b>全量合计</b>`, `<span class="num"><b>${totNew} 人</b><small>累计 ${totAll} 人</small></span>`, `<span class="num"><b>${totAct} 人</b></span>`, `<span class="num"><b>${totBuy} 人</b></span>`, `<span class="num"><b>${pct(totBuy, totAct)}</b></span>`, `<span class="num"><b>${yuan(totComm)}</b></span>`, `<span class="num"><b>${yuan(d.direct.selfReb + d.friend.selfReb + d.friend.friendReb)}</b></span>`, `<span class="num plus"><b>${yuan(totNet)}</b></span>`, `<span class="num"><b>${yuan(totNet / Math.max(1, totBuy))}</b></span>`]
+  ])}
+  <div class="card" style="margin-top:12px">
+    <b>佣金贡献结构对比（直接用户 vs 好友用户）</b>
+    <div class="split"><span style="width:${100 - frdShare}%;background:#2455a4"></span><span style="width:${frdShare}%;background:#e08e26"></span></div>
+    <div class="legend"><span>■ 直接用户 ${100 - frdShare}%（预估佣金 ${yuan(d.direct.comm)} · 净收益 ${yuan(dirNet)}）</span><span>■ 好友用户 ${frdShare}%（预估佣金 ${yuan(d.friend.comm)} · 净收益 ${yuan(frdNet)}）</span></div>
+  </div>`;
+};
+pages.friends = pages.uservalue; // 兼容旧 hash
+
+/* 2.3 订单明细 */
+pages.orders = () => {
+  const q = (S.f.q || '').trim().toLowerCase();
+  const st = S.f.status || '全部', inv = S.f.inv || '全部', lk = S.f.link || '全部', rk = S.f.risk || '全部';
+  const from = S.f.from !== undefined ? S.f.from : TODAY;
+  const to = S.f.to !== undefined ? S.f.to : TODAY;
+  const list = orders.filter(o => {
+    const u = getUser(o.uid);
+    const hitQ = !q || o.id.toLowerCase().includes(q) || o.title.toLowerCase().includes(q) || (o.uid || '').toLowerCase().includes(q) || (u && (u.name.toLowerCase().includes(q) || u.phone.includes(q)));
+    return hitQ && (st === '全部' || o.status === st) && (inv === '全部' || (o.status === '已失效' && o.invalidType === inv))
+      && (lk === '全部' || (lk === '未归属' ? !o.linked : o.linked)) && (rk === '全部' || o.riskLevel === rk)
+      && (!from || o.date >= from) && (!to || o.date <= to);
+  });
+  const totalPay = list.reduce((s, o) => s + o.pay, 0);
+  const totalComm = list.filter(o => o.status !== '已失效').reduce((s, o) => s + o.commission, 0);
+  const totalPlatNet = list.filter(o => o.status !== '已失效' && o.linked).reduce((s, o) => s + (o.commission - (o.rebate || 0) - (o.parentRebate || 0)), 0);
+  return `
+  <div class="head">
+    <div><h1>订单明细（默认当天）</h1><p>支持筛选维权与违规已失效订单；已收货单支持设置等待时间或立即结算（同步结上下级），已付款单仅允许预设等待时间。</p></div>
+    <div style="display:flex;gap:6px">
+      <button class="${from === TODAY && to === TODAY ? 'primary' : ''}" data-act="odate" data-v="today">仅看今天</button>
+      <button class="${!from && !to ? 'primary' : ''}" data-act="odate" data-v="all">查看全部日期</button>
+    </div>
+  </div>
+  <div class="filters">
+    <input type="search" placeholder="订单号 / 商品名 / 用户 / 手机号" value="${esc(S.f.q || '')}" data-f="q" style="width:240px">
+    <label>下单日期 <input type="date" value="${esc(from)}" data-f="from"> 至 <input type="date" value="${esc(to)}" data-f="to"></label>
+    ${sel('status', ['全部','已付款','已收货','已结算','已失效'], st, '状态')}
+    ${sel('inv', ['全部','退款维权','违规订单'], inv, '失效专项')}
+    ${sel('risk', ['全部','低风险','中风险','高风险'], rk, '风险等级')}
+    ${sel('link', ['全部','已归属','未归属'], lk, '归属')}
+    <button data-act="reset-orders">重置为今天</button>
+  </div>
+  <div class="notice info" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <span>当前筛选共 <b>${list.length}</b> 笔订单 · 实付合计 <b>${yuan(totalPay)}</b> · 有效佣金 <b>${yuan(totalComm)}</b> · 平台预估收益 <b>${yuan(totalPlatNet)}</b></span>
+    <span>提示：点击「失效专项」可一键筛选 <b>退款维权</b> 或 <b>违规订单</b></span>
+  </div>
+  ${table(['订单号','商品','用户 / 风险等级','状态 / 失效原因','返利拆解（实付/佣金/返利/上级/平台）','时间（下单/收货/结算）','操作'], list.map(o => {
+    const u = getUser(o.uid);
+    const shortT = t => (t || '—').replace(/^202[67]-/, '').replace(/^预计 202[67]-/, '预计 ');
+    const platNet = o.status === '已失效' ? 0 : (o.linked ? +(o.commission - (o.rebate || 0) - (o.parentRebate || 0)).toFixed(2) : o.commission);
+    const statusCell = pill(o.status, orderPill(o.status))
+      + (o.invalidType ? ` ${pill(o.invalidType, o.invalidType === '违规订单' ? 'bad' : 'warn')}` : '')
+      + (o.invalidReason ? `<small style="color:var(--bad);white-space:normal;max-width:176px">${esc(o.invalidReason)}</small>` : '');
+    const moneyCell = `<div class="money-stack">
+      <div><span>实付 </span><b>${yuan(o.pay)}</b></div>
+      <div><span>佣金 </span><b>${yuan(o.commission)}</b></div>
+      <div><span>返利 </span><b>${o.rebate == null ? '—' : yuan(o.rebate)}</b></div>
+      <div><span>上级 </span><b>${o.parentRebate == null ? '—' : yuan(o.parentRebate)}</b></div>
+      <div style="grid-column:span 2"><span>平台收益 </span><b class="${platNet > 0 ? 'plus' : ''}">${yuan(platNet)}</b></div>
+    </div>`;
+    const timeCell = `<div class="time-stack"><div><span>下单</span>${shortT(o.created)}</div><div><span>收货</span>${shortT(o.received)}</div><div><span>结算</span>${shortT(o.settle)}</div></div>`;
+    const canSettle = o.linked && (o.status === '已收货' || o.status === '已付款');
+    const userCell = u
+      ? `<div class="user-inline"><button class="user-link-btn" data-act="user" data-id="${u.id}" title="点击查看用户全维详情">${esc(u.name)}</button>${pill(o.riskLevel, riskPill(o.riskLevel))}</div><small>${u.id} · ${u.phone}</small>`
+      : `<div class="user-inline">${pill('未归属', 'bad')}${pill(o.riskLevel, riskPill(o.riskLevel))}</div>`;
+    return [
+      `<b>${o.id}</b>${o.claimed ? ' ' + pill('认领', 'info') : ''}<small><span class="plat">${o.plat}</span>${shortT(o.created)}</small>`,
+      `<span class="wrap" style="display:block" title="${esc(o.title)}">${esc(o.title)}</span>`,
+      userCell, statusCell, moneyCell, timeCell,
+      `<button class="link" data-act="order" data-id="${o.id}">详情</button>${canSettle ? `<button class="link" data-act="open-settle" data-id="${o.id}">结算</button>` : ''}`
+    ];
+  }), '当前筛选条件下没有抖音订单', true)}`;
+};
+
+/* 2.4 用户管理（100% 保留原有全字段 + 增量新字段 + 清爽紧凑结构化排版） */
+pages.users = () => {
+  const q = (S.f.uq || '').trim().toUpperCase();
+  const ft = S.f.ufilter || '全部', ut = S.f.utype || '全部', rk = S.f.urisk || '全部', bl = S.f.ubl || '全部';
+  const groupOf = uid => (config.special.groups.find(g => g.enabled && g.members.includes(uid)) || {}).name || '—';
+  const list = users.filter(u => {
+    const h = calcUserHealth(u);
+    const inv = u.inviterId ? getUser(u.inviterId) : null;
+    const hitQ = !q || u.id.toUpperCase().includes(q) || u.name.toUpperCase().includes(q) || u.phone.includes(q) || u.inviteCode.toUpperCase().includes(q) || (inv && (inv.name.toUpperCase().includes(q) || inv.id.toUpperCase().includes(q)));
+    const hitFt = ft === '全部' || (ft === '有欠款' && u.owed > 0) || (ft === '有提现在审' && u.reviewing > 0) || (ft === '未绑支付宝' && u.alipay === '未绑定');
+    return hitQ && hitFt && (ut === '全部' || u.userType === ut) && (rk === '全部' || h.level === rk) && (bl === '全部' || (bl === '黑名单' ? u.blacklisted : !u.blacklisted));
+  });
+  return `
+  <div class="head"><div><h1>用户管理</h1><p>保留原全量账户资产（手机号/邀请码/支付宝/可提现/审核中/待结算/欠款/累计提现/订单数），增量展示邀请人弹窗、用户类型、分组、个人/好友返利、好友数、健康分与黑名单。</p></div></div>
+  <div class="filters">
+    <input type="search" placeholder="邀请码 / 手机号 / 用户 ID / 昵称 / 邀请人" value="${esc(S.f.uq || '')}" data-f="uq" style="width:265px">
+    ${sel('ufilter', ['全部','有欠款','有提现在审','未绑支付宝'], ft, '账户状态')}
+    ${sel('utype', ['全部','直接用户','好友用户'], ut, '用户类型')}
+    ${sel('urisk', ['全部','低风险','中风险','高风险'], rk, '风控等级')}
+    ${sel('ubl', ['全部','正常','黑名单'], bl, '黑名单')}
+    <span style="color:var(--sub)">共 ${list.length} 人</span>
+  </div>
+  ${table(['用户 / 联系方式','邀请人 / 类型 / 分组','支付宝','账户资金（可提现 / 审核 / 待结 / 欠款）','累计提现 / 订单 / 好友','累计返利（个人 / 好友）','健康分 / 黑名单','操作'], list.map(u => {
+    const h = calcUserHealth(u);
+    const inv = u.inviterId ? getUser(u.inviterId) : null;
+    const totalReb = +(u.selfRebate + u.friendRebate).toFixed(2);
+    const grp = groupOf(u.id);
+    return [
+      `<button class="user-link-btn" data-act="user" data-id="${u.id}" title="点击查看用户全维详情">${esc(u.name)}</button> <small style="display:inline;color:var(--sub)">${u.id}</small><small>${u.phone} · 码 ${u.inviteCode}</small><small>${u.joined} 注册</small>`,
+      `<div>${pill(u.userType, u.userType === '好友用户' ? 'warn' : 'info')} ${grp !== '—' ? pill(grp, '') : ''}</div>`
+        + `<small>邀请人：${inv ? `<button class="link" style="padding:0;font-size:11.5px" data-act="user" data-id="${inv.id}">${esc(inv.name)}(${inv.id})</button>` : '无'}</small>`,
+      u.alipay === '未绑定' ? pill('未绑定', '') : `<span style="font-size:12px">${esc(u.alipay)}</span>`,
+      `<div class="money-stack">
+        <div><span>可提 </span><b>${yuan(u.balance)}</b></div>
+        <div><span>审中 </span><b>${yuan(u.reviewing)}</b></div>
+        <div><span>待结 </span><b>${yuan(u.pending)}</b></div>
+        <div><span>欠款 </span><b class="${u.owed ? 'minus' : ''}">${u.owed ? yuan(u.owed) : '¥0.00'}</b></div>
+      </div>`,
+      `<div style="font-size:12px;font-variant-numeric:tabular-nums"><b>${yuan(u.withdrawn)}</b><small>${u.orders} 单 · <b>${u.friendCount}</b> 位好友</small></div>`,
+      `<div style="font-size:12px;font-variant-numeric:tabular-nums"><b class="plus">${yuan(totalReb)}</b><small>个人 ${yuan(u.selfRebate)} · 好友 ${yuan(u.friendRebate)}</small></div>`,
+      `<div><b class="num">${h.health}分</b> ${pill(h.level, h.cls)}</div>`
+        + `<div style="margin-top:3px">${u.blacklisted ? `${pill('黑名单', 'dark')} <button class="link" style="font-size:11.5px;padding:0" data-act="toggle-bl" data-id="${u.id}">移出</button>` : `<span style="font-size:11.5px;color:var(--good)">正常</span> <button class="link danger" style="font-size:11.5px;padding:0" data-act="toggle-bl" data-id="${u.id}">加黑</button>`}</div>`,
+      `<button class="link" data-act="user" data-id="${u.id}">详情</button>`
+    ];
+  }), '没有符合条件的用户', true)}`;
+};
+
+/* 3. 财务中心：提现审核与打款（右侧仅 1 个按钮：待审核→审核，已审核→详情；弹窗最上方置顶审核信息与操作按钮） */
+pages.withdraw = () => {
+  const tabs = ['全部','待审核','已通过','未通过'];
+  const tab = S.f.tab || '全部', q = (S.f.wq || '').trim();
+  const cnt = t => withdrawals.filter(w => t === '全部' || w.stage === t).length;
+  const list = withdrawals.filter(w => (tab === '全部' || w.stage === tab) && (!q || w.id.includes(q) || w.uid.includes(q) || uname(w.uid).includes(q)));
+  return `
+  <div class="head"><div><h1>提现审核与打款</h1><p>待审核单点击右侧「审核」、已通过/未通过单点击「详情」，均从右侧推出统一用户信息抽屉并在顶部直接展示本次审核提现信息与操作按钮。</p></div></div>
+  <div class="tabs">${tabs.map(t => `<button class="${tab === t ? 'on' : ''}" data-act="tab" data-v="${t}">${t}<span class="c">${cnt(t)}</span></button>`).join('')}</div>
+  <div class="filters"><input type="search" placeholder="申请单号 / 用户" value="${esc(q)}" data-f="wq"></div>
+  ${table(['申请单号','用户','账号健康分','提现 / 到账','满额奖励','审核方式','状态','申请时间','操作'], list.map(w => {
+    const u = getUser(w.uid) || { riskHits:[] };
+    const h = calcUserHealth(u);
+    const actBtn = w.stage === '待审核'
+      ? `<button class="link" style="font-weight:700" data-act="wd-audit" data-mode="audit" data-id="${w.id}">审核</button>`
+      : `<button class="link" data-act="wd-audit" data-mode="detail" data-id="${w.id}">详情</button>`;
+    return [
+      w.id, `<button class="user-link-btn" data-act="wd-audit" data-mode="${w.stage === '待审核' ? 'audit' : 'detail'}" data-id="${w.id}">${esc(uname(w.uid))}</button><small>${w.uid}${u.blacklisted ? ' · 黑名单' : ''}</small>`,
+      `<span class="num"><b>${h.health}</b> 分</span> ${pill(h.level, h.cls)}`,
+      `<span class="num">${yuan(w.amount)}<small>到账 ${yuan(w.amount - w.fee)}</small></span>`,
+      w.reward ? `${yuan(w.reward)} ${pill(w.rewardStatus, rewardPill(w.rewardStatus))}` : '—',
+      w.mode,
+      pill(w.stage, stagePill(w.stage)) + (w.note ? `<small style="white-space:normal;max-width:165px">${esc(w.note)}</small>` : ''),
+      w.time, actBtn
+    ];
+  }), '这个分类下没有提现记录', true)}`;
+};
+
+pages.ledger = () => {
+  const types = ['全部','返利到账','好友返利到账','提现申请','提现成功','失败退回','提现奖励','自动扣回','好友返利扣回'];
+  const t = S.f.lt || '全部', q = (S.f.lq || '').trim();
+  const list = ledger.filter(l => (t === '全部' || l.type === t) && (!q || l.uid.includes(q) || (l.ref || '').includes(q) || (l.title || '').includes(q) || uname(l.uid).includes(q)));
+  return `
+  <div class="head"><div><h1>资金流水</h1><p>全量资金流水只增不改；明确区分「返利到账 / 好友返利到账」与「自动扣回 / 好友返利扣回」。</p></div></div>
+  <div class="filters"><input type="search" placeholder="用户 / 订单号 / 商品名" value="${esc(q)}" data-f="lq">${sel('lt', types, t, '类型')}<span style="color:var(--sub)">共 ${list.length} 条</span></div>
+  ${table(['时间','用户','类型','余额变化','欠款变化','关联抖音订单'], list.map(l => [
+    l.time, `<button class="user-link-btn" data-act="user" data-id="${l.uid}">${esc(uname(l.uid))}</button><small>${l.uid}</small>`,
+    l.type.includes('好友') ? pill(l.type, 'warn') : l.type,
+    `<span class="num ${l.bal > 0 ? 'plus' : l.bal < 0 ? 'minus' : ''}">${l.bal ? signed(l.bal) : '¥0.00'}</span>`,
+    l.owed ? `<span class="num ${l.owed > 0 ? 'minus' : 'plus'}">${l.owed > 0 ? '+' : '−'}${yuan(Math.abs(l.owed))}</span>` : '—',
+    l.ref ? `<span class="plat">抖音</span>${l.ref}${l.title ? `<small>${esc(l.title)}</small>` : ''}` : '—']), '没有流水')}`;
+};
+
+pages.clawback = () => {
+  const st = S.f.ks || '全部';
+  const list = clawbacks.filter(k => st === '全部' || k.status === st);
+  return `
+  <div class="head"><div><h1>扣回记录（上下级同步）</h1><p>订单维权或违规失效后，系统自动对下单人与直属上级分别执行扣回，余额不足各自记入待抵扣。</p></div></div>
+  <div class="filters">${sel('ks', ['全部','已扣回','待抵扣'], st, '状态')}</div>
+  ${table(['扣回单号','用户','角色','关联抖音订单','应扣','扣余额','记欠款','剩余欠款','状态','时间'], list.map(k => [
+    `${k.id}<small>${esc(k.reason)}</small>`, `<button class="user-link-btn" data-act="user" data-id="${k.uid}">${esc(uname(k.uid))}</button><small>${k.uid}</small>`,
+    pill(k.role, k.role === '上级好友' ? 'warn' : 'info'),
+    `<span class="plat">抖音</span>${k.order}<small>${esc(k.title)}</small>`,
+    `<span class="num">${yuan(k.need)}</span>`, `<span class="num">${yuan(k.fromBal)}</span>`,
+    `<span class="num">${yuan(k.toOwed)}</span>`, `<span class="num">${k.owedLeft ? yuan(k.owedLeft) : '—'}</span>`,
+    pill(k.status, k.status === '待抵扣' ? 'warn' : 'good'), k.time]), '没有扣回记录')}`;
+};
+
+pages.recon = () => {
+  const pendingAmt = withdrawals.filter(w => w.stage === '待审核').reduce((s, w) => s + w.amount, 0);
+  const pendingCnt = withdrawals.filter(w => w.stage === '待审核').length;
+  return `
+  <div class="head"><div><h1>每日对账（纯抖音）</h1><p>每日核对抖音结算佣金、双层结算返利（自身 + 上级好友）与支付宝打款回执。</p></div></div>
+  ${table(['日期','抖音联盟到账','自身结算返利','好友结算返利','当日垫付','提现打款','支付宝回单','结果'], recon.map(r => [
+    r.date, `<span class="num">${yuan(r.upstream)}</span>`, `<span class="num">${yuan(r.settledSelf)}</span>`,
+    `<span class="num">${yuan(r.settledFriend)}</span>`, `<span class="num ${r.advance ? 'minus' : ''}">${yuan(r.advance)}</span>`,
+    `<span class="num">${yuan(r.payout)}</span>`, `<span class="num">${yuan(r.receipt)}</span>`,
+    r.gap ? `${pill('有备注', 'warn')}<small>${esc(r.gap)}</small>` : (r.date === '12-17' ? pill('今日未结束', '') : pill('一致', 'good'))]))}
+  <div class="grid g3" style="margin-top:12px">
+    <div class="card kpi"><div class="label">累计垫付敞口</div><div class="num">${yuan(recon.reduce((s, r) => s + r.advance, 0))}</div><div class="hint">已结算给上下级、联盟佣金未到账</div></div>
+    <div class="card kpi"><div class="label">用户欠款合计</div><div class="num">${yuan(users.reduce((s,u)=>s+u.owed,0))}</div><div class="hint">维权/违规扣回时余额不足部分</div></div>
+    <div class="card kpi"><div class="label">待审核提现</div><div class="num">${yuan(pendingAmt)}</div><div class="hint">${pendingCnt} 笔，见提现审核与打款</div></div>
+  </div>`;
+};
+
+/* 2.5 参数配置（顶部 Tab 拆分为左侧独立子页面） */
+function renderConfigPage(pageKey) {
+  if (!S.draft) S.draft = clone(config);
+  const d = S.draft;
+  const meta = CFG_PAGES[pageKey] || CFG_PAGES['cfg-levels'];
+  const tab = meta.tab;
+  let body = '';
+
+  if (tab === 'levels') {
+    const rsubs = { matrix:'双层杀熟佣金矩阵', guard:'高客单保护', wait:'结算等待天数' };
+    const sub = S.rSub;
+    let inner = '';
+    if (sub === 'matrix') {
+      inner = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+        <div class="notice info" style="margin:0;flex:1;min-width:260px">按<b>下单人累计已付款单数</b>决定等级（区间连续无空档，已付款即占名额、退单不返还）；支持自由新增或删除等级。每个等级内按<b>单笔抖音佣金区间</b>配置「自身% + 上级好友%」，<b>平台% = 100% − 两者</b>自动计算。</div>
+        <button type="button" class="primary" data-act="add-level">＋ 新增用户等级</button>
+      </div>
+      ${d.levels.map((lv, li) => `
+        <div class="lvl-box">
+          <div class="lvl-head">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <b>等级 ${li + 1}：</b>
+              <input type="text" value="${esc(lv.name)}" data-c="levels.${li}.name" style="width:92px;font-weight:700">
+              <span>累计已付单数：</span>
+              <input type="number" min="0" value="${lv.minOrders}" data-c="levels.${li}.minOrders" style="width:66px"> 单 至
+              ${lv.maxOrders == null ? '<b>及以上（兜底档）</b>' : `<input type="number" min="0" value="${lv.maxOrders}" data-c="levels.${li}.maxOrders" style="width:66px"> 单`}
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <button type="button" class="link" data-act="add-band" data-i="${li}">＋ 加佣金档</button>
+              ${d.levels.length > 1 ? `<button type="button" class="link danger" data-act="del-level" data-i="${li}">删除等级</button>` : '<span style="font-size:11.5px;color:var(--sub)">至少保留 1 级</span>'}
+            </div>
+          </div>
+          <table class="tier-table"><thead><tr><th>单笔佣金下限（含）</th><th>单笔佣金上限（不含）</th><th>下单人自身返利 %</th><th>上级好友返利 %</th><th>平台收益 %（自动）</th><th></th></tr></thead><tbody>
+            ${lv.bands.map((b, bi) => {
+              const platPct = +(100 - (Number(b.selfRatio) || 0) - (Number(b.friendRatio) || 0)).toFixed(1);
+              return `<tr>
+                <td>¥ <input type="number" min="0" step="1" value="${b.minComm}" data-c="levels.${li}.bands.${bi}.minComm"></td>
+                <td>${b.maxComm == null ? '不限' : `¥ <input type="number" min="0" step="1" value="${b.maxComm}" data-c="levels.${li}.bands.${bi}.maxComm">`}</td>
+                <td><input type="number" min="0" max="100" value="${b.selfRatio}" data-c="levels.${li}.bands.${bi}.selfRatio"> %</td>
+                <td><input type="number" min="0" max="100" value="${b.friendRatio}" data-c="levels.${li}.bands.${bi}.friendRatio"> %</td>
+                <td><b class="${platPct < 0 ? 'minus' : 'plus'}">${platPct}%</b> ${platPct < 0 ? pill('超 100%', 'bad') : ''}</td>
+                <td>${lv.bands.length > 1 && bi < lv.bands.length - 1 ? `<button class="link danger" data-act="del-band" data-i="${li}" data-bi="${bi}">删除</button>` : ''}</td>
+              </tr>`;
+            }).join('')}
+          </tbody></table>
+        </div>`).join('')}`;
+    }
+    if (sub === 'guard') inner = `
+      <div class="form-row"><div>高客单保护</div><div><label class="switch"><input type="checkbox" ${d.rebate.guard.enabled ? 'checked' : ''} data-c="rebate.guard.enabled"> 启用保护（避免新客首单高返直接买高价/高佣商品导致亏损）</label></div></div>
+      ${d.rebate.guard.enabled ? `
+        <div class="form-row"><div>跳过高返门槛<div class="help">满足任一条件即触发</div></div><div>
+          单笔实付满 ¥ <input type="number" min="0" value="${d.rebate.guard.payThreshold ?? ''}" data-c="rebate.guard.payThreshold" style="width:90px">
+          <b> 或 </b>
+          佣金满 ¥ <input type="number" min="0" value="${d.rebate.guard.commThreshold ?? ''}" data-c="rebate.guard.commThreshold" style="width:90px">
+          时，直接回落按最高单数默认等级（${esc(d.levels[d.levels.length-1].name)}）对应佣金档计算
+        </div></div>
+        <div class="form-row"><div>高返单笔封顶</div><div>新手高返档自身返利最多 ¥ <input type="number" min="0" value="${d.rebate.guard.capAmount ?? ''}" data-c="rebate.guard.capAmount" style="width:90px"></div></div>` : '<p style="color:var(--sub)">已关闭高客单保护。</p>'}`;
+    if (sub === 'wait') inner = `
+      <table class="tier-table" style="width:auto"><thead><tr><th>下单人预计返利从（含）</th><th>到（不含）</th><th>确认收货后等待天数</th><th></th></tr></thead><tbody>
+        ${d.rebate.tiers.map((t, i) => `<tr><td>¥ <input type="number" step="0.01" value="${t.min}" data-c="rebate.tiers.${i}.min"></td>
+          <td>${t.max == null ? '不限' : `¥ <input type="number" step="0.01" value="${t.max}" data-c="rebate.tiers.${i}.max">`}</td>
+          <td><input type="number" min="0" value="${t.days}" data-c="rebate.tiers.${i}.days"> 天</td>
+          <td>${d.rebate.tiers.length > 1 && i < d.rebate.tiers.length - 1 ? `<button class="link danger" data-act="deltier" data-i="${i}">删除</button>` : ''}</td></tr>`).join('')}
+      </tbody></table>
+      <button class="link" data-act="addtier" style="margin-top:8px">＋ 加一档</button>`;
+    body = `<div class="subtabs">${Object.entries(rsubs).map(([k, v]) => `<button type="button" class="${sub === k ? 'on' : ''}" data-act="rsub" data-v="${k}">${v}</button>`).join('')}</div>${inner}`;
+  }
+
+  if (tab === 'special') {
+    const ssubs = { items:`指定抖音商品 (${d.special.items.length})`, groups:`用户分组 (${d.special.groups.length})`, users:`指定用户 (${d.special.users.length})` };
+    const sub = S.sSub;
+    let inner = '';
+    if (sub === 'items') inner = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="color:var(--sub)">指定商品通过抖音口令/链接解析锁定，均配置「自身% + 好友%」双比例。</span>
+        <button class="primary" data-act="open-add-item">＋ 添加抖音商品</button>
+      </div>
+      <table class="tier-table"><thead><tr><th>抖音商品（已解析锁定）</th><th>自身 %</th><th>好友(上级) %</th><th>平台 %</th><th>有效期</th><th>状态</th><th></th></tr></thead><tbody>
+        ${d.special.items.map((it, i) => {
+          const p = 100 - (Number(it.selfRatio)||0) - (Number(it.friendRatio)||0);
+          return `<tr><td><span class="plat">抖音</span><b>${esc(it.title)}</b><small>ID: ${esc(it.itemId)}${it.price != null ? ` · 券后 ${yuan(it.price)}` : ''}${it.commission != null ? ` · 佣金 ${yuan(it.commission)}` : ''}</small></td>
+            <td><input type="number" min="0" max="100" value="${it.selfRatio}" data-c="special.items.${i}.selfRatio"> %</td>
+            <td><input type="number" min="0" max="100" value="${it.friendRatio}" data-c="special.items.${i}.friendRatio"> %</td>
+            <td><b class="${p < 0 ? 'minus' : 'plus'}">${p}%</b></td>
+            <td><input type="date" value="${esc(it.start||'')}" data-c="special.items.${i}.start" style="width:124px"> 至 <input type="date" value="${esc(it.end||'')}" data-c="special.items.${i}.end" style="width:124px"></td>
+            <td><label class="switch"><input type="checkbox" ${it.enabled?'checked':''} data-c="special.items.${i}.enabled"> ${it.enabled ? pill('生效中','good') : pill('停用','')}</label></td>
+            <td><button class="link danger" data-act="delitem" data-i="${i}">删除</button></td></tr>`;
+        }).join('')}
+      </tbody></table>`;
+    if (sub === 'groups') inner = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="color:var(--sub)">每人最多只能属于 1 个分组；分组同时配置「自身% + 好友%」双比例。</span>
+        <button class="primary" data-act="open-add-group">＋ 新建分组</button>
+      </div>
+      <table class="tier-table"><thead><tr><th>分组名称</th><th>成员</th><th>自身 %</th><th>好友(上级) %</th><th>平台 %</th><th>状态</th><th>操作</th></tr></thead><tbody>
+        ${d.special.groups.map((g, i) => {
+          const p = 100 - (Number(g.selfRatio)||0) - (Number(g.friendRatio)||0);
+          return `<tr><td><b>${esc(g.name)}</b><small>${esc(g.desc)}</small></td>
+            <td>${g.members.length} 人<small>${g.members.map(m => esc(uname(m))).join('、') || '暂无'}</small></td>
+            <td><input type="number" min="0" max="100" value="${g.selfRatio}" data-c="special.groups.${i}.selfRatio"> %</td>
+            <td><input type="number" min="0" max="100" value="${g.friendRatio}" data-c="special.groups.${i}.friendRatio"> %</td>
+            <td><b class="${p < 0 ? 'minus' : 'plus'}">${p}%</b></td>
+            <td><label class="switch"><input type="checkbox" ${g.enabled?'checked':''} data-c="special.groups.${i}.enabled"> ${g.enabled ? pill('生效中','good') : pill('停用','')}</label></td>
+            <td><button class="link" data-act="edit-group-members" data-i="${i}">管理成员</button><button class="link danger" data-act="delgroup" data-i="${i}">删除</button></td></tr>`;
+        }).join('')}
+      </tbody></table>`;
+    if (sub === 'users') inner = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="color:var(--sub)">最高优先级；针对特定用户单独配置「自身% + 好友%」。</span>
+        <button class="primary" data-act="open-add-user">＋ 添加指定用户</button>
+      </div>
+      <table class="tier-table"><thead><tr><th>用户（已锁定）</th><th>备注</th><th>自身 %</th><th>好友(上级) %</th><th>平台 %</th><th>状态</th><th></th></tr></thead><tbody>
+        ${d.special.users.map((su, i) => {
+          const p = 100 - (Number(su.selfRatio)||0) - (Number(su.friendRatio)||0);
+          return `<tr><td><button class="user-link-btn" data-act="user" data-id="${su.uid}">${esc(uname(su.uid))}</button><small>${su.uid}</small></td>
+            <td><input type="text" value="${esc(su.note)}" data-c="special.users.${i}.note" style="width:180px"></td>
+            <td><input type="number" min="0" max="100" value="${su.selfRatio}" data-c="special.users.${i}.selfRatio"> %</td>
+            <td><input type="number" min="0" max="100" value="${su.friendRatio}" data-c="special.users.${i}.friendRatio"> %</td>
+            <td><b class="${p < 0 ? 'minus' : 'plus'}">${p}%</b></td>
+            <td><label class="switch"><input type="checkbox" ${su.enabled?'checked':''} data-c="special.users.${i}.enabled"> ${su.enabled ? pill('生效中','good') : pill('停用','')}</label></td>
+            <td><button class="link danger" data-act="deluser" data-i="${i}">删除</button></td></tr>`;
+        }).join('')}
+      </tbody></table>`;
+    body = `<div class="notice info">命中优先级：<b>指定用户 ＞ 用户分组 ＞ 指定商品 ＞ 用户等级佣金矩阵</b>（命中即停）。</div>
+      <div class="subtabs">${Object.entries(ssubs).map(([k, v]) => `<button type="button" class="${sub === k ? 'on' : ''}" data-act="ssub" data-v="${k}">${v}</button>`).join('')}</div>${inner}`;
+  }
+
+  if (tab === 'sim') {
+    const res = simulateRule(d, S.sim);
+    body = `
+    <div class="notice info">按当前草稿实时试算纯抖音三层分佣（下单人自身返利 + 上级好友返利 + 平台净收益 = 100%）。</div>
+    <div class="grid g2" style="align-items:start">
+      <div>
+        <div class="form-row" style="align-items:start"><div>下单用户</div><div>
+          <input type="text" placeholder="邀请码 / 手机号 / 用户 ID" value="${esc(S.sim.uq)}" data-sim="uq" style="width:220px">
+          <div style="font-size:12px;color:var(--sub);margin-top:5px">快捷试填：
+            <button type="button" class="link" data-act="sim-user" data-v="DY9208">小花(0单·大众·有上级)</button>
+            <button type="button" class="link" data-act="sim-user" data-v="DY6087">阿杰(7单·铂金·有上级)</button>
+            <button type="button" class="link" data-act="sim-user" data-v="DY8821">小鹿(直接用户·VIP组)</button>
+            <button type="button" class="link" data-act="sim-user" data-v="DY5255">省钱的猫(指定用户)</button>
+          </div>
+          <div id="sim-user-hint">${simUserHintHtml(res)}</div>
+        </div></div>
+        <div class="form-row" style="align-items:start"><div>抖音商品 ID（选填）</div><div>
+          <input type="text" placeholder="留空不测指定商品" value="${esc(S.sim.itemId)}" data-sim="itemId" style="width:220px">
+          <div style="font-size:12px;color:var(--sub);margin-top:4px">试填：<button type="button" class="link" data-act="sim-item" data-v="3689120445">珀莱雅(生效)</button><button type="button" class="link" data-act="sim-item" data-v="">清空</button></div>
+        </div></div>
+        <div class="form-row"><div>订单实付金额</div><div>¥ <input type="number" min="0" step="0.01" value="${esc(S.sim.pay)}" data-sim="pay" style="width:110px"></div></div>
+        <div class="form-row"><div>抖音联盟总佣金</div><div>¥ <input type="number" min="0" step="0.01" value="${esc(S.sim.comm)}" data-sim="comm" style="width:110px"></div></div>
+      </div>
+      <div id="sim-result-box" class="parse-box" style="margin:0;padding:15px">${simResultHtml(res)}</div>
+    </div>`;
+  }
+
+  if (tab === 'risk') {
+    const rk = d.risk;
+    body = `
+    <div class="notice info">健康分双向换算公式：<b>账号健康分 = max(0, 100 − 累计风险分)</b>。各规则基于滑动时间窗实时统计，窗口期过后自动滚落恢复。</div>
+    <div class="section-title" style="margin-top:4px">一、风险等级区间与提现处置策略</div>
+    <div class="grid g3" style="margin-bottom:16px">
+      <div class="card" style="background:var(--good-soft);border-color:#c6e6d3">
+        <b>低风险（直接通过）</b>
+        <div style="margin-top:6px">健康分 ≥ <input type="number" min="1" max="100" value="${rk.lowMinHealth}" data-c="risk.lowMinHealth" style="width:62px"> 分（风险分 0--${100 - rk.lowMinHealth}）</div>
+        <small style="display:block;color:var(--good);margin-top:4px">单笔 ＜ 人工审核起点时自动打款；超上限转人工审</small>
+      </div>
+      <div class="card" style="background:var(--warn-soft);border-color:#f2d8ae">
+        <b>中风险（强制人工审）</b>
+        <div style="margin-top:6px">健康分 ${rk.highMaxHealth + 1} -- <input type="number" min="1" max="99" value="${rk.medMaxHealth}" data-c="risk.medMaxHealth" style="width:62px"> 分</div>
+        <small style="display:block;color:var(--warn);margin-top:4px">无视金额大小，强制进入人工审核并标明风险项</small>
+      </div>
+      <div class="card" style="background:var(--bad-soft);border-color:#f1c2be">
+        <b>高风险（高危拦截/复核）</b>
+        <div style="margin-top:6px">健康分 ≤ <input type="number" min="0" max="98" value="${rk.highMaxHealth}" data-c="risk.highMaxHealth" style="width:62px"> 分（风险分 ≥ ${100 - rk.highMaxHealth}）</div>
+        <div style="margin-top:6px">处置方式：<select data-c="risk.highAction"><option ${rk.highAction==='人工高危复核'?'selected':''}>人工高危复核</option><option ${rk.highAction==='自动拦截禁止提现'?'selected':''}>自动拦截禁止提现</option></select></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div class="section-title" style="margin:0">二、风险动作与计分规则配置</div>
+      <button type="button" class="primary" data-act="add-risk-rule">＋ 新增风控规则</button>
+    </div>
+    <table class="tier-table"><thead><tr><th>风险动作</th><th>统计时间窗</th><th>最小样本基数 <span class="tip-badge" title="统计窗口内订单/事件总数达到此门槛才启用该条规则，避免新用户 1 单退货就 100% 退单率被误杀">?</span></th><th>触发阈值</th><th>风险分值</th><th>处理方式</th><th>状态</th><th></th></tr></thead><tbody>
+      ${rk.rules.map((r, i) => `<tr>
+        <td><input type="text" value="${esc(r.action)}" data-c="risk.rules.${i}.action" style="width:185px"></td>
+        <td><select data-c="risk.rules.${i}.window">${['近 7 天','近 30 天','累计'].map(w => `<option ${r.window===w?'selected':''}>${w}</option>`).join('')}</select></td>
+        <td>≥ <input type="number" min="1" value="${r.minSample}" data-c="risk.rules.${i}.minSample" style="width:54px"></td>
+        <td>${esc(r.op)} <input type="number" min="1" value="${r.threshold}" data-c="risk.rules.${i}.threshold" style="width:58px"> ${esc(r.unit)}</td>
+        <td>+<input type="number" min="0" max="100" value="${r.score}" data-c="risk.rules.${i}.score" style="width:58px"> 分</td>
+        <td><select data-c="risk.rules.${i}.mode"><option ${r.mode==='累计风险分'?'selected':''}>累计风险分</option><option ${r.mode==='仅提示'?'selected':''}>仅提示</option></select></td>
+        <td><label class="switch"><input type="checkbox" ${r.enabled?'checked':''} data-c="risk.rules.${i}.enabled"> ${r.enabled ? pill('启用','good') : pill('停用','')}</label></td>
+        <td><button class="link danger" data-act="del-risk-rule" data-i="${i}">删除</button></td>
+      </tr>`).join('')}
+    </tbody></table>
+    <div class="parse-box" style="margin-top:12px;margin-bottom:0;font-size:12px;color:var(--sub)">
+      <b style="color:var(--ink)">什么是「最小样本基数」？</b>防新客误伤的起评门槛 -- 例如「近 7 天退款维权占比 ≥ 30%」若基数设为 <b>3</b>，则仅对近 7 天总订单 ≥ 3 单的用户生效；新用户总共只下 1 单刚好退货（占比 100%）会跳过不扣分。按次数触发的规则（如违规 ≥ 1 单）基数设 1 即立即生效。
+    </div>`;
+  }
+
+  if (tab === 'withdraw') {
+    body = `
+    <div class="section-title" style="margin-top:0">基础提现规则</div>
+    <div class="form-row"><div>单笔最低 / 最高</div><div>¥ <input type="number" value="${d.withdraw.min}" data-c="withdraw.min"> 至 ¥ <input type="number" value="${d.withdraw.max}" data-c="withdraw.max"></div></div>
+    <div class="form-row"><div>每天最多次数</div><div><input type="number" min="1" value="${d.withdraw.perDay}" data-c="withdraw.perDay"> 次 <span class="help">按北京时间自然日</span></div></div>
+    <div class="form-row"><div>提现手续费</div><div><input type="number" min="0" step="0.01" value="${d.withdraw.fee}" data-c="withdraw.fee"> % <span class="help">设为 0 时小程序端隐藏手续费字段</span></div></div>
+    <div class="form-row"><div>低风险人工审核起点</div><div>¥ <input type="number" value="${d.withdraw.manualFrom}" data-c="withdraw.manualFrom"> <span class="help">低风险用户低于此金额自动打款；中/高风险无视此门槛</span></div></div>
+    <div class="section-title">满额提现奖励 & 邀请拉新奖励（预留）</div>
+    <div class="form-row"><div>满额提现奖励</div><div><label class="switch"><input type="checkbox" ${d.reward.enabled?'checked':''} data-c="reward.enabled"> 启用满额提现奖励（每人每日 <input type="number" min="1" value="${d.reward.perDay}" data-c="reward.perDay" style="width:56px"> 次）</label>
+      <div style="margin-top:8px">${d.reward.tiers.map((t, i) => `<span style="margin-right:12px">满 ¥<input type="number" value="${t.need}" data-c="reward.tiers.${i}.need" style="width:68px"> 奖 ¥<input type="number" value="${t.give}" data-c="reward.tiers.${i}.give" style="width:64px"></span>`).join('')}</div>
+    </div></div>
+    <div class="form-row"><div>邀请拉新固定奖励<div class="help">首版默认关闭隐藏</div></div><div><label class="switch"><input type="checkbox" ${d.reward.inviteCashEnabled?'checked':''} data-c="reward.inviteCashEnabled"> 开启拉新现金奖励（开启后邀请页露出「邀请赚现金」，每人 ¥ <input type="number" min="0" step="0.1" value="${d.reward.inviteCashAmt}" data-c="reward.inviteCashAmt" style="width:64px">）</label></div></div>`;
+  }
+
+  if (tab === 'templates') {
+    const cur = d.templates.find(t => t.id === S.activeTplId) || d.templates[0];
+    const ci = d.templates.indexOf(cur);
+    const sampleMap = { '{商品名}':'意式挂耳黑咖啡 20 袋', '{券后价}': cur.id === 1 ? '¥39.90' : '¥229.00', '{预计返利}': cur.id === 1 ? '¥2.40' : '¥18.60', '{普通返利}':'¥4.20', '{高佣返利}':'¥12.60', '{多返金额}':'¥8.40', '{商品数量}':'3', '{最高返利}':'¥18.60', '{订单号}':'DY2026121700181', '{等待天数}':'15', '{预计结算时间}':'2027-01-01 14:20', '{认领有效期天}':String(d.replyMeta.claimValidDays), '{剩余次数}':'8', '{订单笔数}':'2', '{预计返利总额}':'¥15.20', '{到账金额}':'+¥18.60' };
+    let preview = cur.body;
+    Object.entries(sampleMap).forEach(([k, v]) => { preview = preview.split(k).join(v); });
+    body = `
+    <div class="parse-box" style="margin-top:0;display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+      <label>推荐触发词：<input type="text" value="${esc(d.replyMeta.recKeywords)}" data-c="replyMeta.recKeywords" style="width:170px"></label>
+      <label>订单认领有效期：<input type="number" min="1" value="${d.replyMeta.claimValidDays}" data-c="replyMeta.claimValidDays" style="width:58px"> 天内</label>
+      <label>每日认领上限：<input type="number" min="1" value="${d.replyMeta.claimDailyLimit}" data-c="replyMeta.claimDailyLimit" style="width:58px"> 次</label>
+      <span style="font-size:12px;color:var(--sub)">说明：高低佣按抖音接口高佣商品库 / 普通商品库命中结果自动判定并展示，无需后台配置阈值</span>
+    </div>
+    <div class="tpl-split">
+      <div class="tpl-list">
+        ${d.templates.map(t => `<div class="tpl-item ${t.id === cur.id ? 'active' : ''}" data-act="pick-tpl" data-id="${t.id}">
+          <div><div class="t-name">${esc(t.name)}</div><div class="t-meta">${esc(t.channel)}</div></div>
+          ${t.enabled ? pill('开','good') : pill('关','')}
+        </div>`).join('')}
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+          <div><b style="font-size:15px">${esc(cur.name)}</b> <small style="color:var(--sub);margin-left:6px">${esc(cur.trigger)}</small></div>
+          <div style="display:flex;gap:12px">
+            <label class="switch"><input type="checkbox" ${cur.showServiceBtn?'checked':''} data-c="templates.${ci}.showServiceBtn"> 附「联系客服」按钮</label>
+            <label class="switch"><input type="checkbox" ${cur.enabled?'checked':''} data-c="templates.${ci}.enabled"> 启用该模板</label>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--sub);margin-bottom:8px">触达渠道：${pill(cur.channel, cur.channel.includes('订阅') ? 'info' : '')}</div>
+        <div style="margin-bottom:6px;font-size:12px;color:var(--sub)">点击插入可用变量：${cur.vars.map(v => `<span class="var-chip" data-act="insert-var" data-v="${esc(v)}">${esc(v)}</span>`).join('')}</div>
+        <textarea id="tpl-editor-box" data-c="templates.${ci}.body" style="width:100%;min-height:92px">${esc(cur.body)}</textarea>
+        <div class="preview-bubble">
+          <div style="font-size:11.5px;color:var(--sub);margin-bottom:6px">小程序喵酱气泡实时预览（无序号标签，所见即所得）：</div>
+          <div class="preview-bubble-card"><b>${esc(cur.name)}</b>\n${esc(preview)}${cur.showServiceBtn ? '\n\n[ 联系客服 ]' : ''}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if (tab === 'logs') body = table(['版本','时间','操作人','模块','变更内容','修改原因'], configLogs.map(l => [`v${l.v}`, l.time, l.who, l.part, `<span class="wrap" style="display:block;max-width:340px">${esc(l.change)}</span>`, esc(l.reason)]));
+
+  const dirty = JSON.stringify(d) !== JSON.stringify(config);
+  return `
+  <div class="head"><div><h1>${meta.title}（v${config.version}）</h1><p>${meta.desc}所有修改仅对保存后的新数据生效。</p></div></div>
+  <div class="card">${body}</div>
+  ${tab !== 'logs' && tab !== 'sim' ? `<div style="display:flex;gap:8px;align-items:center;margin-top:12px">
+    <button class="primary" data-act="save" ${dirty ? '' : 'disabled'}>保存修改</button>
+    <button data-act="discard" ${dirty ? '' : 'disabled'}>放弃修改</button>
+    ${S.cfgErr ? `<span class="err">${esc(S.cfgErr)}</span>` : dirty ? '<span style="color:var(--warn);font-size:12px">参数配置存在未保存的草稿修改</span>' : ''}
+  </div>` : ''}`;
+}
+Object.keys(CFG_PAGES).forEach(k => { pages[k] = () => renderConfigPage(k); });
+
+/* ========== 全局统一右侧用户详情抽屉（图 1 上方矩阵 + 黑名单事件 + 图 2 下方多 Tab） ========== */
+function unifiedUserDrawer(u) {
+  if (!u) return '';
+  const w = S.udWdId ? withdrawals.find(x => x.id === S.udWdId) : null;
+  const h = calcUserHealth(u);
+  const inv = u.inviterId ? getUser(u.inviterId) : null;
+  const grpObj = config.special.groups.find(g => g.enabled && g.members.includes(u.id));
+  const grp = grpObj ? grpObj.name : '默认分组';
+  const lvName = levelNameOf(u);
+  const lvShort = lvName.charAt(0);
+  const myOrders = orders.filter(o => o.uid === u.id);
+  const myWds = withdrawals.filter(x => x.uid === u.id);
+  const myLedger = ledger.filter(l => l.uid === u.id);
+  const myRewards = myLedger.filter(l => l.type === '提现奖励');
+  const myFriends = users.filter(x => x.inviterId === u.id);
+
+  const tab = S.udTab || 'orders';
+  const ordSt = S.udOrderStatus || '全部';
+  const showOrders = myOrders.filter(o => (ordSt === '全部' || o.status === ordSt) && (!S.udPenaltyOnly || o.status === '已失效'));
+  const sumComm = myOrders.filter(o => o.status !== '已失效').reduce((s, o) => s + o.commission, 0);
+  const sumReb = myOrders.filter(o => o.status !== '已失效').reduce((s, o) => s + (o.rebate || 0), 0);
+  const sumParent = myOrders.filter(o => o.status !== '已失效').reduce((s, o) => s + (o.parentRebate || 0), 0);
+  const sumProfit = +(sumComm - sumReb - sumParent).toFixed(2);
+  const pendingOrdCnt = myOrders.filter(o => o.status === '已付款' || o.status === '已收货').length;
+  const waitingAmt = myOrders.filter(o => o.status === '已收货').reduce((s, o) => s + (o.rebate || 0), 0);
+
+  let tabBody = '';
+  if (tab === 'orders') {
+    tabBody = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          ${['全部','已付款','已收货','已结算','已失效'].map(s => `<button type="button" class="${ordSt === s ? 'primary' : ''}" style="min-height:26px;padding:2px 9px;font-size:12px" data-act="ud-order-status" data-v="${s}">${s}</button>`).join('')}
+        </div>
+        <label class="switch" style="margin:0;font-size:12px"><input type="checkbox" ${S.udPenaltyOnly ? 'checked' : ''} data-act="ud-penalty-toggle"> 仅看处罚/维权失效单</label>
+      </div>
+      <div class="stat-chips">
+        <span class="stat-chip orange">总佣金：${yuan(sumComm)}</span>
+        <span class="stat-chip rose">返利总金额：${yuan(sumReb)}</span>
+        <span class="stat-chip green">总利润：${yuan(sumProfit)}</span>
+        <span class="stat-chip amber">待结算余额：${yuan(u.pending)}</span>
+        <span class="stat-chip purple">待结算订单：${pendingOrdCnt}</span>
+        <span class="stat-chip blue">等待中金额：${yuan(waitingAmt)}</span>
+        <span class="stat-chip purple">累计提现：${yuan(u.withdrawn)}</span>
+      </div>
+      ${table(['订单号','商品','状态 / 失效原因','返利拆解（实付/佣金/返利/上级/平台）','时间（下单/收货/结算）','操作'], showOrders.map(o => {
+        const shortT = t => (t || '—').replace(/^202[67]-/, '').replace(/^预计 202[67]-/, '预计 ');
+        const platNet = o.status === '已失效' ? 0 : (o.linked ? +(o.commission - (o.rebate || 0) - (o.parentRebate || 0)).toFixed(2) : o.commission);
+        const statusCell = pill(o.status, orderPill(o.status))
+          + (o.invalidType ? ` ${pill(o.invalidType, o.invalidType === '违规订单' ? 'bad' : 'warn')}` : '')
+          + (o.invalidReason ? `<small style="color:var(--bad);white-space:normal;max-width:176px">${esc(o.invalidReason)}</small>` : '');
+        const moneyCell = `<div class="money-stack">
+          <div><span>实付 </span><b>${yuan(o.pay)}</b></div>
+          <div><span>佣金 </span><b>${yuan(o.commission)}</b></div>
+          <div><span>返利 </span><b>${o.rebate == null ? '—' : yuan(o.rebate)}</b></div>
+          <div><span>上级 </span><b>${o.parentRebate == null ? '—' : yuan(o.parentRebate)}</b></div>
+          <div style="grid-column:span 2"><span>平台收益 </span><b class="${platNet > 0 ? 'plus' : ''}">${yuan(platNet)}</b></div>
+        </div>`;
+        const timeCell = `<div class="time-stack"><div><span>下单</span>${shortT(o.created)}</div><div><span>收货</span>${shortT(o.received)}</div><div><span>结算</span>${shortT(o.settle)}</div></div>`;
+        const canSettle = o.linked && (o.status === '已收货' || o.status === '已付款');
+        return [
+          `<b>${o.id}</b>${o.claimed ? ' ' + pill('认领', 'info') : ''}<small><span class="plat">${o.plat}</span>${shortT(o.created)}</small>`,
+          `<span class="wrap" style="display:block;min-width:175px;max-width:250px" title="${esc(o.title)}">${esc(o.title)}</span>`,
+          statusCell, moneyCell, timeCell,
+          `<button class="link" data-act="order" data-id="${o.id}">详情</button>${canSettle ? `<button class="link" data-act="open-settle-sub" data-id="${o.id}">结算</button>` : ''}`
+        ];
+      }), '当前筛选下暂无抖音订单记录', true)}`;
+  } else if (tab === 'withdraws') {
+    tabBody = table(['申请单号','申请时间','提现金额','到账金额','奖励','审核方式','审核人','状态 / 说明'], myWds.map(x => [
+      x.id, x.time, `<span class="num">${yuan(x.amount)}</span>`, `<span class="num">${yuan(x.amount - x.fee)}</span>`,
+      x.reward ? yuan(x.reward) : '—', x.mode, x.reviewer || '—',
+      pill(x.stage, stagePill(x.stage)) + (x.note ? `<small style="white-space:normal;max-width:200px">${esc(x.note)}</small>` : '')
+    ]), '暂无历史提现记录');
+  } else if (tab === 'ledger') {
+    const lTypes = ['全部','返利到账','好友返利到账','提现申请','提现成功','提现奖励','自动扣回','好友返利扣回'];
+    const lt = S.udLedgerType || '全部';
+    const showLedger = myLedger.filter(l => lt === '全部' || l.type === lt);
+    tabBody = `
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px">
+        ${lTypes.map(s => `<button type="button" class="${lt === s ? 'primary' : ''}" style="min-height:25px;padding:2px 8px;font-size:11.5px" data-act="ud-ledger-type" data-v="${s}">${s}</button>`).join('')}
+      </div>
+      ${table(['时间','类型','余额变化','欠款变化','关联抖音订单'], showLedger.map(l => [
+        l.time, l.type.includes('好友') ? pill(l.type, 'warn') : l.type,
+        `<span class="num ${l.bal>0?'plus':l.bal<0?'minus':''}">${signed(l.bal)}</span>`,
+        l.owed ? `<span class="num ${l.owed>0?'minus':'plus'}">${l.owed>0?'+':'−'}${yuan(Math.abs(l.owed))}</span>` : '—',
+        l.ref ? `<span class="plat">抖音</span>${l.ref}<small>${esc(l.title||'')}</small>` : '—'
+      ]), '暂无余额变动明细')}`;
+  } else if (tab === 'rewards') {
+    tabBody = table(['时间','奖励类型','到账金额','说明'], myRewards.map(r => [r.time, r.type, `<span class="num plus">${signed(r.bal)}</span>`, '满额提现达标奖励']), '暂无营销奖励记录');
+  } else if (tab === 'friends') {
+    tabBody = table(['好友昵称（点击切换）','用户 ID / 手机','注册日期','累计订单','贡献好友返利','风控状态'], myFriends.map(f => {
+      const fh = calcUserHealth(f);
+      return [`<button class="user-link-btn" data-act="ud-jump-user" data-id="${f.id}">${esc(f.name)}</button>`, `${f.id} · ${f.phone}`, f.joined, `<span class="num">${f.orders} 单</span>`, `<span class="num plus">${yuan(f.selfRebate * 0.15)}</span>`, pill(fh.level, fh.cls)];
+    }), '该用户暂无已绑定下级好友');
+  }
+
+  const backBtn = S.udHistory.length
+    ? `<button type="button" style="min-height:26px;padding:2px 8px;font-size:12px" data-act="ud-back">← 返回上一用户</button>`
+    : (S.udBackOrderId ? `<button type="button" style="min-height:26px;padding:2px 8px;font-size:12px" data-act="ud-back-order" data-id="${S.udBackOrderId}">← 返回订单详情</button>` : '');
+
+  const titlePrefix = w
+    ? (w.stage === '待审核' ? `提现审核 · ${w.id}` : `提现详情 · ${w.id}`)
+    : `用户信息 · ${esc(u.name)}（${u.id}）`;
+
+  const fillCol = h.cls === 'good' ? '#1f6b43' : h.cls === 'warn' ? '#d9861c' : '#c24b3d';
+  const totalReb = +(u.selfRebate + u.friendRebate).toFixed(2);
+
+  let topBarHtml = '';
+  let footHtml = '';
+  let hideHeadClose = false;
+  if (w && w.stage === '待审核') {
+    hideHeadClose = true;
+    topBarHtml = `
+      <div class="drawer-audit-top">
+        <div class="drawer-audit-row" style="font-size:12.5px">
+          <div>
+            <b>本次审核提现（${w.id}）</b> · 提现 <b style="color:var(--primary)">${yuan(w.amount)}</b>（到账 <b class="plus">${yuan(w.amount - w.fee)}</b>${w.reward ? ` · 满额奖 ${yuan(w.reward)}` : ''}）· 支付宝：<b>${esc(u.alipay)}</b> · 申请：${w.time}
+            ${h.level === '高风险' ? ' ' + pill('⚠ 高风险账号 · 请谨慎复核', 'bad') : ''}
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-shrink:0">
+            <button class="primary" data-act="do-audit-approve" data-id="${w.id}">通过</button>
+            <button class="primary danger" data-act="do-audit-reject" data-id="${w.id}">驳回</button>
+            <button data-act="close">关闭</button>
+          </div>
+        </div>
+        <div class="drawer-audit-row">
+          <input id="audit-reject-reason" type="text" placeholder="驳回理由（点击上方「驳回」时必填，通过可留空）" style="flex:1;min-width:260px;background:#fff">
+        </div>
+        <div class="err" id="audit-err" style="margin:0"></div>
+      </div>`;
+  } else if (w) {
+    hideHeadClose = true;
+    topBarHtml = `
+      <div class="drawer-audit-top done">
+        <div class="drawer-audit-row" style="font-size:12.5px">
+          <div>
+            <b>提现单 ${w.id}</b> · 提现 <b>${yuan(w.amount)}</b>（到账 <b class="plus">${yuan(w.amount - w.fee)}</b>${w.reward ? ` · 满额奖 ${yuan(w.reward)}` : ''}）· 支付宝：<b>${esc(u.alipay)}</b> · 状态：${pill(w.stage, stagePill(w.stage))} · 审核人：${esc(w.reviewer || '—')}${w.note ? ' · ' + esc(w.note) : ''}
+          </div>
+          <button data-act="close">关闭</button>
+        </div>
+      </div>`;
+  } else {
+    footHtml = `<div style="flex:1;font-size:12px;color:var(--sub)">支付宝：<b>${esc(u.alipay)}</b> · 累计返利 <b class="plus">${yuan(totalReb)}</b>（个人 ${yuan(u.selfRebate)} / 好友 ${yuan(u.friendRebate)}）${u.owed ? ` · <b class="minus">欠款 ${yuan(u.owed)}</b>` : ''}</div><button data-act="close">关闭</button>`;
+  }
+
+  return drawer(`${backBtn}<span>${titlePrefix}</span>`, `
+    <div class="od-hero">
+      <div class="od-hero-top" style="align-items:center">
+        <div style="display:flex;align-items:center;gap:12px;min-width:0">
+          <div class="audit-av-circle" style="width:42px;height:42px;font-size:16px;flex-shrink:0">${esc(u.name.charAt(0))}</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span class="od-id">${esc(u.name)}</span>
+              ${pill(u.userType, u.userType === '好友用户' ? 'warn' : 'info')}
+              <span class="lvl-badge-chip">${esc(lvName)}</span>
+              ${pill(h.level, h.cls)}
+              ${u.blacklisted ? pill('黑名单生效中', 'dark') : ''}
+            </div>
+            <div style="font-size:12px;color:var(--sub);margin-top:3px">用户 ID：${u.id} · 邀请码：${u.inviteCode} · 注册日期：${u.joined}</div>
+          </div>
+        </div>
+        <button class="${u.blacklisted ? '' : 'danger'}" data-act="toggle-bl" data-id="${u.id}">${u.blacklisted ? '移出黑名单' : '加入黑名单'}</button>
+      </div>
+    </div>
+
+    ${u.blacklisted ? `<div class="notice bad" style="margin-bottom:12px"><b>黑名单生效中</b>：${esc(u.blacklistReason || '人工加黑拦截')}</div>` : ''}
+
+    <div class="section-title" style="margin-top:0">账户资金与返利概况</div>
+    <div class="od-money-grid">
+      <div class="od-mcard"><div class="k">可提现</div><div class="v" style="color:var(--primary)">${yuan(u.balance)}</div><div class="s">可用余额</div></div>
+      <div class="od-mcard"><div class="k">审核中</div><div class="v">${yuan(u.reviewing)}</div><div class="s">${w ? `本次申请 ${yuan(w.amount)}` : '提现冻结'}</div></div>
+      <div class="od-mcard"><div class="k">待结算</div><div class="v warn-txt">${yuan(u.pending)}</div><div class="s">待收货/等待期</div></div>
+      <div class="od-mcard"><div class="k">待抵扣欠款</div><div class="v ${u.owed ? 'minus' : ''}">${yuan(u.owed)}</div><div class="s">${u.owed ? '优先自动抵扣' : '无欠款'}</div></div>
+      <div class="od-mcard"><div class="k">累计提现</div><div class="v plus">${yuan(u.withdrawn)}</div><div class="s">已成功打款</div></div>
+    </div>
+    <div class="parse-box" style="margin:0 0 12px;font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <span><b>累计返利：</b><b class="plus">${yuan(totalReb)}</b>（个人返利 <b>${yuan(u.selfRebate)}</b> · 好友返利 <b>${yuan(u.friendRebate)}</b>）</span>
+      <span><b>累计订单：</b>${u.orders} 单 · <b>好友数：</b>${u.friendCount} 人</span>
+    </div>
+
+    <div class="od-two-col" style="margin-top:0;margin-bottom:14px">
+      <div class="od-panel">
+        <div class="od-panel-title">基础与归属信息</div>
+        <div class="od-row"><span class="ok">手机号</span><span class="ov">${u.phone}</span></div>
+        <div class="od-row"><span class="ok">支付宝</span><span class="ov">${u.alipay === '未绑定' ? pill('未绑定', '') : esc(u.alipay)}</span></div>
+        <div class="od-row"><span class="ok">邀请人</span><span class="ov">${inv ? `<button class="user-link-btn" data-act="ud-jump-user" data-id="${inv.id}">${esc(inv.name)}（${inv.id}）</button>` : '<span style="color:var(--sub)">无（直接用户）</span>'}</span></div>
+        <div class="od-row"><span class="ok">所属分组</span><span class="ov">${grpObj ? pill(grpObj.name, 'info') : '<span style="color:var(--sub)">未分组</span>'}</span></div>
+        <div class="od-row"><span class="ok">用户等级</span><span class="ov"><span class="lvl-badge-chip">${esc(lvName)}</span> <small style="color:var(--sub);margin-left:4px">累计 ${u.orders} 单</small></span></div>
+      </div>
+
+      <div class="od-panel">
+        <div class="od-panel-title" style="display:flex;justify-content:space-between;align-items:center">
+          <span>账号健康分与风控命中</span>
+          <span><b style="font-size:15px;color:${fillCol}">${h.health}</b><small style="color:var(--sub)"> / 100（风险分 ${h.riskScore}）</small></span>
+        </div>
+        <div class="health-bar-track" style="width:100%;margin:0 0 10px"><div class="health-bar-fill" style="width:${h.health}%;background:${fillCol}"></div></div>
+        ${(u.riskHits && u.riskHits.length) ? `<div style="display:flex;flex-direction:column;gap:6px">${u.riskHits.map(x => `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:12px;padding:5px 8px;border-radius:6px;background:#fafbfd;border:1px solid #eef2f6">
+            <div><b>${esc(x.rule)}</b><div style="font-size:11px;color:var(--sub)">${x.window} · ${esc(x.metric)}</div></div>
+            <div style="text-align:right;flex-shrink:0">${pill(x.mode, x.mode === '仅提示' ? '' : 'warn')}<div class="${x.score ? 'minus' : ''}" style="font-size:11.5px;font-weight:700;margin-top:2px">${x.score ? '−' + x.score + ' 分' : '0 分'}</div></div>
+          </div>`).join('')}</div>` : '<div style="text-align:center;color:var(--sub);font-size:12px;padding:18px 0">近窗口内无异常风险命中</div>'}
+      </div>
+    </div>
+
+    <div class="tabs" style="margin-bottom:10px">
+      ${[['orders',`订单详情 (${myOrders.length})`],['withdraws',`提现详情 (${myWds.length})`],['ledger',`余额变动明细 (${myLedger.length})`],['rewards',`营销奖励 (${myRewards.length})`],['friends',`好友详情 (${myFriends.length})`]].map(([k, lbl]) =>
+        `<button class="${tab === k ? 'on' : ''}" data-act="ud-tab" data-v="${k}">${lbl}</button>`
+      ).join('')}
+    </div>
+    ${tabBody}`, footHtml, 'user-xl', topBarHtml, hideHeadClose);
+}
+
+/* ========== 优化排版：抖音订单详情右侧抽屉 ========== */
+function orderDrawer(o) {
+  if (!o) return '';
+  const u = getUser(o.uid);
+  const inv = u && u.inviterId ? getUser(u.inviterId) : null;
+  const uh = u ? calcUserHealth(u) : null;
+  const platNet = o.status === '已失效' ? 0 : (o.linked ? +(o.commission - (o.rebate || 0) - (o.parentRebate || 0)).toFixed(2) : o.commission);
+  const commBase = o.commission || 1;
+  const selfPct = o.status === '已失效' ? 0 : Math.round(((o.rebate || 0) / commBase) * 100);
+  const parentPct = o.status === '已失效' ? 0 : Math.round(((o.parentRebate || 0) / commBase) * 100);
+  const platPct = o.status === '已失效' ? 0 : Math.max(0, 100 - selfPct - parentPct);
+  const canSettle = o.linked && (o.status === '已收货' || o.status === '已付款');
+
+  const st2 = o.received && o.received !== '—' ? 'done' : (o.status === '已失效' ? 'bad' : '');
+  const st3 = o.status === '已结算' ? 'done' : (o.status === '已失效' ? 'bad' : (o.status === '已收货' ? 'active' : ''));
+
+  const foot = `${canSettle ? `<button class="primary" data-act="open-settle-sub" data-id="${o.id}">结算控制（等待期 / 立即结算）</button>` : ''}<button data-act="close">关闭</button>`;
+
+  return drawer(`抖音订单详情 · ${o.id}`, `
+    <div class="od-hero">
+      <div class="od-hero-top">
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span class="plat">${o.plat}</span>
+            <span class="od-id">${o.id}</span>
+            ${o.claimed ? pill('粘贴认领','info') : pill('转链归属','')}
+          </div>
+          <div style="font-size:12px;color:var(--sub);margin-top:3px">父订单号：${o.parent} · 计划来源：${esc(o.source || '抖音常规计划')}</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          ${pill(o.status, orderPill(o.status))}
+          ${o.invalidType ? pill(o.invalidType, o.invalidType === '违规订单' ? 'bad' : 'warn') : ''}
+          ${pill(o.riskLevel, riskPill(o.riskLevel))}
+        </div>
+      </div>
+      <div class="od-title">${esc(o.title)}</div>
+    </div>
+
+    ${o.invalidReason ? `<div class="notice bad" style="margin-bottom:12px"><b>${esc(o.invalidType || '订单失效')}</b>：${esc(o.invalidReason)}</div>` : ''}
+
+    <div class="section-title" style="margin-top:0">金额与三层分佣拆解</div>
+    <div class="od-money-grid">
+      <div class="od-mcard"><div class="k">实付金额</div><div class="v">${yuan(o.pay)}</div><div class="s">抖音实付</div></div>
+      <div class="od-mcard"><div class="k">联盟总佣金</div><div class="v">${yuan(o.commission)}</div><div class="s">佣金率 ${pct(o.commission, o.pay)}</div></div>
+      <div class="od-mcard"><div class="k">下单人返利</div><div class="v" style="color:var(--primary)">${o.rebate == null ? '—' : yuan(o.rebate)}</div><div class="s">占佣金 ${selfPct}%</div></div>
+      <div class="od-mcard"><div class="k">上级好友返利</div><div class="v warn-txt">${o.parentRebate == null ? '—' : yuan(o.parentRebate)}</div><div class="s">占佣金 ${parentPct}%</div></div>
+      <div class="od-mcard"><div class="k">平台净收益</div><div class="v ${platNet > 0 ? 'plus' : ''}">${yuan(platNet)}</div><div class="s">留存 ${platPct}%</div></div>
+    </div>
+    ${o.status !== '已失效' ? `
+      <div class="split" style="margin:6px 0 4px">
+        <span style="width:${selfPct}%;background:#2455a4"></span>
+        <span style="width:${parentPct}%;background:#e08e26"></span>
+        <span style="width:${platPct}%;background:#1f6b43"></span>
+      </div>
+      <div class="legend" style="margin-bottom:8px">
+        <span>■ 自身返利 ${selfPct}%</span><span>■ 上级好友 ${parentPct}%</span><span>■ 平台收益 ${platPct}%</span>
+      </div>` : ''}
+    <div class="parse-box" style="margin:0 0 12px;font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+      <span><b>锁定分佣规则：</b>${esc(o.ratioRule)}</span>
+      <span><b>收货等待期：</b>${o.days == null ? '—' : o.days + ' 天'}</span>
+    </div>
+
+    <div class="od-two-col">
+      <div class="od-panel">
+        <div class="od-panel-title">归属与上下级关系</div>
+        <div class="od-row">
+          <span class="ok">下单用户</span>
+          <span class="ov">${u ? `<button class="user-link-btn" data-act="user-from-order" data-id="${u.id}" data-oid="${o.id}">${esc(u.name)}（${u.id}）</button>` : pill('未归属','bad')}</span>
+        </div>
+        ${u ? `<div class="od-row"><span class="ok">用户手机</span><span class="ov">${u.phone}</span></div>` : ''}
+        ${uh ? `<div class="od-row"><span class="ok">账号健康分</span><span class="ov"><b>${uh.health} 分</b> ${pill(uh.level, uh.cls)}</span></div>` : ''}
+        <div class="od-row">
+          <span class="ok">直属上级</span>
+          <span class="ov">${inv ? `<button class="user-link-btn" data-act="user-from-order" data-id="${inv.id}" data-oid="${o.id}">${esc(inv.name)}（${inv.id}）</button>` : '<span style="color:var(--sub)">无（直接用户）</span>'}</span>
+        </div>
+        <div class="od-row">
+          <span class="ok">归属方式</span>
+          <span class="ov">${!o.linked ? '暂未归属（待认领）' : (o.claimed ? '订单号粘贴认领' : '小程序转链追踪')}</span>
+        </div>
+      </div>
+
+      <div class="od-panel">
+        <div class="od-panel-title">订单关键时间轴</div>
+        <div class="od-timeline">
+          <div class="od-tl-step done">
+            <span class="od-tl-dot"></span>
+            <div class="od-tl-k">下单付款</div>
+            <div class="od-tl-v">${o.created}</div>
+          </div>
+          <div class="od-tl-step ${st2}">
+            <span class="od-tl-dot"></span>
+            <div class="od-tl-k">确认收货</div>
+            <div class="od-tl-v">${o.received}</div>
+          </div>
+          <div class="od-tl-step ${st3}">
+            <span class="od-tl-dot"></span>
+            <div class="od-tl-k">${o.status === '已失效' ? '失效终止' : '返利结算'}</div>
+            <div class="od-tl-v">${o.status === '已失效' ? '已失效（不结算）' : o.settle}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">手动结算 / 等待期调整日志</div>
+    ${table(['操作时间','执行动作','操作原因'], (o.manualLogs || []).map(m => [m.time, esc(m.action), esc(m.reason)]), '暂无手动调整记录（按默认规则自动流转）')}`, foot, 'wide');
+}
+
+function settleModal(o, asSub = false) {
+  const isReceived = o.status === '已收货';
+  const u = getUser(o.uid);
+  const inv = u && u.inviterId ? getUser(u.inviterId) : null;
+  const closeAct = asSub ? 'close-sub' : 'close';
+  const fn = asSub ? subModal : modal;
+  return fn(`订单结算控制 · ${o.id}`, `
+    <div class="parse-box" style="margin-top:0">
+      <div><b>${esc(o.title)}</b></div>
+      <div style="font-size:12px;color:var(--sub);margin-top:4px">
+        当前状态：${pill(o.status, orderPill(o.status))} · 原等待天数：<b>${o.days} 天</b><br>
+        下单人返利：<b>${yuan(o.rebate)}</b>${inv ? ` · 上级（${esc(inv.name)}）返利：<b>${yuan(o.parentRebate)}</b>` : ' · 无上级'}
+      </div>
+    </div>
+    ${!isReceived ? '<div class="notice">当前订单尚未确认收货，禁止「立即结算」以防退款坏账；仅支持提前预设/延长收货后的等待天数。</div>' : ''}
+    <label>操作方式
+      <div style="display:flex;gap:14px;margin-top:6px">
+        <label class="switch" style="margin:0"><input type="radio" name="smode" value="wait" checked> 设置等待时间（修改等待天数）</label>
+        <label class="switch" style="margin:0;${!isReceived ? 'opacity:.45' : ''}"><input type="radio" name="smode" value="now" ${!isReceived ? 'disabled' : ''}> 立即结算（上下级同步入账）</label>
+      </div>
+    </label>
+    <label id="sm-days-row">新的确认收货后等待天数（天）
+      <input id="sm-days" type="number" min="0" max="90" value="${o.days}" style="width:100px;display:block;margin-top:4px">
+      <small style="color:var(--sub)">修改后将同步推送「订单等待」提醒给用户</small>
+    </label>
+    <label>操作原因（必填，写入订单日志）<textarea id="sm-reason" placeholder="例如：高风险大额订单延长等待至 45 天观察售后 / 核实无异常提前结算"></textarea></label>
+    <div class="err" id="sm-err"></div>`,
+    `<button data-act="${closeAct}">取消</button><button class="primary" data-act="do-settle" data-id="${o.id}" data-sub="${asSub ? '1' : ''}">确认执行</button>`);
+}
+
+/* ========== 定向返利：商品解析、用户检索、分组详情成员管理 ========== */
+function searchUsersByKeyword(q) {
+  const s = (q || '').trim().toLowerCase();
+  if (!s) return [];
+  return users.filter(u =>
+    u.name.toLowerCase().includes(s) ||
+    u.phone.includes(s) ||
+    u.inviteCode.toLowerCase().includes(s) ||
+    u.id.toLowerCase().includes(s)
+  );
+}
+function parseDouyinItem(raw) {
+  const txt = (raw || '').trim();
+  if (!txt) return { err:'请先粘贴抖音商品口令或商品链接后再点击解析' };
+  const presets = [
+    { match:/可复美|kfm|3882019930/i, itemId:'3882019930', title:'可复美胶原棒次抛精华 5 支装 抖音专享', price:118.00, commission:24.80, source:'抖音高佣商品库', shop:'可复美官方旗舰店' },
+    { match:/戴森|hd15|3910452188/i, itemId:'3910452188', title:'戴森吹风机 HD15 礼盒款 官方保税', price:2999.00, commission:120.00, source:'抖音高佣商品库', shop:'Dyson 官方旗舰店' },
+    { match:/咖啡|coffee|3775102899/i, itemId:'3775102899', title:'意式挂耳黑咖啡 20 袋 0 蔗糖醇香手冲', price:39.90, commission:8.00, source:'抖音普通商品库', shop:'隅田川咖啡旗舰店' }
+  ];
+  const hit = presets.find(p => p.match.test(txt));
+  if (hit) return { itemId:hit.itemId, title:hit.title, price:hit.price, commission:hit.commission, commRate:pct(hit.commission, hit.price), source:hit.source, shop:hit.shop };
+  if (/douyin\.com|抖音|【.+】|\d{8,}/i.test(txt)) {
+    const m = txt.match(/【([^】]+)】/);
+    const title = m ? m[1].trim() : '抖音精选热销商品（口令解析）';
+    return { itemId:'38' + String(Date.now()).slice(-8), title, price:159.00, commission:28.60, commRate:'18.0%', source:'抖音高佣商品库', shop:'抖音品牌旗舰店' };
+  }
+  return { err:'未识别到有效的抖音商品链接或口令，请检查后重试' };
+}
+
+function addItemModal() {
+  const a = S.addItem;
+  const p = a.parsed;
+  const platPct = +(100 - (Number(a.sr) || 0) - (Number(a.fr) || 0)).toFixed(1);
+  const canConfirm = !!p && platPct >= 0;
+  return modal('添加指定抖音商品（先解析后配置）', `
+    <label style="margin-top:0">第一步：输入抖音商品口令 / 链接
+      <div style="display:flex;gap:8px;align-items:stretch;margin-top:5px">
+        <textarea id="ai-raw" placeholder="粘贴抖音商品口令或商品链接，点击右侧「解析商品」获取商品名称、券后价与佣金" style="flex:1;min-height:58px;margin-top:0">${esc(a.raw)}</textarea>
+        <button type="button" class="primary" style="flex-shrink:0;padding:0 16px;white-space:nowrap" data-act="ai-parse">解析商品</button>
+      </div>
+    </label>
+    <div style="font-size:12px;color:var(--sub);margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span>开发/测试示例（点选填入后点「解析商品」查看效果）：</span>
+      <button type="button" class="link" style="padding:1px 6px" data-act="ai-demo" data-v="4.82 复制打开抖音【可复美胶原棒次抛精华 5 支装】 https://v.douyin.com/kfm88/">可复美（高佣库）</button>
+      <button type="button" class="link" style="padding:1px 6px" data-act="ai-demo" data-v="9.15 复制打开抖音【戴森吹风机 HD15 礼盒款】 https://v.douyin.com/hd15/">戴森（高佣库）</button>
+      <button type="button" class="link" style="padding:1px 6px" data-act="ai-demo" data-v="6.30 复制打开抖音【意式挂耳黑咖啡 20 袋】 https://v.douyin.com/coffee/">黑咖啡（普通库）</button>
+      <button type="button" class="link" style="padding:1px 6px;color:var(--sub)" data-act="ai-clear">清空看未解析态</button>
+    </div>
+    ${a.err ? `<div class="err">${esc(a.err)}</div>` : ''}
+    ${p ? `
+      <div class="parsed-item-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+          <div><span class="plat">抖音</span><b>${esc(p.title)}</b><div style="font-size:11.5px;color:var(--sub);margin-top:2px">商品 ID：${esc(p.itemId)} · 店铺：${esc(p.shop)}</div></div>
+          ${pill(p.source, p.source.includes('高佣') ? 'info' : '')}
+        </div>
+        <div class="parsed-item-metrics">
+          <div><div class="pm-k">券后价</div><div class="pm-v">${yuan(p.price)}</div></div>
+          <div><div class="pm-k">联盟佣金</div><div class="pm-v" style="color:var(--primary)">${yuan(p.commission)}</div></div>
+          <div><div class="pm-k">佣金比例</div><div class="pm-v plus">${esc(p.commRate)}</div></div>
+        </div>
+      </div>
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:4px">第二步：设置定向双层返利与有效期</div>
+      <div class="grid g3">
+        <label style="margin-top:4px">自身返利 %<input id="ai-sr" type="number" min="0" max="100" value="${esc(a.sr)}" data-ai="sr" style="width:100%;margin-top:3px"></label>
+        <label style="margin-top:4px">好友(上级) %<input id="ai-fr" type="number" min="0" max="100" value="${esc(a.fr)}" data-ai="fr" style="width:100%;margin-top:3px"></label>
+        <label style="margin-top:4px">平台收益 %（自动）<div id="ai-plat-box" style="margin-top:3px;padding:5px 9px;border-radius:6px;background:#f8fafc;border:1px solid var(--line);font-weight:700" class="${platPct < 0 ? 'minus' : 'plus'}">${platPct}%${platPct < 0 ? '（超 100%）' : ''}</div></label>
+      </div>
+      <div class="grid g2" style="margin-top:6px">
+        <label style="margin-top:4px">生效开始日期（选填）<input id="ai-start" type="date" value="${esc(a.start)}" data-ai="start" style="width:100%;margin-top:3px"></label>
+        <label style="margin-top:4px">生效结束日期（选填）<input id="ai-end" type="date" value="${esc(a.end)}" data-ai="end" style="width:100%;margin-top:3px"></label>
+      </div>` : `<div class="parse-box" style="text-align:center;color:var(--sub);margin-top:12px">请先点击「解析商品」，核对商品名称、券后价与佣金后再设置返利比例</div>`}`,
+    `<button data-act="close">取消</button><button class="primary" data-act="do-add-item" ${canConfirm ? '' : 'disabled'}>确认添加</button>`, 'wide');
+}
+
+function addGroupModal() {
+  const g = S.addGroup;
+  const platPct = +(100 - (Number(g.sr) || 0) - (Number(g.fr) || 0)).toFixed(1);
+  return modal('新建用户分组', `
+    <div class="notice info" style="margin-top:0">创建分组后将直接进入该分组的成员管理页，可通过昵称 / 手机号 / 邀请码检索并添加成员。</div>
+    <label style="margin-top:4px">分组名称（必填）<input id="ng-name" type="text" value="${esc(g.name)}" data-ag="name" placeholder="例如：核心代理团长组" style="width:100%;margin-top:3px"></label>
+    <label>分组描述<input id="ng-desc" type="text" value="${esc(g.desc)}" data-ag="desc" placeholder="例如：高活跃代理专属返利倾斜策略" style="width:100%;margin-top:3px"></label>
+    <div class="grid g3" style="margin-top:6px">
+      <label style="margin-top:4px">自身返利 %<input id="ng-sr" type="number" min="0" max="100" value="${esc(g.sr)}" data-ag="sr" style="width:100%;margin-top:3px"></label>
+      <label style="margin-top:4px">好友(上级) %<input id="ng-fr" type="number" min="0" max="100" value="${esc(g.fr)}" data-ag="fr" style="width:100%;margin-top:3px"></label>
+      <label style="margin-top:4px">平台收益 %（自动）<div id="ng-plat-box" style="margin-top:3px;padding:5px 9px;border-radius:6px;background:#f8fafc;border:1px solid var(--line);font-weight:700" class="${platPct < 0 ? 'minus' : 'plus'}">${platPct}%${platPct < 0 ? '（超 100%）' : ''}</div></label>
+    </div>
+    <label style="margin-top:10px"><span class="switch"><input type="checkbox" id="ng-en" ${g.enabled ? 'checked' : ''} data-ag="enabled"> 创建后立即启用该分组</span></label>
+    ${g.err ? `<div class="err">${esc(g.err)}</div>` : ''}`,
+    `<button data-act="close">取消</button><button class="primary" data-act="do-add-group">创建分组并添加成员</button>`, 'wide');
+}
+
+function groupMembersDrawer(idx) {
+  const g = S.draft && S.draft.special.groups[idx];
+  if (!g) return '';
+  const platPct = +(100 - (Number(g.selfRatio) || 0) - (Number(g.friendRatio) || 0)).toFixed(1);
+  const sq = (S.groupMgr.searchQ || '').trim();
+  const fq = (S.groupMgr.filterQ || '').trim().toLowerCase();
+  const candidates = searchUsersByKeyword(sq);
+  const otherGroupOf = uid => S.draft.special.groups.find((og, oi) => oi !== idx && og.members.includes(uid));
+
+  const memberObjs = g.members.map(uid => getUser(uid)).filter(Boolean);
+  const shownMembers = memberObjs.filter(u => !fq || u.name.toLowerCase().includes(fq) || u.phone.includes(fq) || u.inviteCode.toLowerCase().includes(fq) || u.id.toLowerCase().includes(fq));
+
+  const candHtml = !sq
+    ? `<div style="font-size:12px;color:var(--sub);margin-top:7px">支持按昵称、手机号、邀请码或用户 ID 查询海量用户；试查：
+        <button type="button" class="link" data-act="gm-demo-q" data-v="阿杰">阿杰</button>
+        <button type="button" class="link" data-act="gm-demo-q" data-v="13900139208">13900139208</button>
+        <button type="button" class="link" data-act="gm-demo-q" data-v="DY7342">DY7342</button>
+      </div>`
+    : (candidates.length
+      ? `<div class="pick-user-list">${candidates.map(u => {
+          const inThis = g.members.includes(u.id);
+          const og = otherGroupOf(u.id);
+          return `<div class="pick-user-row">
+            <div class="pick-user-left">
+              <div class="pick-av">${esc(u.name.charAt(0))}</div>
+              <div>
+                <div><b>${esc(u.name)}</b> <small style="display:inline;color:var(--sub)">${u.id}</small> ${pill(u.userType, u.userType==='好友用户'?'warn':'info')}</div>
+                <div style="font-size:11.5px;color:var(--sub)">${u.phone} · 邀请码 ${u.inviteCode}${og ? ` · <span class="warn-txt">当前属「${esc(og.name)}」，加入将自动迁入</span>` : ''}</div>
+              </div>
+            </div>
+            ${inThis ? pill('已在组内', 'good') : `<button type="button" class="primary" style="min-height:26px;padding:2px 10px;font-size:12px" data-act="gm-add" data-i="${idx}" data-uid="${u.id}">＋ 加入本组</button>`}
+          </div>`;
+        }).join('')}</div>`
+      : `<div class="parse-box" style="margin-top:8px;margin-bottom:0;text-align:center;color:var(--sub)">未查到匹配「${esc(sq)}」的用户，请检查昵称 / 手机号 / 邀请码</div>`);
+
+  return drawer(`分组详情与成员管理 · ${esc(g.name)}`, `
+    <div class="grp-head-card">
+      <div class="grp-head-top">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <b style="font-size:16px">${esc(g.name)}</b>
+            ${g.enabled ? pill('生效中', 'good') : pill('停用', '')}
+          </div>
+          <div style="font-size:12.5px;color:var(--sub);margin-top:4px">${esc(g.desc || '暂无分组描述')}</div>
+        </div>
+        <label class="switch" style="margin:0;font-size:12px"><input type="checkbox" ${g.enabled ? 'checked' : ''} data-act="gm-toggle-en" data-i="${idx}"> ${g.enabled ? '已启用' : '已停用'}</label>
+      </div>
+      <div class="grp-ratio-grid">
+        <div class="grp-ratio-box"><div class="gk">下单人自身返利 %</div><div class="gv" style="color:var(--primary)">${g.selfRatio}%</div></div>
+        <div class="grp-ratio-box"><div class="gk">上级好友返利 %</div><div class="gv warn-txt">${g.friendRatio}%</div></div>
+        <div class="grp-ratio-box"><div class="gk">平台收益 %（自动）</div><div class="gv ${platPct < 0 ? 'minus' : 'plus'}">${platPct}%</div></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-weight:700;margin-bottom:8px">查询并添加成员（每人最多归属 1 个分组）</div>
+      <div class="search-row">
+        <input id="gm-search" type="search" value="${esc(S.groupMgr.searchQ)}" placeholder="输入用户昵称 / 手机号 / 邀请码 / 用户 ID 查询" data-gm="searchQ">
+        <button type="button" class="primary" data-act="gm-do-search">查询</button>
+        ${sq ? `<button type="button" data-act="gm-clear-search">清空</button>` : ''}
+      </div>
+      ${candHtml}
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+      <div class="section-title" style="margin:0">当前分组成员列表（${memberObjs.length} 人）</div>
+      <input id="gm-filter" type="search" value="${esc(S.groupMgr.filterQ)}" placeholder="在组内筛选昵称 / 手机 / 邀请码" data-gm="filterQ" style="width:225px">
+    </div>
+    ${table(['用户 / 用户 ID','手机号 / 邀请码','用户类型','累计订单','操作'], shownMembers.map(u => [
+      `<button class="user-link-btn" data-act="user" data-id="${u.id}">${esc(u.name)}</button><small>${u.id}</small>`,
+      `${u.phone}<small>码 ${u.inviteCode}</small>`,
+      pill(u.userType, u.userType==='好友用户'?'warn':'info'),
+      `<span class="num">${u.orders} 单</span>`,
+      `<button type="button" class="link danger" data-act="gm-remove" data-i="${idx}" data-uid="${u.id}">移出分组</button>`
+    ]), memberObjs.length ? '组内没有匹配筛选条件的成员' : '当前分组暂无成员，请在上方输入昵称 / 手机号 / 邀请码查询并添加')}`,
+    `<div style="flex:1;font-size:12px;color:var(--sub)">成员变更已写入参数草稿，关闭后点击页面底部「保存修改」正式生效</div><button class="primary" data-act="close">完成并返回</button>`, 'wide');
+}
+
+function addUserModal() {
+  const a = S.addUser;
+  const sq = (a.q || '').trim();
+  const picked = a.selectedUid ? getUser(a.selectedUid) : null;
+  const platPct = +(100 - (Number(a.sr) || 0) - (Number(a.fr) || 0)).toFixed(1);
+  const existingUids = new Set((S.draft || config).special.users.map(x => x.uid));
+  const candidates = searchUsersByKeyword(sq);
+  const canConfirm = !!picked && platPct >= 0;
+
+  let step1Html = '';
+  if (picked) {
+    step1Html = `
+      <div class="picked-user-box">
+        <div class="pick-user-left">
+          <div class="pick-av" style="background:#1f6b43;color:#fff">${esc(picked.name.charAt(0))}</div>
+          <div>
+            <div><b>${esc(picked.name)}</b> <small style="display:inline;color:var(--sub)">${picked.id}</small> ${pill('已选中', 'good')}</div>
+            <div style="font-size:12px;color:var(--sub)">${picked.phone} · 邀请码 ${picked.inviteCode} · ${picked.userType}（累计 ${picked.orders} 单）</div>
+          </div>
+        </div>
+        <button type="button" data-act="au-clear-pick">重新查询</button>
+      </div>`;
+  } else {
+    step1Html = `
+      <label style="margin-top:0">第一步：查询并选中目标用户
+        <div class="search-row" style="margin-top:5px">
+          <input id="au-search" type="search" value="${esc(a.q)}" placeholder="输入用户昵称 / 手机号 / 邀请码 / 用户 ID 查询" data-au="q">
+          <button type="button" class="primary" data-act="au-do-search">查询</button>
+        </div>
+      </label>
+      <div style="font-size:12px;color:var(--sub);margin-top:5px">快捷试查：
+        <button type="button" class="link" data-act="au-demo-q" data-v="阿杰">阿杰</button>
+        <button type="button" class="link" data-act="au-demo-q" data-v="13900139208">13900139208</button>
+        <button type="button" class="link" data-act="au-demo-q" data-v="DY3132">DY3132</button>
+      </div>
+      ${sq ? (candidates.length ? `<div class="pick-user-list">${candidates.map(u => {
+        const dup = existingUids.has(u.id);
+        return `<div class="pick-user-row">
+          <div class="pick-user-left">
+            <div class="pick-av">${esc(u.name.charAt(0))}</div>
+            <div>
+              <div><b>${esc(u.name)}</b> <small style="display:inline;color:var(--sub)">${u.id}</small> ${pill(u.userType, u.userType==='好友用户'?'warn':'info')}</div>
+              <div style="font-size:11.5px;color:var(--sub)">${u.phone} · 邀请码 ${u.inviteCode} · 累计 ${u.orders} 单</div>
+            </div>
+          </div>
+          ${dup ? pill('已配置', '') : `<button type="button" class="primary" style="min-height:26px;padding:2px 10px;font-size:12px" data-act="au-pick" data-uid="${u.id}">选中</button>`}
+        </div>`;
+      }).join('')}</div>` : `<div class="parse-box" style="margin-top:8px;text-align:center;color:var(--sub)">未查到匹配「${esc(sq)}」的用户</div>`) : `<div class="parse-box" style="margin-top:8px;text-align:center;color:var(--sub)">请输入昵称、手机号或邀请码查询并选中目标用户</div>`}`;
+  }
+
+  return modal('添加指定用户（查询选人后配置）', `
+    ${step1Html}
+    <div style="font-size:12.5px;font-weight:700;margin-top:10px;margin-bottom:4px">第二步：设置定向双层返利与备注</div>
+    <div class="grid g3">
+      <label style="margin-top:4px">自身返利 %<input id="nu-sr" type="number" min="0" max="100" value="${esc(a.sr)}" data-au="sr" style="width:100%;margin-top:3px"></label>
+      <label style="margin-top:4px">好友(上级) %<input id="nu-fr" type="number" min="0" max="100" value="${esc(a.fr)}" data-au="fr" style="width:100%;margin-top:3px"></label>
+      <label style="margin-top:4px">平台收益 %（自动）<div id="nu-plat-box" style="margin-top:3px;padding:5px 9px;border-radius:6px;background:#f8fafc;border:1px solid var(--line);font-weight:700" class="${platPct < 0 ? 'minus' : 'plus'}">${platPct}%${platPct < 0 ? '（超 100%）' : ''}</div></label>
+    </div>
+    <label style="margin-top:8px">备注<input id="nu-note" type="text" value="${esc(a.note)}" data-au="note" placeholder="例如：核心代理团长定向返利激励" style="width:100%;margin-top:3px"></label>
+    ${a.err ? `<div class="err">${esc(a.err)}</div>` : ''}`,
+    `<button data-act="close">取消</button><button class="primary" data-act="do-add-user" ${canConfirm ? '' : 'disabled'}>确认添加</button>`, 'wide');
+}
+
+/* ========== 双层规则试算 ========== */
+function simulateRule(d, sim) {
+  const user = findUserByQuery(sim.uq);
+  const hasInviter = !!(user && user.inviterId);
+  const pay = Math.max(0, Number(sim.pay) || 0);
+  const comm = Math.max(0, Number(sim.comm) || 0);
+  const itemId = (sim.itemId || '').trim();
+  const trace = [];
+  let hitBadge = '', hitReason = '', selfRatio = 0, friendRatio = 0;
+
+  const su = user && d.special.users.find(x => x.enabled && x.uid === user.id);
+  if (su) { hitBadge = '指定用户'; hitReason = `指定用户「${user.name}」（自身 ${su.selfRatio}% / 好友 ${su.friendRatio}%）`; selfRatio = su.selfRatio; friendRatio = su.friendRatio; trace.push(`✓ <b>指定用户</b>：命中 ${esc(user.name)}（自身 ${su.selfRatio}% / 上级 ${su.friendRatio}%）`); }
+  else trace.push(`✗ 指定用户：${user ? '未配置' : '按 0 单新客试算'}`);
+
+  if (!hitBadge) {
+    const gp = user && d.special.groups.find(x => x.enabled && x.members.includes(user.id));
+    if (gp) { hitBadge = '用户分组'; hitReason = `用户分组「${gp.name}」（自身 ${gp.selfRatio}% / 好友 ${gp.friendRatio}%）`; selfRatio = gp.selfRatio; friendRatio = gp.friendRatio; trace.push(`✓ <b>用户分组</b>：命中「${esc(gp.name)}」（自身 ${gp.selfRatio}% / 上级 ${gp.friendRatio}%）`); }
+    else trace.push('✗ 用户分组：未命中');
+  }
+  if (!hitBadge) {
+    const it = itemId && d.special.items.find(x => x.enabled && x.itemId === itemId);
+    if (it) { hitBadge = '指定商品'; hitReason = `指定抖音商品「${it.title}」（自身 ${it.selfRatio}% / 好友 ${it.friendRatio}%）`; selfRatio = it.selfRatio; friendRatio = it.friendRatio; trace.push(`✓ <b>指定商品</b>：命中 ${esc(it.title)}（自身 ${it.selfRatio}% / 上级 ${it.friendRatio}%）`); }
+    else trace.push(`✗ 指定商品：${itemId ? '未匹配启用中抖音商品' : '未填商品 ID'}`);
+  }
+  if (!hitBadge) {
+    const prevOrders = user ? user.orders : 0;
+    let lv = d.levels.find(l => prevOrders >= l.minOrders && (l.maxOrders == null || prevOrders <= l.maxOrders)) || d.levels[d.levels.length - 1];
+    const defLv = d.levels[d.levels.length - 1];
+    const g = d.rebate.guard;
+    const hitGuard = g.enabled && lv !== defLv && ((g.payThreshold > 0 && pay >= g.payThreshold) || (g.commThreshold > 0 && comm >= g.commThreshold));
+    if (hitGuard) { trace.push(`⚠ <b>高客单保护触发</b>：原等级「${esc(lv.name)}」回落至默认等级「${esc(defLv.name)}」`); lv = defLv; }
+    const band = lv.bands.find(b => comm >= b.minComm && (b.maxComm == null || comm < b.maxComm)) || lv.bands[lv.bands.length - 1];
+    selfRatio = band.selfRatio; friendRatio = band.friendRatio;
+    hitBadge = hitGuard ? '高客单保护' : `用户等级 · ${lv.name}`;
+    hitReason = `${lv.name}（累计 ${prevOrders} 单）× 佣金区间 ¥${band.minComm}--${band.maxComm ?? '不限'} → 自身 ${selfRatio}% / 上级 ${friendRatio}%`;
+    trace.push(`✓ <b>用户等级矩阵</b>：命中「${esc(lv.name)}」佣金档 ¥${band.minComm}--${band.maxComm ?? '不限'}（自身 ${selfRatio}% / 上级 ${friendRatio}%）`);
+  }
+  const selfReb = floor2(comm * selfRatio / 100);
+  const friendReb = hasInviter ? floor2(comm * friendRatio / 100) : 0;
+  if (!hasInviter) trace.push('ℹ 该用户为直接用户（无上级邀请人），原上级份额自动归平台');
+  const platNet = +(comm - selfReb - friendReb).toFixed(2);
+  const wt = d.rebate.tiers.find(t => selfReb >= t.min && (t.max == null || selfReb < t.max)) || d.rebate.tiers[d.rebate.tiers.length - 1];
+  return { user, hasInviter, comm, selfRatio, friendRatio: hasInviter ? friendRatio : 0, selfReb, friendReb, platNet, waitDays: selfReb > 0 ? wt.days : 0, hitBadge, hitReason, trace };
+}
+function simUserHintHtml(res) {
+  if (!res.user) return '<div class="err">未匹配用户（按 0 单直接新客试算）</div>';
+  return `<div style="font-size:12px;color:var(--sub);margin-top:4px">匹配：<b>${esc(res.user.name)}</b> · ${res.user.userType}（累计 ${res.user.orders} 单）${res.hasInviter ? ` · 上级：${esc(uname(res.user.inviterId))}` : ' · 无上级'}</div>`;
+}
+function simResultHtml(res) {
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>双层分佣试算结果</b>${pill(res.hitBadge, 'info')}</div>
+    <div style="font-size:12.5px;margin-bottom:10px">最终命中：<b>${esc(res.hitReason)}</b></div>
+    <div class="grid g2" style="gap:9px;margin-bottom:10px">
+      <div class="card kpi" style="padding:9px 11px"><div class="label">下单人自身返利（${res.selfRatio}%）</div><div class="num" style="font-size:19px;color:var(--primary)">${yuan(res.selfReb)}</div><div class="hint">等待期：${res.waitDays === 0 ? '0 天即收即结' : res.waitDays + ' 天'}</div></div>
+      <div class="card kpi" style="padding:9px 11px"><div class="label">上级好友返利（${res.friendRatio}%）</div><div class="num warn-txt" style="font-size:19px">${yuan(res.friendReb)}</div><div class="hint">${res.hasInviter ? '与下单人同步结算' : '直接用户无上级'}</div></div>
+      <div class="card kpi" style="padding:9px 11px"><div class="label">平台预估净收益</div><div class="num plus" style="font-size:19px">${yuan(res.platNet)}</div><div class="hint">留存率 ${pct(res.platNet, res.comm)}</div></div>
+      <div class="card kpi" style="padding:9px 11px"><div class="label">三层守恒校验</div><div class="num" style="font-size:19px">${yuan(res.selfReb + res.friendReb + res.platNet)}</div><div class="hint">= 总佣金 ${yuan(res.comm)}</div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:3px;font-size:12px">${res.trace.map(x => `<div>${x}</div>`).join('')}</div>`;
+}
+
+function validate(d) {
+  if (!d.levels.length) return '至少需要保留 1 个用户等级';
+  if (Number(d.levels[0].minOrders) !== 0) return '第 1 个等级的单数下限必须从 0 单开始';
+  for (let i = 0; i < d.levels.length; i++) {
+    const lv = d.levels[i];
+    if (!lv.name.trim()) return `等级 ${i + 1} 名称不能为空`;
+    if (i < d.levels.length - 1 && (lv.maxOrders == null || lv.maxOrders === '' || Number(lv.maxOrders) < Number(lv.minOrders))) return `等级「${lv.name}」单数上限须 ≥ 下限`;
+    if (i > 0 && Number(lv.minOrders) !== Number(d.levels[i - 1].maxOrders) + 1) return `等级「${lv.name}」单数下限与上一档不连续`;
+    for (let j = 0; j < lv.bands.length; j++) if ((Number(lv.bands[j].selfRatio) || 0) + (Number(lv.bands[j].friendRatio) || 0) > 100) return `等级「${lv.name}」第 ${j + 1} 档比例和超 100%`;
+  }
+  for (const [i, it] of d.special.items.entries()) if ((Number(it.selfRatio)||0) + (Number(it.friendRatio)||0) > 100) return `指定商品第 ${i+1} 行比例和超 100%`;
+  for (const [i, g] of d.special.groups.entries()) if ((Number(g.selfRatio)||0) + (Number(g.friendRatio)||0) > 100) return `分组「${g.name}」比例和超 100%`;
+  for (const [i, su] of d.special.users.entries()) if ((Number(su.selfRatio)||0) + (Number(su.friendRatio)||0) > 100) return `指定用户第 ${i+1} 行比例和超 100%`;
+  if (d.risk.lowMinHealth <= d.risk.highMaxHealth) return '低风险健康分下限必须大于高风险上限';
+  if (!(d.withdraw.min > 0 && d.withdraw.max > d.withdraw.min)) return '提现单笔最低/最高金额不合法';
+  return '';
+}
+
+function render() { renderNav(); $main.innerHTML = (pages[S.page] || pages.dashboard)(); renderOverlay(); }
+function renderOverlay() {
+  $ov.innerHTML = (S.overlay ? S.overlay() : '') + (S.toast ? `<div class="toast">${esc(S.toast)}</div>` : '');
+  $subOv.innerHTML = S.subOverlay ? S.subOverlay() : '';
+}
+function route() {
+  const [rawP, qs] = location.hash.slice(1).split('?');
+  S.f = {}; S.overlay = null; S.subOverlay = null; S.udHistory = []; S.udBackOrderId = null; S.udWdId = null;
+  if (qs) new URLSearchParams(qs).forEach((v, k) => S.f[k] = v);
+  let p = rawP;
+  if (p === 'config') p = 'cfg-' + (S.f.ctab || 'levels');
+  S.page = pages[p] ? p : 'dashboard';
+  if (S.f.ssub) S.sSub = S.f.ssub;
+  if (S.f.audit) {
+    const w = withdrawals.find(x => x.id === S.f.audit) || withdrawals[0];
+    if (w) openUserDrawer(w.uid, { wdId:w.id, wdMode:'approve', tab:S.f.atab || 'orders' });
+  } else if (S.f.uid) {
+    openUserDrawer(S.f.uid, { tab:S.f.utab || 'orders' });
+  } else if (S.f.order) {
+    const o = orders.find(x => x.id === S.f.order);
+    if (o) S.overlay = () => orderDrawer(o);
+  } else if (S.f.open === 'add-item') {
+    if (!S.draft) S.draft = clone(config);
+    S.addItem = { raw:'4.82 复制打开抖音【可复美胶原棒次抛精华 5 支装】 https://v.douyin.com/kfm88/', parsed:null, err:'', sr:65, fr:12, start:'', end:'' };
+    if (S.f.parsed === '1') S.addItem.parsed = parseDouyinItem(S.addItem.raw);
+    S.overlay = () => addItemModal();
+  } else if (S.f.open === 'group-mgr') {
+    if (!S.draft) S.draft = clone(config);
+    S.groupMgr = { idx: Number(S.f.gi || 0), searchQ: S.f.q || '', filterQ: '' };
+    S.overlay = () => groupMembersDrawer(S.groupMgr.idx);
+  } else if (S.f.open === 'add-user') {
+    if (!S.draft) S.draft = clone(config);
+    S.addUser = { q: S.f.q || '', selectedUid: S.f.pick || null, sr:70, fr:12, note: S.f.pick ? '核心代理定向扶持' : '', err:'' };
+    S.overlay = () => addUserModal();
+  }
+  render(); window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+/* ========== 事件交互 ========== */
+document.addEventListener('input', e => {
+  const f = e.target.dataset.f, c = e.target.dataset.c, simk = e.target.dataset.sim;
+  const aik = e.target.dataset.ai, agk = e.target.dataset.ag, gmk = e.target.dataset.gm, auk = e.target.dataset.au;
+  if (f && e.target.type === 'search') { S.f[f] = e.target.value; const pos = e.target.selectionStart; render(); const el = $main.querySelector(`[data-f="${f}"]`); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
+  if (e.target.id === 'ai-raw') { S.addItem.raw = e.target.value; S.addItem.err = ''; if (S.addItem.parsed) { S.addItem.parsed = null; const pos = e.target.selectionStart; renderOverlay(); const el = document.getElementById('ai-raw'); if (el) { el.focus(); el.setSelectionRange(pos, pos); } } }
+  if (aik) {
+    S.addItem[aik] = e.target.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value;
+    const p = +(100 - (Number(S.addItem.sr) || 0) - (Number(S.addItem.fr) || 0)).toFixed(1);
+    const box = document.getElementById('ai-plat-box');
+    if (box) { box.textContent = p + '%' + (p < 0 ? '（超 100%）' : ''); box.className = p < 0 ? 'minus' : 'plus'; }
+    const btn = $ov.querySelector('[data-act="do-add-item"]'); if (btn) btn.disabled = !(S.addItem.parsed && p >= 0);
+  }
+  if (agk) {
+    S.addGroup[agk] = e.target.type === 'checkbox' ? e.target.checked : (e.target.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value);
+    S.addGroup.err = '';
+    const p = +(100 - (Number(S.addGroup.sr) || 0) - (Number(S.addGroup.fr) || 0)).toFixed(1);
+    const box = document.getElementById('ng-plat-box');
+    if (box) { box.textContent = p + '%' + (p < 0 ? '（超 100%）' : ''); box.className = p < 0 ? 'minus' : 'plus'; }
+  }
+  if (gmk) {
+    S.groupMgr[gmk] = e.target.value;
+    const id = e.target.id, pos = e.target.selectionStart;
+    renderOverlay();
+    const el = document.getElementById(id); if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+  }
+  if (auk) {
+    S.addUser[auk] = e.target.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value;
+    S.addUser.err = '';
+    if (auk === 'q') {
+      const pos = e.target.selectionStart; renderOverlay();
+      const el = document.getElementById('au-search'); if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+    } else {
+      const p = +(100 - (Number(S.addUser.sr) || 0) - (Number(S.addUser.fr) || 0)).toFixed(1);
+      const box = document.getElementById('nu-plat-box');
+      if (box) { box.textContent = p + '%' + (p < 0 ? '（超 100%）' : ''); box.className = p < 0 ? 'minus' : 'plus'; }
+      const btn = $ov.querySelector('[data-act="do-add-user"]'); if (btn) btn.disabled = !(S.addUser.selectedUid && p >= 0);
+    }
+  }
+  if (simk) { S.sim[simk] = e.target.value; const res = simulateRule(S.draft || config, S.sim); const b = document.getElementById('sim-result-box'), h = document.getElementById('sim-user-hint'); if (b) b.innerHTML = simResultHtml(res); if (h) h.innerHTML = simUserHintHtml(res); }
+  if (c) {
+    const path = c.split('.'); let o = S.draft;
+    for (let i = 0; i < path.length - 1; i++) o = o[path[i]];
+    const k = path[path.length - 1];
+    o[k] = e.target.type === 'checkbox' ? e.target.checked : (e.target.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value);
+    S.cfgErr = '';
+    const bar = $main.querySelector('[data-act="save"]');
+    const dirty = JSON.stringify(S.draft) !== JSON.stringify(config);
+    if (bar) { bar.disabled = !dirty; $main.querySelector('[data-act="discard"]').disabled = !dirty; }
+    renderNav();
+  }
+});
+
+document.addEventListener('change', e => {
+  const f = e.target.dataset.f, c = e.target.dataset.c;
+  if (f && (e.target.tagName === 'SELECT' || e.target.type === 'date')) { S.f[f] = e.target.value; render(); }
+  if (c && (e.target.type === 'checkbox' || e.target.tagName === 'SELECT' || e.target.type === 'number' || e.target.type === 'date')) render();
+  if (e.target.name === 'smode') { const row = document.getElementById('sm-days-row'); if (row) row.style.display = e.target.value === 'now' ? 'none' : 'block'; }
+  if (e.target.dataset.act === 'ud-penalty-toggle') { S.udPenaltyOnly = e.target.checked; renderOverlay(); }
+  if (e.target.dataset.act === 'gm-toggle-en') {
+    const g = S.draft.special.groups[+e.target.dataset.i];
+    if (g) { g.enabled = e.target.checked; render(); }
+  }
+  if (e.target.dataset.ag === 'enabled') { S.addGroup.enabled = e.target.checked; }
+});
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  if (a === 'close') { S.overlay = null; S.subOverlay = null; S.udHistory = []; S.udBackOrderId = null; S.udWdId = null; renderOverlay(); return; }
+  if (a === 'close-sub') { S.subOverlay = null; renderOverlay(); return; }
+  if (a === 'range') { S.f.range = el.dataset.v; render(); }
+  if (a === 'frange') { S.f.frange = el.dataset.v; render(); }
+  if (a === 'chart') { S.f.chart = el.dataset.v; render(); }
+  if (a === 'tab') { S.f.tab = el.dataset.v; render(); }
+  if (a === 'odate') { S.f.from = el.dataset.v === 'today' ? TODAY : ''; S.f.to = el.dataset.v === 'today' ? TODAY : ''; render(); }
+  if (a === 'reset-orders') { S.f = { from:TODAY, to:TODAY }; render(); }
+  if (a === 'order') { S.subOverlay = null; S.udWdId = null; S.overlay = () => orderDrawer(orders.find(x => x.id === id)); renderOverlay(); }
+  if (a === 'open-settle') { S.overlay = () => settleModal(orders.find(x => x.id === id), false); renderOverlay(); }
+  if (a === 'open-settle-sub') { S.subOverlay = () => settleModal(orders.find(x => x.id === id), true); renderOverlay(); }
+  if (a === 'do-settle') {
+    const o = orders.find(x => x.id === id);
+    const isSub = el.dataset.sub === '1';
+    const mode = document.querySelector('input[name="smode"]:checked')?.value || 'wait';
+    const reason = (document.getElementById('sm-reason')?.value || '').trim();
+    if (!reason) { document.getElementById('sm-err').textContent = '请填写操作原因（必填留痕）'; return; }
+    if (mode === 'now') {
+      if (o.status !== '已收货') { document.getElementById('sm-err').textContent = '未收货订单禁止立即结算'; return; }
+      o.status = '已结算'; o.settle = '2026-12-18 12:30（手动立即结算）';
+      const u = getUser(o.uid); if (u) u.balance = +(u.balance + o.rebate).toFixed(2);
+      ledger.unshift({ time:'12-18 12:30', uid:o.uid, type:'返利到账', bal:o.rebate, owed:0, plat:'抖音', ref:o.id, title:o.title + '（手动立即结算）' });
+      const inv = u && u.inviterId ? getUser(u.inviterId) : null;
+      if (inv && o.parentRebate > 0) {
+        inv.balance = +(inv.balance + o.parentRebate).toFixed(2);
+        ledger.unshift({ time:'12-18 12:30', uid:inv.id, type:'好友返利到账', bal:o.parentRebate, owed:0, plat:'抖音', ref:o.id, title:`好友 ${u.name} 订单同步立即结算` });
+      }
+      o.manualLogs.unshift({ time:'12-18 12:30', action:'立即结算（上下级同步）', reason });
+      if (isSub) S.subOverlay = null; else S.overlay = null;
+      render(); toast(`已立即结算 ${o.id}，上下级同步入账并触发「订单结算」提醒`);
+    } else {
+      const daysVal = Number(document.getElementById('sm-days')?.value);
+      if (!Number.isInteger(daysVal) || daysVal < 0) { document.getElementById('sm-err').textContent = '等待天数须为 0 或正整数'; return; }
+      o.days = daysVal; o.settle = o.status === '已收货' ? `调整为收货后 ${daysVal} 天结算` : `收货后 ${daysVal} 天`;
+      o.manualLogs.unshift({ time:'12-18 12:30', action:`等待时间改为 ${daysVal} 天`, reason });
+      if (isSub) S.subOverlay = null; else S.overlay = null;
+      render(); toast(`已更新 ${o.id} 等待时间为 ${daysVal} 天，并触发「订单等待」提醒`);
+    }
+  }
+  /* 统一右侧用户详情抽屉入口 */
+  if (a === 'user') { openUserDrawer(id); }
+  if (a === 'user-from-order') { openUserDrawer(id, { backOrderId: el.dataset.oid }); }
+  if (a === 'ud-jump-user') { openUserDrawer(id, { pushHistory: true, keepHistory: true, backOrderId: S.udBackOrderId }); }
+  if (a === 'ud-back') { const prev = S.udHistory.pop(); if (prev) openUserDrawer(prev, { keepHistory: true, backOrderId: S.udBackOrderId }); }
+  if (a === 'ud-back-order') { S.udBackOrderId = null; S.udHistory = []; S.overlay = () => orderDrawer(orders.find(x => x.id === id)); renderOverlay(); }
+  if (a === 'ud-tab') { S.udTab = el.dataset.v; renderOverlay(); }
+  if (a === 'ud-order-status') { S.udOrderStatus = el.dataset.v; renderOverlay(); }
+  if (a === 'ud-ledger-type') { S.udLedgerType = el.dataset.v; renderOverlay(); }
+  if (a === 'wd-audit') {
+    const w = withdrawals.find(x => x.id === id);
+    if (w) openUserDrawer(w.uid, { wdId: w.id, wdMode: el.dataset.mode || 'detail', tab: 'orders' });
+  }
+  if (a === 'do-audit-approve') {
+    const w = withdrawals.find(x => x.id === id), u = getUser(w.uid);
+    w.stage = '已通过'; w.reviewer = '运营小王';
+    if (u) { u.reviewing = Math.max(0, +(u.reviewing - w.amount).toFixed(2)); u.withdrawn = +(u.withdrawn + w.amount).toFixed(2); }
+    if (w.reward) { w.rewardStatus = '已到账'; if (u) u.balance = +(u.balance + w.reward).toFixed(2); }
+    S.overlay = null; S.udWdId = null; render(); toast(`已核验用户信息并通过打款 ${w.id}`);
+  }
+  if (a === 'do-audit-reject') {
+    const r = (document.getElementById('audit-reject-reason')?.value || '').trim();
+    if (!r) { document.getElementById('audit-err').textContent = '驳回提现前请先在上方输入驳回理由'; document.getElementById('audit-reject-reason')?.focus(); return; }
+    const w = withdrawals.find(x => x.id === id), u = getUser(w.uid);
+    w.stage = '未通过'; w.failType = '驳回'; w.reviewer = '运营小王'; w.note = '驳回理由：' + r;
+    if (u) { u.reviewing = Math.max(0, +(u.reviewing - w.amount).toFixed(2)); u.balance = +(u.balance + w.amount).toFixed(2); }
+    S.overlay = null; S.udWdId = null; render(); toast(`已驳回 ${w.id}，本金已退回用户余额`);
+  }
+  if (a === 'toggle-bl') {
+    const u = getUser(id);
+    const inDrawer = !!S.overlay;
+    const fn = inDrawer ? subModal : modal;
+    const closeAct = inDrawer ? 'close-sub' : 'close';
+    const content = `<p>${u.blacklisted ? '移出后恢复该用户查券、认领、邀请与提现权限。' : '加入黑名单实施<b>强拦截</b>：禁查券/认领/邀请/提现，新单不产生自身及上级返利（其已有好友正常拿自身返利但不再给黑名单上级分佣）。'}</p>
+       <label>操作原因（必填留痕）<textarea id="bl-reason" placeholder="填写核查依据或解封原因"></textarea></label><div class="err" id="bl-err"></div>`;
+    const foot = `<button data-act="${closeAct}">取消</button><button class="primary ${u.blacklisted ? '' : 'danger'}" data-act="do-toggle-bl" data-id="${u.id}" data-sub="${inDrawer ? '1' : ''}">确认${u.blacklisted ? '移出' : '加入黑名单'}</button>`;
+    if (inDrawer) S.subOverlay = () => fn(u.blacklisted ? `移出黑名单 · ${esc(u.name)}` : `加入黑名单 · ${esc(u.name)}`, content, foot);
+    else S.overlay = () => fn(u.blacklisted ? `移出黑名单 · ${esc(u.name)}` : `加入黑名单 · ${esc(u.name)}`, content, foot);
+    renderOverlay();
+  }
+  if (a === 'do-toggle-bl') {
+    const r = (document.getElementById('bl-reason')?.value || '').trim();
+    if (!r) { document.getElementById('bl-err').textContent = '请填写操作原因'; return; }
+    const u = getUser(id);
+    u.blacklisted = !u.blacklisted; u.blacklistReason = u.blacklisted ? r : '';
+    if (el.dataset.sub === '1') S.subOverlay = null; else S.overlay = null;
+    render(); toast(u.blacklisted ? `已将 ${u.name} 加入黑名单` : `已将 ${u.name} 移出黑名单`);
+  }
+  if (a === 'rsub') { S.rSub = el.dataset.v; render(); }
+  if (a === 'ssub') { S.sSub = el.dataset.v; render(); }
+  if (a === 'add-level') {
+    const lvs = S.draft.levels;
+    const prev = lvs[lvs.length - 1];
+    const nextStart = prev ? (prev.minOrders === 0 ? 1 : prev.minOrders + 10) : 0;
+    if (prev && prev.maxOrders == null) prev.maxOrders = nextStart - 1;
+    const presets = ['大众','黄金','铂金','钻石','黑钻','至尊','王者'];
+    const newName = presets[lvs.length] || `等级 ${lvs.length + 1}`;
+    const newBands = prev
+      ? clone(prev.bands).map(b => ({ ...b, selfRatio: Math.max(10, (Number(b.selfRatio) || 0) - 5), friendRatio: Math.max(0, (Number(b.friendRatio) || 0) - 1) }))
+      : [{ minComm:0, maxComm:10, selfRatio:70, friendRatio:12 }, { minComm:10, maxComm:30, selfRatio:65, friendRatio:10 }, { minComm:30, maxComm:null, selfRatio:60, friendRatio:8 }];
+    lvs.push({ id:'L' + Date.now(), name:newName, minOrders:nextStart, maxOrders:null, bands:newBands });
+    S.cfgErr = ''; render(); toast(`已新增用户等级「${newName}」（${nextStart} 单及以上），可继续编辑或保存`);
+  }
+  if (a === 'del-level') {
+    const lvs = S.draft.levels;
+    if (lvs.length <= 1) { toast('至少保留 1 个用户等级'); return; }
+    const idx = +el.dataset.i;
+    const removed = lvs.splice(idx, 1)[0];
+    if (idx === 0) lvs[0].minOrders = 0;
+    else if (idx >= lvs.length) lvs[lvs.length - 1].maxOrders = null;
+    else lvs[idx - 1].maxOrders = removed.maxOrders;
+    S.cfgErr = ''; render(); toast(`已删除等级「${removed.name}」，相邻单数区间已自动衔接`);
+  }
+  if (a === 'add-band') { const lv = S.draft.levels[+el.dataset.i], last = lv.bands[lv.bands.length - 1]; const mid = (last.minComm || 0) + 20; last.maxComm = mid; lv.bands.push({ minComm:mid, maxComm:null, selfRatio:Math.max(10, last.selfRatio - 5), friendRatio:Math.max(0, last.friendRatio - 2) }); render(); }
+  if (a === 'del-band') { S.draft.levels[+el.dataset.i].bands.splice(+el.dataset.bi, 1); render(); }
+  if (a === 'addtier') { const t = S.draft.rebate.tiers, last = t[t.length - 1]; const nm = (last.min || 0) + 10; last.max = nm; t.push({ min:nm, max:null, days:last.days }); render(); }
+  if (a === 'deltier') { S.draft.rebate.tiers.splice(+el.dataset.i, 1); render(); }
+  if (a === 'delitem') { S.draft.special.items.splice(+el.dataset.i, 1); render(); }
+  if (a === 'delgroup') { S.draft.special.groups.splice(+el.dataset.i, 1); render(); }
+  if (a === 'deluser') { S.draft.special.users.splice(+el.dataset.i, 1); render(); }
+  if (a === 'add-risk-rule') { S.draft.risk.rules.push({ id:'R'+(S.draft.risk.rules.length+1), action:'自定义异常风险动作', window:'近 7 天', minSample:2, op:'次数 ≥', threshold:3, unit:'次', score:15, mode:'累计风险分', enabled:true }); render(); }
+  if (a === 'del-risk-rule') { S.draft.risk.rules.splice(+el.dataset.i, 1); render(); }
+  if (a === 'pick-tpl') { S.activeTplId = +id; render(); }
+  if (a === 'insert-var') { const cur = S.draft.templates.find(t => t.id === S.activeTplId); if (cur) { cur.body += el.dataset.v; render(); } }
+  if (a === 'sim-user') { S.sim.uq = el.dataset.v; render(); }
+  if (a === 'sim-item') { S.sim.itemId = el.dataset.v; render(); }
+  if (a === 'discard') { S.draft = clone(config); S.cfgErr = ''; render(); toast('已放弃未保存的修改'); }
+  if (a === 'save') {
+    const err = validate(S.draft);
+    if (err) { S.cfgErr = err; render(); return; }
+    S.overlay = () => modal('确认保存配置变更', `<p>配置保存后将生成新版本 <b>v${config.version + 1}</b>，仅对新订单、新提现与新自动回复生效。</p>
+      <label>修改原因（必填，写入版本日志）<textarea id="cfg-reason" placeholder="填写本次参数修改原因"></textarea></label><div class="err" id="cfg-err"></div>`,
+      `<button data-act="close">取消</button><button class="primary" data-act="do-save">确认保存生效</button>`);
+    renderOverlay();
+  }
+  if (a === 'do-save') {
+    const r = (document.getElementById('cfg-reason')?.value || '').trim();
+    if (!r) { document.getElementById('cfg-err').textContent = '请填写修改原因'; return; }
+    const partTitle = (CFG_PAGES[S.page] && CFG_PAGES[S.page].title) || '参数配置';
+    S.draft.version = config.version + 1;
+    config = clone(S.draft);
+    configLogs.unshift({ v:config.version, time:'12-18 12:35', who:'运营小王', part:partTitle, change:'保存参数配置变更', reason:r });
+    S.overlay = null; render(); toast(`配置已生效（当前版本 v${config.version}）`);
+  }
+  /* 定向返利：指定商品（先解析后添加） */
+  if (a === 'open-add-item') {
+    const sampleRaw = '4.82 复制打开抖音【可复美胶原棒次抛精华 5 支装】 https://v.douyin.com/kfm88/';
+    S.addItem = { raw:sampleRaw, parsed:parseDouyinItem(sampleRaw), err:'', sr:65, fr:12, start:'', end:'' };
+    S.overlay = () => addItemModal();
+    renderOverlay();
+  }
+  if (a === 'ai-demo') {
+    S.addItem.raw = el.dataset.v; S.addItem.parsed = parseDouyinItem(el.dataset.v); S.addItem.err = '';
+    renderOverlay();
+  }
+  if (a === 'ai-clear') {
+    S.addItem = { raw:'', parsed:null, err:'', sr:65, fr:12, start:'', end:'' };
+    renderOverlay();
+  }
+  if (a === 'ai-parse') {
+    const raw = (document.getElementById('ai-raw')?.value || S.addItem.raw || '').trim();
+    S.addItem.raw = raw;
+    const res = parseDouyinItem(raw);
+    if (res.err) { S.addItem.parsed = null; S.addItem.err = res.err; }
+    else { S.addItem.parsed = res; S.addItem.err = ''; }
+    renderOverlay();
+  }
+  if (a === 'do-add-item') {
+    const p = S.addItem.parsed;
+    if (!p) { S.addItem.err = '请先输入口令/链接并点击「解析商品」'; renderOverlay(); return; }
+    const sr = Number(S.addItem.sr || 0), fr = Number(S.addItem.fr || 0);
+    if (sr + fr > 100) { S.addItem.err = '自身返利 % + 好友返利 % 不能超过 100%'; renderOverlay(); return; }
+    S.draft.special.items.unshift({ plat:'抖音', itemId:p.itemId, title:p.title, price:p.price, commission:p.commission, source:p.source, selfRatio:sr, friendRatio:fr, start:S.addItem.start || '', end:S.addItem.end || '', enabled:true });
+    S.overlay = null; render(); toast(`已添加指定抖音商品「${p.title}」`);
+  }
+
+  /* 定向返利：新建分组 → 直达分组详情与查人添加成员 */
+  if (a === 'open-add-group') {
+    S.addGroup = { name:'', desc:'', sr:68, fr:15, enabled:true, err:'' };
+    S.overlay = () => addGroupModal();
+    renderOverlay();
+  }
+  if (a === 'do-add-group') {
+    const name = (document.getElementById('ng-name')?.value || S.addGroup.name || '').trim();
+    const desc = (document.getElementById('ng-desc')?.value || S.addGroup.desc || '').trim();
+    const sr = Number(S.addGroup.sr || 0), fr = Number(S.addGroup.fr || 0);
+    if (!name) { S.addGroup.err = '请填写分组名称'; renderOverlay(); return; }
+    if (sr + fr > 100) { S.addGroup.err = '自身返利 % + 好友返利 % 不能超过 100%'; renderOverlay(); return; }
+    S.draft.special.groups.push({ id:'G0' + (S.draft.special.groups.length + 1), name, desc: desc || '自定义定向返利分组', selfRatio:sr, friendRatio:fr, members:[], enabled:!!S.addGroup.enabled });
+    const newIdx = S.draft.special.groups.length - 1;
+    S.groupMgr = { idx:newIdx, searchQ:'', filterQ:'' };
+    S.overlay = () => groupMembersDrawer(S.groupMgr.idx);
+    render(); toast(`已创建分组「${name}」，请查询并添加成员`);
+  }
+  if (a === 'edit-group-members') {
+    S.groupMgr = { idx:+el.dataset.i, searchQ:'', filterQ:'' };
+    S.overlay = () => groupMembersDrawer(S.groupMgr.idx);
+    renderOverlay();
+  }
+  if (a === 'gm-demo-q') { S.groupMgr.searchQ = el.dataset.v; renderOverlay(); }
+  if (a === 'gm-do-search') { S.groupMgr.searchQ = (document.getElementById('gm-search')?.value || '').trim(); renderOverlay(); }
+  if (a === 'gm-clear-search') { S.groupMgr.searchQ = ''; renderOverlay(); }
+  if (a === 'gm-add') {
+    const idx = +el.dataset.i, uid = el.dataset.uid, g = S.draft.special.groups[idx];
+    if (!g) return;
+    S.draft.special.groups.forEach((og, oi) => { if (oi !== idx) og.members = og.members.filter(m => m !== uid); });
+    if (!g.members.includes(uid)) g.members.unshift(uid);
+    render(); toast(`已将 ${uname(uid)} 加入「${g.name}」`);
+  }
+  if (a === 'gm-remove') {
+    const idx = +el.dataset.i, uid = el.dataset.uid, g = S.draft.special.groups[idx];
+    if (!g) return;
+    g.members = g.members.filter(m => m !== uid);
+    render(); toast(`已将 ${uname(uid)} 移出「${g.name}」`);
+  }
+
+  /* 定向返利：指定用户（查询选人后配置） */
+  if (a === 'open-add-user') {
+    S.addUser = { q:'', selectedUid:null, sr:70, fr:12, note:'', err:'' };
+    S.overlay = () => addUserModal();
+    renderOverlay();
+  }
+  if (a === 'au-demo-q') { S.addUser.q = el.dataset.v; S.addUser.selectedUid = null; renderOverlay(); }
+  if (a === 'au-do-search') { S.addUser.q = (document.getElementById('au-search')?.value || '').trim(); renderOverlay(); }
+  if (a === 'au-pick') { S.addUser.selectedUid = el.dataset.uid; S.addUser.err = ''; renderOverlay(); }
+  if (a === 'au-clear-pick') { S.addUser.selectedUid = null; renderOverlay(); }
+  if (a === 'do-add-user') {
+    const uid = S.addUser.selectedUid;
+    if (!uid) { S.addUser.err = '请先查询并选中目标用户'; renderOverlay(); return; }
+    const sr = Number(S.addUser.sr || 0), fr = Number(S.addUser.fr || 0);
+    if (sr + fr > 100) { S.addUser.err = '自身返利 % + 好友返利 % 不能超过 100%'; renderOverlay(); return; }
+    const note = (S.addUser.note || '').trim() || '定向返利激励';
+    S.draft.special.users.unshift({ uid, note, selfRatio:sr, friendRatio:fr, enabled:true });
+    S.overlay = null; render(); toast(`已添加指定用户「${uname(uid)}」`);
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (S.subOverlay) { S.subOverlay = null; renderOverlay(); }
+    else if (S.overlay) { S.overlay = null; S.udHistory = []; S.udBackOrderId = null; S.udWdId = null; renderOverlay(); }
+  }
+});
+
+route();
+</script>
+</body>
+</html>
