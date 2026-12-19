@@ -1,0 +1,15 @@
+{
+  "version": "v2.2",
+  "branch": "feat/2026-12-douyin-rebate-v2",
+  "updated": "2026-12-18",
+  "scope": "纯抖音直播返利（两层分佣 + 双层杀熟佣金矩阵 + 11 套自动回复 + 手动结算 + 黑名单与健康分风控）",
+  "entrypoints": {
+    "workbench": "index.html",
+    "ui": "ui/index.html",
+    "admin": "admin/index.html",
+    "prd": "PRD.md",
+    "features": "FEATURES.md",
+    "tests": "TEST_CASES.md",
+    "handoff": "ui/HANDOFF.md"
+  }
+}
