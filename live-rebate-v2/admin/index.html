@@ -111,7 +111,7 @@
   .mask { position:fixed; inset:0; background:rgba(15,23,32,.44); z-index:20; }
   .mask.sub { z-index:25; background:rgba(15,23,32,.36); }
   .drawer { position:fixed; top:0; right:0; bottom:0; width:560px; max-width:100%; background:var(--paper); z-index:21; display:flex; flex-direction:column; box-shadow:-8px 0 28px rgba(15,23,32,.14); animation:drawerIn .18s ease-out; }
-  @keyframes drawerIn { from { transform:translateX(28px); opacity:.6; } to { transform:translateX(0); opacity:1; } }
+  @keyframes drawerIn { from { transform:translateX(16px); } to { transform:translateX(0); } }
   .drawer.wide { width:720px; max-width:95vw; }
   .drawer.user-xl { width:1080px; max-width:95vw; }
   .drawer header, .modal header { display:flex; justify-content:space-between; align-items:center; padding:12px 18px; border-bottom:1px solid var(--line); flex-shrink:0; gap:10px; }
@@ -245,13 +245,35 @@
 
   .lvl-box { border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:12px; background:#fafbfd; }
   .lvl-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:9px; }
+
+  /* 截图同款：等级横向 Tab、等待档位卡片、满额奖励圆形序号 */
+  .lvl-tabs-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; border-bottom:1px solid var(--line); margin-bottom:14px; flex-wrap:wrap; }
+  .lvl-tabs-list { display:flex; gap:2px; flex-wrap:wrap; }
+  .lvl-tab-btn { border:0; border-bottom:2px solid transparent; border-radius:0; background:none; padding:8px 14px; font-size:13px; color:var(--sub); font-weight:500; min-height:36px; }
+  .lvl-tab-btn:hover { color:var(--primary); }
+  .lvl-tab-btn.on { border-bottom-color:#2574f5; color:#2574f5; font-weight:700; }
+  .shot-card { border:1px solid var(--line); border-radius:8px; background:#fff; overflow:hidden; margin-bottom:12px; }
+  .shot-card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .shot-card-head h3 { margin:0; font-size:14.5px; font-weight:700; color:var(--ink); }
+  .shot-card-head .sub { font-size:12px; color:var(--sub); margin-top:2px; }
+  .shot-btn-outline { border:1px solid #3b82f6; color:#2574f5; background:#fff; padding:5px 13px; border-radius:6px; font-size:12.5px; font-weight:600; min-height:32px; }
+  .shot-btn-outline:hover { background:#eff6ff; color:#1d4ed8; border-color:#1d4ed8; }
+  .shot-btn-del { background:#e64522; border-color:#e64522; color:#fff; padding:3px 12px; min-height:28px; font-size:12px; border-radius:5px; }
+  .shot-btn-del:hover { background:#cf3919; border-color:#cf3919; color:#fff; }
+  .tier-circle { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; background:#eaf2ff; color:#2574f5; font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .rwd-arrow { color:#b0bac5; font-size:14px; font-weight:700; padding:0 6px; }
+  .bl-row-mini { display:flex; align-items:center; gap:5px; margin-top:3px; font-size:11px; }
+  .bl-dot { width:6px; height:6px; border-radius:50%; display:inline-block; }
+  .bl-dot.ok { background:var(--good); }
+  .bl-dot.bad { background:var(--bad); }
+  .bl-dot.warn { background:#d97706; }
 </style>
 </head>
 <body>
 <div class="topbar">
   <div>
     <strong>抖音返利 · 管理后台</strong>
-    <span class="tag-dy">纯抖音 · 两层分佣 v2.2</span>
+    <span class="tag-dy">纯抖音 · 两层分佣 v2.3</span>
     <span class="tag">交互原型 · 演示数据 · 不实际打款</span>
   </div>
   <div class="who">管理员 · 运营小王</div>
@@ -275,19 +297,19 @@ const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ========== 演示数据（全量保留原字段 + 增量新字段 + 审单全维字段） ========== */
 const users = [
-  { id:'U10021', name:'小鹿爱囤货', phone:'13800132210', inviteCode:'DY8821', inviterId:null, userType:'直接用户', alipay:'138****2210 · *丽', balance:134.60, reviewing:0, owed:0, pending:38.20, withdrawn:520.00, selfRebate:426.80, friendRebate:182.40, friendCount:12, orders:18, queries:248, withdrawCount:6, lastQuery:'2026-12-17 15:40:12', lastOrder:'2026-12-17 09:00:18', lastReviewer:'运营小王', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-10-12', blacklisted:false, rewardBlacklisted:false, blacklistReason:'',
+  { id:'U10021', name:'小鹿爱囤货', phone:'13800132210', inviteCode:'DY8821', inviterId:null, userType:'直接用户', alipay:'138****2210 · *丽', balance:134.60, reviewing:0, owed:0, pending:38.20, withdrawn:520.00, selfRebate:426.80, friendRebate:182.40, friendCount:12, orders:18, queries:248, withdrawCount:6, lastQuery:'2026-12-17 15:40:12', lastOrder:'2026-12-17 09:00:18', lastReviewer:'运营小王', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-10-12', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'',
     riskHits:[] },
-  { id:'U10087', name:'阿杰', phone:'15900157731', inviteCode:'DY6087', inviterId:'U10021', userType:'好友用户', alipay:'159****7731 · *杰', balance:24.00, reviewing:150.00, owed:0, pending:14.60, withdrawn:300.00, selfRebate:312.50, friendRebate:48.20, friendCount:3, orders:7, queries:164, withdrawCount:4, lastQuery:'2026-12-17 14:12:08', lastOrder:'2026-12-17 09:14:22', lastReviewer:'运营小王', rejectCount:1, lastRejectTime:'2026-12-12 18:10:05', lastRejectBy:'财务小李', restrictUntil:'', mpAllowed:true, joined:'2026-11-05', blacklisted:false, rewardBlacklisted:false, blacklistReason:'',
+  { id:'U10087', name:'阿杰', phone:'15900157731', inviteCode:'DY6087', inviterId:'U10021', userType:'好友用户', alipay:'159****7731 · *杰', balance:24.00, reviewing:150.00, owed:0, pending:14.60, withdrawn:300.00, selfRebate:312.50, friendRebate:48.20, friendCount:3, orders:7, queries:164, withdrawCount:4, lastQuery:'2026-12-17 14:12:08', lastOrder:'2026-12-17 09:14:22', lastReviewer:'运营小王', rejectCount:1, lastRejectTime:'2026-12-12 18:10:05', lastRejectBy:'财务小李', restrictUntil:'', mpAllowed:true, joined:'2026-11-05', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'',
     riskHits:[ { rule:'近 7 天退款维权占比偏高', window:'近 7 天', metric:'33.3%（2/6 单，阈值 30%）', score:30, mode:'累计风险分' }, { rule:'单日查券频次偏高', window:'近 7 天', metric:'86 次（仅提示）', score:0, mode:'仅提示' } ] },
-  { id:'U10132', name:'直播间常客', phone:'18600180915', inviteCode:'DY3132', inviterId:'U10021', userType:'好友用户', alipay:'186****0915 · *敏', balance:0, reviewing:80.00, owed:6.00, pending:22.00, withdrawn:88.00, selfRebate:124.00, friendRebate:0, friendCount:0, orders:9, queries:356, withdrawCount:5, lastQuery:'2026-12-17 16:01:58', lastOrder:'2026-12-17 08:30:11', lastReviewer:'财务小李', rejectCount:3, lastRejectTime:'2026-12-17 16:22:40', lastRejectBy:'财务小李', restrictUntil:'', mpAllowed:true, joined:'2026-11-12', blacklisted:false, rewardBlacklisted:false, blacklistReason:'',
+  { id:'U10132', name:'直播间常客', phone:'18600180915', inviteCode:'DY3132', inviterId:'U10021', userType:'好友用户', alipay:'186****0915 · *敏', balance:0, reviewing:80.00, owed:6.00, pending:22.00, withdrawn:88.00, selfRebate:124.00, friendRebate:0, friendCount:0, orders:9, queries:356, withdrawCount:5, lastQuery:'2026-12-17 16:01:58', lastOrder:'2026-12-17 08:30:11', lastReviewer:'财务小李', rejectCount:3, lastRejectTime:'2026-12-17 16:22:40', lastRejectBy:'财务小李', restrictUntil:'', mpAllowed:true, joined:'2026-11-12', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'',
     riskHits:[ { rule:'近 30 天已结算后维权扣回超标', window:'近 30 天', metric:'2 次（阈值 2 次）', score:35, mode:'累计风险分' }, { rule:'抖音联盟违规订单超标', window:'近 30 天', metric:'1 单（阈值 1 单）', score:30, mode:'累计风险分' }, { rule:'高频订单号认领失败', window:'近 7 天', metric:'7 次（阈值 5 次）', score:15, mode:'累计风险分' } ] },
-  { id:'U10208', name:'小花爱喝咖啡', phone:'13900139208', inviteCode:'DY9208', inviterId:'U10021', userType:'好友用户', alipay:'未绑定', balance:8.40, reviewing:0, owed:0, pending:12.80, withdrawn:0, selfRebate:21.20, friendRebate:0, friendCount:0, orders:0, queries:18, withdrawCount:0, lastQuery:'2026-12-17 10:40:00', lastOrder:'2026-12-17 10:42:15', lastReviewer:'—', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-12-17', blacklisted:false, rewardBlacklisted:false, blacklistReason:'',
+  { id:'U10208', name:'小花爱喝咖啡', phone:'13900139208', inviteCode:'DY9208', inviterId:'U10021', userType:'好友用户', alipay:'未绑定', balance:8.40, reviewing:0, owed:0, pending:12.80, withdrawn:0, selfRebate:21.20, friendRebate:0, friendCount:0, orders:0, queries:18, withdrawCount:0, lastQuery:'2026-12-17 10:40:00', lastOrder:'2026-12-17 10:42:15', lastReviewer:'—', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-12-17', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'',
     riskHits:[] },
-  { id:'U10255', name:'省钱的猫', phone:'17700174402', inviteCode:'DY5255', inviterId:null, userType:'直接用户', alipay:'177****4402 · *婷', balance:46.80, reviewing:0, owed:0, pending:56.30, withdrawn:1360.00, selfRebate:1080.50, friendRebate:412.60, friendCount:28, orders:34, queries:612, withdrawCount:15, lastQuery:'2026-12-17 13:20:09', lastOrder:'2026-12-15 19:22:00', lastReviewer:'运营小王', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-09-18', blacklisted:false, rewardBlacklisted:false, blacklistReason:'',
+  { id:'U10255', name:'省钱的猫', phone:'17700174402', inviteCode:'DY5255', inviterId:null, userType:'直接用户', alipay:'177****4402 · *婷', balance:46.80, reviewing:0, owed:0, pending:56.30, withdrawn:1360.00, selfRebate:1080.50, friendRebate:412.60, friendCount:28, orders:34, queries:612, withdrawCount:15, lastQuery:'2026-12-17 13:20:09', lastOrder:'2026-12-15 19:22:00', lastReviewer:'运营小王', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-09-18', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'',
     riskHits:[] },
-  { id:'U10342', name:'周末逛逛', phone:'18800183317', inviteCode:'DY7342', inviterId:'U10255', userType:'好友用户', alipay:'188****3317 · *周', balance:18.50, reviewing:200.00, owed:0, pending:15.00, withdrawn:200.00, selfRebate:248.00, friendRebate:32.40, friendCount:2, orders:5, queries:192, withdrawCount:3, lastQuery:'2026-12-17 11:15:30', lastOrder:'2026-12-17 11:18:10', lastReviewer:'运营小王', rejectCount:1, lastRejectTime:'2026-12-14 19:05:12', lastRejectBy:'运营小王', restrictUntil:'', mpAllowed:true, joined:'2026-11-28', blacklisted:false, rewardBlacklisted:false, blacklistReason:'',
+  { id:'U10342', name:'周末逛逛', phone:'18800183317', inviteCode:'DY7342', inviterId:'U10255', userType:'好友用户', alipay:'188****3317 · *周', balance:18.50, reviewing:200.00, owed:0, pending:15.00, withdrawn:200.00, selfRebate:248.00, friendRebate:32.40, friendCount:2, orders:5, queries:192, withdrawCount:3, lastQuery:'2026-12-17 11:15:30', lastOrder:'2026-12-17 11:18:10', lastReviewer:'运营小王', rejectCount:1, lastRejectTime:'2026-12-14 19:05:12', lastRejectBy:'运营小王', restrictUntil:'', mpAllowed:true, joined:'2026-11-28', blacklisted:false, blacklistReason:'', rewardBlacklisted:true, rewardBlacklistReason:'存在异常互刷拉新行为，取消邀请好友奖励（本人正常查券提现不受影响）',
     riskHits:[ { rule:'近 7 天退款维权占比偏高', window:'近 7 天', metric:'35.0%（阈值 30%）', score:25, mode:'累计风险分' }, { rule:'同设备关联多账号', window:'累计', metric:'2 个账号', score:20, mode:'累计风险分' } ] },
-  { id:'U10409', name:'羊毛测试号09', phone:'13700137409', inviteCode:'DY4409', inviterId:'U10255', userType:'好友用户', alipay:'137****7409 · *张', balance:12.00, reviewing:0, owed:0, pending:0, withdrawn:0, selfRebate:12.00, friendRebate:0, friendCount:0, orders:4, queries:420, withdrawCount:2, lastQuery:'2026-12-17 12:01:02', lastOrder:'2026-12-17 12:05:00', lastReviewer:'财务小李', rejectCount:2, lastRejectTime:'2026-12-16 17:40:10', lastRejectBy:'财务小李', restrictUntil:'2027-01-16', mpAllowed:false, joined:'2026-12-10', blacklisted:true, rewardBlacklisted:true, blacklistReason:'多次批量下单秒退刷高返，人工核实加入黑名单',
+  { id:'U10409', name:'羊毛测试号09', phone:'13700137409', inviteCode:'DY4409', inviterId:'U10255', userType:'好友用户', alipay:'137****7409 · *张', balance:12.00, reviewing:0, owed:0, pending:0, withdrawn:0, selfRebate:12.00, friendRebate:0, friendCount:0, orders:4, queries:420, withdrawCount:2, lastQuery:'2026-12-17 12:01:02', lastOrder:'2026-12-17 12:05:00', lastReviewer:'财务小李', rejectCount:2, lastRejectTime:'2026-12-16 17:40:10', lastRejectBy:'财务小李', restrictUntil:'2027-01-16', mpAllowed:false, joined:'2026-12-10', blacklisted:true, blacklistReason:'多次批量下单秒退刷高返，人工核实加入权限黑名单（全部拉黑）', rewardBlacklisted:true, rewardBlacklistReason:'关联异常刷单，同步禁止获得邀请好友奖励',
     riskHits:[ { rule:'抖音联盟违规订单超标', window:'近 30 天', metric:'3 单（阈值 1 单）', score:50, mode:'累计风险分' }, { rule:'近 7 天退款维权占比偏高', window:'近 7 天', metric:'75.0%（阈值 30%）', score:25, mode:'累计风险分' } ] }
 ];
 
@@ -327,11 +349,11 @@ const orders = [
 
 const withdrawals = [
   { id:'W20261217001', uid:'U10132', amount:80.00, fee:0, reward:0, rewardStatus:'无', mode:'风控人工', stage:'待审核', time:'12-17 14:15', reviewer:'—', note:'命中高风险（健康分 20），强制人工复核' },
-  { id:'W20261217002', uid:'U10087', amount:150.00, fee:0, reward:5.00, rewardStatus:'待发放', mode:'人工', stage:'待审核', time:'12-17 11:21', reviewer:'—', note:'单笔超 ¥100，需人工核查' },
-  { id:'W20261217003', uid:'U10342', amount:200.00, fee:0, reward:12.00, rewardStatus:'待发放', mode:'风控人工', stage:'待审核', time:'12-17 10:05', reviewer:'—', note:'中风险（健康分 55）强制人工审核' },
+  { id:'W20261217002', uid:'U10087', amount:150.00, fee:0, reward:2.00, rewardStatus:'待发放', mode:'人工', stage:'待审核', time:'12-17 11:21', reviewer:'—', note:'单笔超 ¥100，需人工核查' },
+  { id:'W20261217003', uid:'U10342', amount:200.00, fee:0, reward:5.00, rewardStatus:'待发放', mode:'风控人工', stage:'待审核', time:'12-17 10:05', reviewer:'—', note:'中风险（健康分 55）强制人工审核' },
   { id:'W20261217004', uid:'U10021', amount:50.00, fee:0, reward:0, rewardStatus:'无', mode:'自动', stage:'已通过', time:'12-17 09:58', reviewer:'系统自动' },
-  { id:'W20261216005', uid:'U10255', amount:120.00, fee:0, reward:5.00, rewardStatus:'已到账', mode:'人工', stage:'已通过', time:'12-16 16:40', reviewer:'运营小王' },
-  { id:'W20261215006', uid:'U10132', amount:100.00, fee:0, reward:5.00, rewardStatus:'未发放', mode:'人工', stage:'未通过', failType:'驳回', time:'12-15 10:20', reviewer:'财务小李', note:'驳回理由：关联订单存在售后维权与联盟违规，暂驳回核查' }
+  { id:'W20261216005', uid:'U10255', amount:120.00, fee:0, reward:2.00, rewardStatus:'已到账', mode:'人工', stage:'已通过', time:'12-16 16:40', reviewer:'运营小王' },
+  { id:'W20261215006', uid:'U10132', amount:100.00, fee:0, reward:2.00, rewardStatus:'未发放', mode:'人工', stage:'未通过', failType:'驳回', time:'12-15 10:20', reviewer:'财务小李', note:'驳回理由：关联订单存在售后维权与联盟违规，暂驳回核查' }
 ];
 
 const ledger = [
@@ -341,7 +363,7 @@ const ledger = [
   { time:'12-17 09:58', uid:'U10021', type:'提现申请', bal:-50.00, owed:0, ref:'' },
   { time:'12-17 09:58', uid:'U10021', type:'提现成功', bal:0, owed:0, ref:'' },
   { time:'12-16 19:15', uid:'U10021', type:'好友返利到账', bal:6.40, owed:0, plat:'抖音', ref:'DY2026121000031', title:'好友 阿杰 · 挂耳式蓝牙耳机' },
-  { time:'12-16 16:42', uid:'U10255', type:'提现奖励', bal:5.00, owed:0, ref:'' },
+  { time:'12-16 16:42', uid:'U10255', type:'提现奖励', bal:2.00, owed:0, ref:'' },
   { time:'12-15 18:20', uid:'U10132', type:'自动扣回', bal:-2.00, owed:6.00, plat:'抖音', ref:'DY2026121400661', title:'雅诗兰黛小棕瓶眼霜 15ml（维权）' },
   { time:'12-15 18:20', uid:'U10021', type:'好友返利扣回', bal:-1.80, owed:0, plat:'抖音', ref:'DY2026121400661', title:'好友 直播间常客 维权同步扣回' }
 ];
@@ -390,34 +412,65 @@ const recon = [
   { date:'12-14', upstream:136.50, settledSelf:110.20, settledFriend:22.40, advance:0, payout:420.00, receipt:420.00 }
 ];
 
-/* ========== 参数配置（含双层用户等级矩阵 + 提现风控规则 + 11 套回复模板） ========== */
+/* ========== 参数配置（对齐截图默认等级矩阵 / 结算等待档位 / 多类型满额提现奖励 + 提现风控 + 11 套回复模板） ========== */
 let config = {
-  version: 10,
+  version: 11,
   levels: [
-    { id:'L1', name:'大众', minOrders:0, maxOrders:0, bands:[
-      { minComm:0, maxComm:10, selfRatio:75, friendRatio:15 },
-      { minComm:10, maxComm:30, selfRatio:70, friendRatio:14 },
-      { minComm:30, maxComm:null, selfRatio:65, friendRatio:12 }
+    { id:'L1', name:'大众会员', minOrders:0, maxOrders:0, bands:[
+      { maxComm:0.1, selfRatio:1000, friendRatio:10 },
+      { maxComm:0.2, selfRatio:600, friendRatio:10 },
+      { maxComm:0.3, selfRatio:400, friendRatio:10 },
+      { maxComm:0.4, selfRatio:300, friendRatio:10 },
+      { maxComm:0.5, selfRatio:260, friendRatio:10 },
+      { maxComm:1, selfRatio:200, friendRatio:10 },
+      { maxComm:3, selfRatio:150, friendRatio:10 },
+      { maxComm:5, selfRatio:120, friendRatio:10 },
+      { maxComm:10, selfRatio:110, friendRatio:10 },
+      { maxComm:20, selfRatio:105, friendRatio:10 },
+      { maxComm:30, selfRatio:100, friendRatio:10 },
+      { maxComm:50, selfRatio:100, friendRatio:10 },
+      { maxComm:100, selfRatio:100, friendRatio:10 },
+      { maxComm:999999, selfRatio:100, friendRatio:10 }
     ]},
-    { id:'L2', name:'黄金', minOrders:1, maxOrders:3, bands:[
-      { minComm:0, maxComm:10, selfRatio:70, friendRatio:14 },
-      { minComm:10, maxComm:30, selfRatio:65, friendRatio:12 },
-      { minComm:30, maxComm:null, selfRatio:60, friendRatio:10 }
+    { id:'L2', name:'黄金会员', minOrders:1, maxOrders:1, bands:[
+      { maxComm:1, selfRatio:118.8, friendRatio:10 },
+      { maxComm:5, selfRatio:108, friendRatio:10 },
+      { maxComm:10, selfRatio:102.9, friendRatio:10 },
+      { maxComm:20, selfRatio:95.6, friendRatio:10 },
+      { maxComm:30, selfRatio:95.5, friendRatio:10 },
+      { maxComm:50, selfRatio:95.4, friendRatio:10 },
+      { maxComm:100, selfRatio:95.4, friendRatio:10 },
+      { maxComm:999999, selfRatio:90.5, friendRatio:10 }
     ]},
-    { id:'L3', name:'铂金', minOrders:4, maxOrders:9, bands:[
-      { minComm:0, maxComm:10, selfRatio:65, friendRatio:12 },
-      { minComm:10, maxComm:30, selfRatio:60, friendRatio:12 },
-      { minComm:30, maxComm:null, selfRatio:55, friendRatio:10 }
+    { id:'L3', name:'铂金会员', minOrders:2, maxOrders:2, bands:[
+      { maxComm:1, selfRatio:118.8, friendRatio:10 },
+      { maxComm:5, selfRatio:108, friendRatio:10 },
+      { maxComm:10, selfRatio:102.9, friendRatio:10 },
+      { maxComm:20, selfRatio:95.6, friendRatio:10 },
+      { maxComm:30, selfRatio:95.5, friendRatio:10 },
+      { maxComm:50, selfRatio:95.4, friendRatio:10 },
+      { maxComm:100, selfRatio:95.4, friendRatio:10 },
+      { maxComm:999999, selfRatio:90.5, friendRatio:10 }
     ]},
-    { id:'L4', name:'钻石', minOrders:10, maxOrders:null, bands:[
-      { minComm:0, maxComm:10, selfRatio:55, friendRatio:10 },
-      { minComm:10, maxComm:30, selfRatio:50, friendRatio:10 },
-      { minComm:30, maxComm:null, selfRatio:45, friendRatio:8 }
+    { id:'L4', name:'钻石会员', minOrders:3, maxOrders:null, bands:[
+      { maxComm:2, selfRatio:100, friendRatio:10 },
+      { maxComm:3, selfRatio:95, friendRatio:10 },
+      { maxComm:5, selfRatio:92, friendRatio:10 },
+      { maxComm:10, selfRatio:80, friendRatio:10 },
+      { maxComm:20, selfRatio:75, friendRatio:10 },
+      { maxComm:30, selfRatio:70, friendRatio:10 },
+      { maxComm:99999, selfRatio:70, friendRatio:10 }
     ]}
   ],
   rebate: {
     guard: { enabled:true, payThreshold:500, commThreshold:80, capAmount:25 },
-    tiers: [ {min:0,max:5,days:0},{min:5,max:10,days:7},{min:10,max:20,days:15},{min:20,max:30,days:20},{min:30,max:50,days:30},{min:50,max:null,days:45} ]
+    tiers: [
+      { minComm:100.00, days:45 },
+      { minComm:50.00, days:30 },
+      { minComm:30.00, days:20 },
+      { minComm:20.00, days:15 },
+      { minComm:10.00, days:7 }
+    ]
   },
   special: {
     items: [
@@ -444,8 +497,25 @@ let config = {
       { id:'R6', action:'单日高频异常查券预警', window:'近 7 天', minSample:1, op:'单日 ≥', threshold:80, unit:'次', score:0, mode:'仅提示', enabled:true }
     ]
   },
-  withdraw: { min:10, max:200, perDay:3, fee:0, manualFrom:100 },
-  reward: { enabled:true, perDay:1, tiers:[ {need:100,give:5},{need:200,give:12} ], inviteCashEnabled:false, inviteCashAmt:8.8 },
+  withdraw: { min:10, max:500, perDay:3, fee:0, manualFrom:100 },
+  reward: {
+    enabled: true,
+    perDay: 1,
+    types: [
+      { id:'RT1', name:'单笔满额提现奖励', desc:'全量用户单笔提现达标自动发奖（默认）', enabled:true, tiers:[
+        { need:100.00, give:2.00 },
+        { need:200.00, give:5.00 },
+        { need:400.00, give:12.00 },
+        { need:500.00, give:15.00 }
+      ]},
+      { id:'RT2', name:'首次满额提现加码', desc:'新客首次单笔达标额外激励（按需开启）', enabled:false, tiers:[
+        { need:100.00, give:3.00 },
+        { need:200.00, give:8.00 }
+      ]}
+    ],
+    inviteCashEnabled: false,
+    inviteCashAmt: 8.8
+  },
   replyMeta: { recKeywords: '推荐,爆款,高佣推荐', claimValidDays: 7, claimDailyLimit: 10 },
   templates: [
     { id:1, name:'抖音低佣查询成功', channel:'聊天流', trigger:'抖音接口仅命中普通商品库', showServiceBtn:true, enabled:true, vars:['{商品名}','{券后价}','{预计返利}'],
@@ -454,8 +524,8 @@ let config = {
       body:'您的抖音订单 {订单号}（{商品名}）已进入等待结算期，等待 {等待天数} 天，预计 {预计结算时间} 自动到账可提现余额。' },
     { id:3, name:'抖音高佣查询成功', channel:'聊天流', trigger:'抖音接口仅命中高佣商品库', showServiceBtn:false, enabled:true, vars:['{商品名}','{券后价}','{预计返利}'],
       body:'挖到高佣好物啦！{商品名} 券后 {券后价}，下单预计返 {预计返利}，下单 5 分钟后会收到付款通知。' },
-    { id:4, name:'抖音高低佣查询成功', channel:'聊天流', trigger:'抖音接口同时命中高佣商品库与普通商品库（双库均展示，默认选中高佣）', showServiceBtn:false, enabled:true, vars:['{商品名}','{普通返利}','{高佣返利}','{多返金额}'],
-      body:'发现同款存在「高佣活动」链路，已默认为您选中高佣（多返 {多返金额}），也可点击卡片切换普通链接下单！' },
+    { id:4, name:'抖音高低佣查询成功', channel:'聊天流', trigger:'抖音接口同时命中高佣商品库与普通商品库（双库均展示，默认选中高佣）', showServiceBtn:false, enabled:true, vars:['{商品名}','{普通返利}','{高佣返利}'],
+      body:'发现同款存在「高佣活动」链路，已默认为您选中高佣，也可点击卡片切换普通链接下单！' },
     { id:5, name:'抖音推荐列表', channel:'聊天流', trigger:'用户输入推荐关键词', showServiceBtn:false, enabled:true, vars:['{商品数量}','{最高返利}'],
       body:'为你精选 {商品数量} 款今日抖音高佣爆款，最高单笔返 {最高返利}，点击卡片直接领券下单👇' },
     { id:6, name:'抖音订单已被绑定', channel:'聊天流', trigger:'粘贴订单号已被他人或本人绑定', showServiceBtn:true, enabled:true, vars:['{订单号}'],
@@ -474,6 +544,7 @@ let config = {
 };
 
 const configLogs = [
+  { v:11, time:'12-19 11:30', who:'运营小王', part:'用户与参数配置', change:'黑名单拆分为「权限黑名单（全部拉黑）」与「奖励黑名单（禁获邀请好友奖励）」；用户等级默认规则对齐抖音 4 档（大众/黄金/铂金/钻石）并支持超 100% 补贴与复制/粘贴；结算等待天数对齐佣金门槛 5 档（100/50/30/20/10 元对应 45/30/20/15/7 天）；满额提现奖励支持全局开关与多类型增删（默认 100→2 / 200→5 / 400→12 / 500→15）', reason:'与线上业务规则全面对齐' },
   { v:10, time:'12-18 12:30', who:'运营小王', part:'后台交互 v2.2', change:'参数配置顶部 Tab 拆分为左侧导航独立子页；用户等级支持自由增删并自动衔接区间；全站用户详情统一为右侧推出全维抽屉（图 1 + 图 2 多 Tab）；订单明细风险等级移至用户旁并支持点用户弹抽屉、优化订单详情排版', reason:'进一步提升运营审单与参数配置操作效率' },
   { v:9, time:'12-17 18:10', who:'运营小王', part:'用户与风控', change:'上线用户价值报表、用户健康分滑动窗风控、提现审核顶部决策抽屉与 11 套回复模板', reason:'完善纯抖音两层分佣运营与风控审单闭环' },
   { v:8, time:'12-17 15:30', who:'运营小王', part:'全部 v2.0', change:'升级纯抖音两层分佣；新增用户等级双层佣金矩阵、提现风控健康分规则与 11 套回复模板', reason:'代理拉新推广抖音返利小程序 v2 上线' }
@@ -482,7 +553,7 @@ const configLogs = [
 /* ========== 状态管理 ========== */
 const S = {
   page:'dashboard', f:{}, overlay:null, subOverlay:null, toast:null,
-  rSub:'matrix', sSub:'items', activeTplId:1,
+  rSub:'matrix', sSub:'items', activeTplId:1, activeLevelIdx:0, copiedBands:null,
   draft:null, cfgErr:'',
   udUid:null, udTab:'orders', udOrderStatus:'全部', udPenaltyOnly:false, udLedgerType:'全部',
   udWdId:null, udWdMode:'detail', udHistory:[], udBackOrderId:null,
@@ -578,7 +649,7 @@ const CFG_PAGES = {
   'cfg-special': { tab:'special', title:'定向返利', desc:'按「指定用户 ＞ 用户分组 ＞ 指定商品」优先级配置双层定向分佣比例。' },
   'cfg-sim': { tab:'sim', title:'规则试算', desc:'实时模拟任意下单用户与抖音订单的三层分佣结果（自身返利 + 上级好友 + 平台净收益）。' },
   'cfg-risk': { tab:'risk', title:'提现风控规则', desc:'配置账号健康分三档区间、提现拦截策略与各风险动作滑动窗计分规则。' },
-  'cfg-withdraw': { tab:'withdraw', title:'提现与奖励', desc:'配置单笔提现限额、每日次数、手续费、人工审核起点、满额提现奖励与拉新奖励开关。' },
+  'cfg-withdraw': { tab:'withdraw', title:'提现与奖励', desc:'配置单笔提现限额、每日次数、手续费、人工审核起点、提现满额奖励（总开关 + 多类型增删）与拉新奖励开关。' },
   'cfg-templates': { tab:'templates', title:'回复内容模板', desc:'配置小程序 11 套自动回复模板文案、可用变量与「联系客服」按钮开关，所见即所得。' },
   'cfg-logs': { tab:'logs', title:'修改记录', desc:'追溯历次参数配置版本变更内容、操作人与修改原因。' }
 };
@@ -809,19 +880,20 @@ pages.users = () => {
     const inv = u.inviterId ? getUser(u.inviterId) : null;
     const hitQ = !q || u.id.toUpperCase().includes(q) || u.name.toUpperCase().includes(q) || u.phone.includes(q) || u.inviteCode.toUpperCase().includes(q) || (inv && (inv.name.toUpperCase().includes(q) || inv.id.toUpperCase().includes(q)));
     const hitFt = ft === '全部' || (ft === '有欠款' && u.owed > 0) || (ft === '有提现在审' && u.reviewing > 0) || (ft === '未绑支付宝' && u.alipay === '未绑定');
-    return hitQ && hitFt && (ut === '全部' || u.userType === ut) && (rk === '全部' || h.level === rk) && (bl === '全部' || (bl === '黑名单' ? u.blacklisted : !u.blacklisted));
+    const hitBl = bl === '全部' || (bl === '正常' && !u.blacklisted && !u.rewardBlacklisted) || (bl === '权限黑名单' && u.blacklisted) || (bl === '奖励黑名单' && u.rewardBlacklisted);
+    return hitQ && hitFt && (ut === '全部' || u.userType === ut) && (rk === '全部' || h.level === rk) && hitBl;
   });
   return `
-  <div class="head"><div><h1>用户管理</h1><p>只读核查用户完整账户资产（联系方式、邀请关系、分组、支付宝、4 项资金、累计提现/订单/好友数、个人与好友返利、健康分与黑名单）；点击任意用户或邀请人右侧推出统一详情抽屉。</p></div></div>
+  <div class="head"><div><h1>用户管理</h1><p>核查用户完整账户资产、健康分与双黑名单（权限黑名单=全部拉黑；奖励黑名单=无法获得邀请好友奖励）；点击任意用户或邀请人右侧推出统一详情抽屉。</p></div></div>
   <div class="filters">
     <input type="search" placeholder="邀请码 / 手机号 / 用户 ID / 昵称 / 邀请人" value="${esc(S.f.uq || '')}" data-f="uq" style="width:265px">
     ${sel('ufilter', ['全部','有欠款','有提现在审','未绑支付宝'], ft, '账户状态')}
     ${sel('utype', ['全部','直接用户','好友用户'], ut, '用户类型')}
     ${sel('urisk', ['全部','低风险','中风险','高风险'], rk, '风控等级')}
-    ${sel('ubl', ['全部','正常','黑名单'], bl, '黑名单')}
+    ${sel('ubl', ['全部','正常','权限黑名单','奖励黑名单'], bl, '黑名单')}
     <span style="color:var(--sub)">共 ${list.length} 人</span>
   </div>
-  ${table(['用户 / 联系方式','邀请人 / 类型 / 分组','支付宝','账户资金（可提现 / 审核 / 待结 / 欠款）','累计提现 / 订单 / 好友','累计返利（个人 / 好友）','健康分 / 黑名单','操作'], list.map(u => {
+  ${table(['用户 / 联系方式','邀请人 / 类型 / 分组','支付宝','账户资金（可提/审中/待结/欠款）','累计提现 / 订单 / 好友','累计返利（个人 / 好友）','健康分 / 双黑名单','操作'], list.map(u => {
     const h = calcUserHealth(u);
     const inv = u.inviterId ? getUser(u.inviterId) : null;
     const totalReb = +(u.selfRebate + u.friendRebate).toFixed(2);
@@ -839,8 +911,9 @@ pages.users = () => {
       </div>`,
       `<div style="font-size:12px;font-variant-numeric:tabular-nums"><b>${yuan(u.withdrawn)}</b><small>${u.orders} 单 · <b>${u.friendCount}</b> 位好友</small></div>`,
       `<div style="font-size:12px;font-variant-numeric:tabular-nums"><b class="plus">${yuan(totalReb)}</b><small>个人 ${yuan(u.selfRebate)} · 好友 ${yuan(u.friendRebate)}</small></div>`,
-      `<div><b class="num">${h.health}分</b> ${pill(h.level, h.cls)}</div>`
-        + `<div style="margin-top:3px">${u.blacklisted ? `${pill('黑名单', 'dark')} <button class="link" style="font-size:11.5px;padding:0" data-act="toggle-bl" data-id="${u.id}">移出</button>` : `<span style="font-size:11.5px;color:var(--good)">正常</span> <button class="link danger" style="font-size:11.5px;padding:0" data-act="toggle-bl" data-id="${u.id}">加黑</button>`}</div>`,
+      `<div><b style="font-variant-numeric:tabular-nums">${h.health}分</b> ${pill(h.level, h.cls)}</div>`
+        + `<div class="bl-row-mini"><span class="bl-dot ${u.blacklisted ? 'bad' : 'ok'}"></span>${u.blacklisted ? pill('权限黑名单', 'dark') : '<span style="color:var(--sub)">权限正常</span>'}<button class="link ${u.blacklisted ? '' : 'danger'}" style="font-size:11px;padding:0 2px" data-act="toggle-bl" data-btype="perm" data-id="${u.id}">${u.blacklisted ? '移出' : '拉黑'}</button></div>`
+        + `<div class="bl-row-mini"><span class="bl-dot ${u.rewardBlacklisted ? 'warn' : 'ok'}"></span>${u.rewardBlacklisted ? pill('奖励黑名单', 'warn') : '<span style="color:var(--sub)">奖励正常</span>'}<button class="link ${u.rewardBlacklisted ? '' : 'danger'}" style="font-size:11px;padding:0 2px" data-act="toggle-bl" data-btype="reward" data-id="${u.id}">${u.rewardBlacklisted ? '移出' : '拉黑'}</button></div>`,
       `<button class="link" data-act="user" data-id="${u.id}">详情</button>`
     ];
   }), '没有符合条件的用户', true)}`;
@@ -863,7 +936,7 @@ pages.withdraw = () => {
       ? `<button class="link" style="font-weight:700" data-act="wd-audit" data-mode="audit" data-id="${w.id}">审核</button>`
       : `<button class="link" data-act="wd-audit" data-mode="detail" data-id="${w.id}">详情</button>`;
     return [
-      w.id, `<button class="user-link-btn" data-act="wd-audit" data-mode="${w.stage === '待审核' ? 'audit' : 'detail'}" data-id="${w.id}">${esc(uname(w.uid))}</button><small>${w.uid}${u.blacklisted ? ' · 黑名单' : ''}</small>`,
+      w.id, `<button class="user-link-btn" data-act="wd-audit" data-mode="${w.stage === '待审核' ? 'audit' : 'detail'}" data-id="${w.id}">${esc(uname(w.uid))}</button><small>${w.uid}${u.blacklisted ? ' · 权限黑名单' : ''}${u.rewardBlacklisted ? ' · 奖励黑名单' : ''}</small>`,
       `<span class="num"><b>${h.health}</b> 分</span> ${pill(h.level, h.cls)}`,
       `<span class="num">${yuan(w.amount)}<small>到账 ${yuan(w.amount - w.fee)}</small></span>`,
       w.reward ? `${yuan(w.reward)} ${pill(w.rewardStatus, rewardPill(w.rewardStatus))}` : '—',
@@ -934,40 +1007,60 @@ function renderConfigPage(pageKey) {
     const sub = S.rSub;
     let inner = '';
     if (sub === 'matrix') {
+      if (S.activeLevelIdx >= d.levels.length) S.activeLevelIdx = Math.max(0, d.levels.length - 1);
+      const li = S.activeLevelIdx;
+      const lv = d.levels[li];
+      const rangeLbl = x => x.maxOrders == null ? `${x.minOrders}单及以上` : `${x.minOrders}-${x.maxOrders}单`;
       inner = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
-        <div class="notice info" style="margin:0;flex:1;min-width:260px">按<b>下单人累计已付款单数</b>决定等级（区间连续无空档，已付款即占名额、退单不返还）；支持自由新增或删除等级。每个等级内按<b>单笔抖音佣金区间</b>配置「自身% + 上级好友%」，<b>平台% = 100% − 两者</b>自动计算。</div>
-        <button type="button" class="primary" data-act="add-level">＋ 新增用户等级</button>
+      <div class="lvl-tabs-bar">
+        <div class="lvl-tabs-list">
+          ${d.levels.map((x, idx) => `<button type="button" class="lvl-tab-btn ${idx === li ? 'on' : ''}" data-act="pick-level" data-i="${idx}">${esc(x.name)}-${rangeLbl(x)}</button>`).join('')}
+        </div>
+        <button type="button" class="shot-btn-outline" data-act="add-level">＋ 新增用户等级</button>
       </div>
-      ${d.levels.map((lv, li) => `
-        <div class="lvl-box">
-          <div class="lvl-head">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <b>等级 ${li + 1}：</b>
-              <input type="text" value="${esc(lv.name)}" data-c="levels.${li}.name" style="width:92px;font-weight:700">
-              <span>累计已付单数：</span>
-              <input type="number" min="0" value="${lv.minOrders}" data-c="levels.${li}.minOrders" style="width:66px"> 单 至
-              ${lv.maxOrders == null ? '<b>及以上（兜底档）</b>' : `<input type="number" min="0" value="${lv.maxOrders}" data-c="levels.${li}.maxOrders" style="width:66px"> 单`}
-            </div>
-            <div style="display:flex;align-items:center;gap:10px">
-              <button type="button" class="link" data-act="add-band" data-i="${li}">＋ 加佣金档</button>
-              ${d.levels.length > 1 ? `<button type="button" class="link danger" data-act="del-level" data-i="${li}">删除等级</button>` : '<span style="font-size:11.5px;color:var(--sub)">至少保留 1 级</span>'}
-            </div>
-          </div>
-          <table class="tier-table"><thead><tr><th>单笔佣金下限（含）</th><th>单笔佣金上限（不含）</th><th>下单人自身返利 %</th><th>上级好友返利 %</th><th>平台收益 %（自动）</th><th></th></tr></thead><tbody>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <b style="font-size:15px">抖音 - ${rangeLbl(lv)} 返利规则</b>
+          <span style="color:var(--line)">|</span>
+          <span style="color:var(--sub);font-size:12px">等级名称</span>
+          <input type="text" value="${esc(lv.name)}" data-c="levels.${li}.name" style="width:102px;font-weight:600">
+          <span style="color:var(--sub);font-size:12px">已付单数</span>
+          <input type="number" min="0" value="${lv.minOrders}" data-c="levels.${li}.minOrders" style="width:60px"> 至
+          ${lv.maxOrders == null ? '<b>及以上（兜底）</b>' : `<input type="number" min="0" value="${lv.maxOrders}" data-c="levels.${li}.maxOrders" style="width:60px"> 单`}
+        </div>
+        ${d.levels.length > 1 ? `<button type="button" class="link danger" data-act="del-level" data-i="${li}">删除当前等级</button>` : '<span style="font-size:11.5px;color:var(--sub)">至少保留 1 级</span>'}
+      </div>
+      <div class="notice info" style="margin-bottom:12px">按<b>下单人累计已付款单数</b>自动归入对应等级，再按<b>商品总佣金（扣服务费后）≤ 门槛</b>从上至下命中首条档位。支持新客高返超 100%（超出部分标为<b>平台补贴</b>），可随时修改、复制并粘贴至其他等级。</div>
+      <div class="table-wrap" style="margin-bottom:12px">
+        <table class="tier-table">
+          <thead><tr>
+            <th style="width:64px;text-align:center">规则</th>
+            <th>商品总佣金(扣服务费后) ≤:</th>
+            <th>自身返利</th>
+            <th>上级好友返利</th>
+            <th>平台收益 / 补贴</th>
+            <th style="width:92px;text-align:center">操作</th>
+          </tr></thead>
+          <tbody>
             ${lv.bands.map((b, bi) => {
               const platPct = +(100 - (Number(b.selfRatio) || 0) - (Number(b.friendRatio) || 0)).toFixed(1);
               return `<tr>
-                <td>¥ <input type="number" min="0" step="1" value="${b.minComm}" data-c="levels.${li}.bands.${bi}.minComm"></td>
-                <td>${b.maxComm == null ? '不限' : `¥ <input type="number" min="0" step="1" value="${b.maxComm}" data-c="levels.${li}.bands.${bi}.maxComm">`}</td>
-                <td><input type="number" min="0" max="100" value="${b.selfRatio}" data-c="levels.${li}.bands.${bi}.selfRatio"> %</td>
-                <td><input type="number" min="0" max="100" value="${b.friendRatio}" data-c="levels.${li}.bands.${bi}.friendRatio"> %</td>
-                <td><b class="${platPct < 0 ? 'minus' : 'plus'}">${platPct}%</b> ${platPct < 0 ? pill('超 100%', 'bad') : ''}</td>
-                <td>${lv.bands.length > 1 && bi < lv.bands.length - 1 ? `<button class="link danger" data-act="del-band" data-i="${li}" data-bi="${bi}">删除</button>` : ''}</td>
+                <td style="text-align:center;font-weight:700">${bi + 1}</td>
+                <td><input type="number" min="0" step="0.1" value="${b.maxComm}" data-c="levels.${li}.bands.${bi}.maxComm" style="width:118px"> <span style="color:var(--sub)">元</span></td>
+                <td><input type="number" min="0" step="0.1" value="${b.selfRatio}" data-c="levels.${li}.bands.${bi}.selfRatio" style="width:88px"> <span style="color:var(--sub)">%</span></td>
+                <td><input type="number" min="0" step="0.1" value="${b.friendRatio}" data-c="levels.${li}.bands.${bi}.friendRatio" style="width:76px"> <span style="color:var(--sub)">%</span></td>
+                <td>${platPct < 0 ? `<b class="minus">${platPct}%</b> ${pill('平台补贴', 'warn')}` : `<b class="plus">+${platPct}%</b>`}</td>
+                <td style="text-align:center">${lv.bands.length > 1 ? `<button type="button" class="shot-btn-del" data-act="del-band" data-i="${li}" data-bi="${bi}">删除</button>` : '<span style="color:var(--sub);font-size:11.5px">保留 1 项</span>'}</td>
               </tr>`;
             }).join('')}
-          </tbody></table>
-        </div>`).join('')}`;
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button type="button" class="primary" style="background:#2574f5;border-color:#2574f5" data-act="add-band" data-i="${li}">＋ 添加一项</button>
+        <button type="button" data-act="copy-level" data-i="${li}">复制规则</button>
+        <button type="button" data-act="paste-level" data-i="${li}" ${S.copiedBands ? '' : 'disabled'}>粘贴规则${S.copiedBands ? `（${S.copiedBands.length} 项）` : ''}</button>
+      </div>`;
     }
     if (sub === 'guard') inner = `
       <div class="form-row"><div>高客单保护</div><div><label class="switch"><input type="checkbox" ${d.rebate.guard.enabled ? 'checked' : ''} data-c="rebate.guard.enabled"> 启用保护（避免新客首单高返直接买高价/高佣商品导致亏损）</label></div></div>
@@ -980,13 +1073,25 @@ function renderConfigPage(pageKey) {
         </div></div>
         <div class="form-row"><div>高返单笔封顶</div><div>新手高返档自身返利最多 ¥ <input type="number" min="0" value="${d.rebate.guard.capAmount ?? ''}" data-c="rebate.guard.capAmount" style="width:90px"></div></div>` : '<p style="color:var(--sub)">已关闭高客单保护。</p>'}`;
     if (sub === 'wait') inner = `
-      <table class="tier-table" style="width:auto"><thead><tr><th>下单人预计返利从（含）</th><th>到（不含）</th><th>确认收货后等待天数</th><th></th></tr></thead><tbody>
-        ${d.rebate.tiers.map((t, i) => `<tr><td>¥ <input type="number" step="0.01" value="${t.min}" data-c="rebate.tiers.${i}.min"></td>
-          <td>${t.max == null ? '不限' : `¥ <input type="number" step="0.01" value="${t.max}" data-c="rebate.tiers.${i}.max">`}</td>
-          <td><input type="number" min="0" value="${t.days}" data-c="rebate.tiers.${i}.days"> 天</td>
-          <td>${d.rebate.tiers.length > 1 && i < d.rebate.tiers.length - 1 ? `<button class="link danger" data-act="deltier" data-i="${i}">删除</button>` : ''}</td></tr>`).join('')}
-      </tbody></table>
-      <button class="link" data-act="addtier" style="margin-top:8px">＋ 加一档</button>`;
+      <div class="shot-card" style="margin-bottom:0">
+        <div class="shot-card-head">
+          <div>
+            <h3>结算等待档位</h3>
+            <div class="sub">订单预估佣金达到门槛后，按照对应天数等待结算（低于最低门槛 0 天即收即结）。</div>
+          </div>
+          <button type="button" class="shot-btn-outline" data-act="addtier">＋ 添加档位</button>
+        </div>
+        <table class="tier-table">
+          <thead><tr><th>最低佣金门槛</th><th>等待天数</th><th style="width:90px;text-align:center">操作</th></tr></thead>
+          <tbody>
+            ${d.rebate.tiers.map((t, i) => `<tr>
+              <td><input type="number" min="0" step="0.01" value="${Number(t.minComm).toFixed(2)}" data-c="rebate.tiers.${i}.minComm" style="width:168px"> <span style="color:var(--sub)">元</span></td>
+              <td><input type="number" min="0" value="${t.days}" data-c="rebate.tiers.${i}.days" style="width:168px"> <span style="color:var(--sub)">天</span></td>
+              <td style="text-align:center"><button type="button" class="link danger" data-act="deltier" data-i="${i}">删除</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
     body = `<div class="subtabs">${Object.entries(rsubs).map(([k, v]) => `<button type="button" class="${sub === k ? 'on' : ''}" data-act="rsub" data-v="${k}">${v}</button>`).join('')}</div>${inner}`;
   }
 
@@ -1052,16 +1157,16 @@ function renderConfigPage(pageKey) {
   if (tab === 'sim') {
     const res = simulateRule(d, S.sim);
     body = `
-    <div class="notice info">按当前草稿实时试算纯抖音三层分佣（下单人自身返利 + 上级好友返利 + 平台净收益 = 100%）。</div>
+    <div class="notice info">按当前草稿实时试算纯抖音三层分佣（支持新客超 100% 平台补贴及双黑名单拦截校验）。</div>
     <div class="grid g2" style="align-items:start">
       <div>
         <div class="form-row" style="align-items:start"><div>下单用户</div><div>
           <input type="text" placeholder="邀请码 / 手机号 / 用户 ID" value="${esc(S.sim.uq)}" data-sim="uq" style="width:220px">
           <div style="font-size:12px;color:var(--sub);margin-top:5px">快捷试填：
-            <button type="button" class="link" data-act="sim-user" data-v="DY9208">小花(0单·大众·有上级)</button>
-            <button type="button" class="link" data-act="sim-user" data-v="DY6087">阿杰(7单·铂金·有上级)</button>
+            <button type="button" class="link" data-act="sim-user" data-v="DY9208">小花(0单·大众会员·有上级)</button>
+            <button type="button" class="link" data-act="sim-user" data-v="DY6087">阿杰(7单·钻石会员·有上级)</button>
             <button type="button" class="link" data-act="sim-user" data-v="DY8821">小鹿(直接用户·VIP组)</button>
-            <button type="button" class="link" data-act="sim-user" data-v="DY5255">省钱的猫(指定用户)</button>
+            <button type="button" class="link" data-act="sim-user" data-v="DY4409">测试号09(权限黑名单)</button>
           </div>
           <div id="sim-user-hint">${simUserHintHtml(res)}</div>
         </div></div>
@@ -1126,10 +1231,47 @@ function renderConfigPage(pageKey) {
     <div class="form-row"><div>每天最多次数</div><div><input type="number" min="1" value="${d.withdraw.perDay}" data-c="withdraw.perDay"> 次 <span class="help">按北京时间自然日</span></div></div>
     <div class="form-row"><div>提现手续费</div><div><input type="number" min="0" step="0.01" value="${d.withdraw.fee}" data-c="withdraw.fee"> % <span class="help">设为 0 时小程序端隐藏手续费字段</span></div></div>
     <div class="form-row"><div>低风险人工审核起点</div><div>¥ <input type="number" value="${d.withdraw.manualFrom}" data-c="withdraw.manualFrom"> <span class="help">低风险用户低于此金额自动打款；中/高风险无视此门槛</span></div></div>
-    <div class="section-title">满额提现奖励 & 邀请拉新奖励（预留）</div>
-    <div class="form-row"><div>满额提现奖励</div><div><label class="switch"><input type="checkbox" ${d.reward.enabled?'checked':''} data-c="reward.enabled"> 启用满额提现奖励（每人每日 <input type="number" min="1" value="${d.reward.perDay}" data-c="reward.perDay" style="width:56px"> 次）</label>
-      <div style="margin-top:8px">${d.reward.tiers.map((t, i) => `<span style="margin-right:12px">满 ¥<input type="number" value="${t.need}" data-c="reward.tiers.${i}.need" style="width:68px"> 奖 ¥<input type="number" value="${t.give}" data-c="reward.tiers.${i}.give" style="width:64px"></span>`).join('')}</div>
-    </div></div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 10px">
+      <div class="section-title" style="margin:0">提现满额奖励配置（支持开启/关闭与多类型增删）</div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <label class="switch" style="font-weight:600"><input type="checkbox" ${d.reward.enabled ? 'checked' : ''} data-c="reward.enabled"> ${d.reward.enabled ? pill('已开启 · 小程序端展示', 'good') : pill('已关闭 · 小程序端隐藏', '')}</label>
+        <span style="font-size:12px;color:var(--sub)">每人每日上限 <input type="number" min="1" value="${d.reward.perDay}" data-c="reward.perDay" style="width:54px"> 次</span>
+        <button type="button" class="shot-btn-outline" data-act="add-rwd-type">＋ 新增奖励类型</button>
+      </div>
+    </div>
+    ${!d.reward.enabled ? '<div class="notice">当前已关闭「提现满额奖励」，小程序提现页将完全隐藏满额奖励横幅与奖励提示（下方已配置类型保留不丢失）。</div>' : ''}
+    <div style="${d.reward.enabled ? '' : 'opacity:0.55'}">
+      ${d.reward.types.map((rt, ti) => `
+        <div class="shot-card">
+          <div class="shot-card-head">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1">
+              <span style="font-size:12px;color:var(--sub)">类型 ${ti + 1}</span>
+              <input type="text" value="${esc(rt.name)}" data-c="reward.types.${ti}.name" placeholder="奖励类型名称" style="width:170px;font-weight:700">
+              <input type="text" value="${esc(rt.desc || '')}" data-c="reward.types.${ti}.desc" placeholder="适用范围或说明" style="width:240px">
+              <label class="switch" style="margin-left:4px"><input type="checkbox" ${rt.enabled ? 'checked' : ''} data-c="reward.types.${ti}.enabled"> ${rt.enabled ? pill('启用中', 'good') : pill('停用', '')}</label>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button type="button" class="link" data-act="add-rwd-tier" data-ti="${ti}">＋ 添加档位</button>
+              <button type="button" class="link danger" data-act="del-rwd-type" data-ti="${ti}">删除类型</button>
+            </div>
+          </div>
+          <table class="tier-table">
+            <thead><tr><th style="width:76px;text-align:center">档位</th><th>提现金额（元）</th><th style="width:36px"></th><th>奖励金额（元）</th><th style="width:82px;text-align:center">操作</th></tr></thead>
+            <tbody>
+              ${rt.tiers.map((t, i) => `<tr>
+                <td style="text-align:center"><span class="tier-circle">${i + 1}</span></td>
+                <td><input type="number" min="0" step="0.01" value="${Number(t.need).toFixed(2)}" data-c="reward.types.${ti}.tiers.${i}.need" style="width:136px;font-weight:700"></td>
+                <td style="text-align:center"><span class="rwd-arrow">›</span></td>
+                <td><input type="number" min="0" step="0.01" value="${Number(t.give).toFixed(2)}" data-c="reward.types.${ti}.tiers.${i}.give" style="width:136px;font-weight:700"></td>
+                <td style="text-align:center">${rt.tiers.length > 1 ? `<button type="button" class="link danger" data-act="del-rwd-tier" data-ti="${ti}" data-i="${i}">删除</button>` : '<span style="color:var(--sub);font-size:11.5px">保留 1 档</span>'}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`).join('')}
+    </div>
+
+    <div class="section-title">邀请拉新奖励（预留）</div>
     <div class="form-row"><div>邀请拉新固定奖励<div class="help">首版默认关闭隐藏</div></div><div><label class="switch"><input type="checkbox" ${d.reward.inviteCashEnabled?'checked':''} data-c="reward.inviteCashEnabled"> 开启拉新现金奖励（开启后邀请页露出「邀请赚现金」，每人 ¥ <input type="number" min="0" step="0.1" value="${d.reward.inviteCashAmt}" data-c="reward.inviteCashAmt" style="width:64px">）</label></div></div>`;
   }
 
@@ -1341,16 +1483,21 @@ function unifiedUserDrawer(u) {
               ${pill(u.userType, u.userType === '好友用户' ? 'warn' : 'info')}
               <span class="lvl-badge-chip">${esc(lvName)}</span>
               ${pill(h.level, h.cls)}
-              ${u.blacklisted ? pill('黑名单生效中', 'dark') : ''}
+              ${u.blacklisted ? pill('权限黑名单', 'dark') : ''}
+              ${u.rewardBlacklisted ? pill('奖励黑名单', 'warn') : ''}
             </div>
             <div style="font-size:12px;color:var(--sub);margin-top:3px">用户 ID：${u.id} · 邀请码：${u.inviteCode} · 注册日期：${u.joined}</div>
           </div>
         </div>
-        <button class="${u.blacklisted ? '' : 'danger'}" data-act="toggle-bl" data-id="${u.id}">${u.blacklisted ? '移出黑名单' : '加入黑名单'}</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="${u.blacklisted ? '' : 'danger'}" data-act="toggle-bl" data-btype="perm" data-id="${u.id}">${u.blacklisted ? '移出权限黑名单' : '加权限黑名单'}</button>
+          <button class="${u.rewardBlacklisted ? '' : 'danger'}" data-act="toggle-bl" data-btype="reward" data-id="${u.id}">${u.rewardBlacklisted ? '移出奖励黑名单' : '加奖励黑名单'}</button>
+        </div>
       </div>
     </div>
 
-    ${u.blacklisted ? `<div class="notice bad" style="margin-bottom:12px"><b>黑名单生效中</b>：${esc(u.blacklistReason || '人工加黑拦截')}</div>` : ''}
+    ${u.blacklisted ? `<div class="notice bad" style="margin-bottom:10px"><b>权限黑名单生效中（全部拉黑）</b>：${esc(u.blacklistReason || '人工加入权限黑名单，禁查券/认领/邀请/提现，新单不产生返利')}</div>` : ''}
+    ${u.rewardBlacklisted ? `<div class="notice" style="margin-bottom:10px"><b>奖励黑名单生效中（禁获邀请好友奖励）</b>：${esc(u.rewardBlacklistReason || '人工加入奖励黑名单，无法获得好友下单提成与拉新奖励，本人查券提现不受影响')}</div>` : ''}
 
     <div class="section-title" style="margin-top:0">账户资金与返利概况</div>
     <div class="od-money-grid">
@@ -1373,6 +1520,8 @@ function unifiedUserDrawer(u) {
         <div class="od-row"><span class="ok">邀请人</span><span class="ov">${inv ? `<button class="user-link-btn" data-act="ud-jump-user" data-id="${inv.id}">${esc(inv.name)}（${inv.id}）</button>` : '<span style="color:var(--sub)">无（直接用户）</span>'}</span></div>
         <div class="od-row"><span class="ok">所属分组</span><span class="ov">${grpObj ? pill(grpObj.name, 'info') : '<span style="color:var(--sub)">未分组</span>'}</span></div>
         <div class="od-row"><span class="ok">用户等级</span><span class="ov"><span class="lvl-badge-chip">${esc(lvName)}</span> <small style="color:var(--sub);margin-left:4px">累计 ${u.orders} 单</small></span></div>
+        <div class="od-row"><span class="ok">权限黑名单</span><span class="ov">${u.blacklisted ? pill('是 · 全部拉黑', 'dark') : '<span style="color:var(--good);font-weight:600">● 否</span>'}</span></div>
+        <div class="od-row"><span class="ok">奖励黑名单</span><span class="ov">${u.rewardBlacklisted ? pill('是 · 禁获好友奖励', 'warn') : '<span style="color:var(--good);font-weight:600">● 否</span>'}</span></div>
       </div>
 
       <div class="od-panel">
@@ -1769,12 +1918,20 @@ function addUserModal() {
 /* ========== 双层规则试算 ========== */
 function simulateRule(d, sim) {
   const user = findUserByQuery(sim.uq);
-  const hasInviter = !!(user && user.inviterId);
+  const inv = user && user.inviterId ? getUser(user.inviterId) : null;
+  const hasInviter = !!inv;
   const pay = Math.max(0, Number(sim.pay) || 0);
   const comm = Math.max(0, Number(sim.comm) || 0);
   const itemId = (sim.itemId || '').trim();
   const trace = [];
   let hitBadge = '', hitReason = '', selfRatio = 0, friendRatio = 0;
+
+  if (user && user.blacklisted) {
+    hitBadge = '权限黑名单拦截';
+    hitReason = `用户「${user.name}」处于权限黑名单（全部拉黑），新单不产生自身及上级返利`;
+    trace.push('⚠ <b>权限黑名单拦截</b>：下单人处于权限黑名单，自身与上级返利均为 ¥0.00');
+    return { user, hasInviter, comm, selfRatio:0, friendRatio:0, selfReb:0, friendReb:0, platNet:comm, waitDays:0, hitBadge, hitReason, trace };
+  }
 
   const su = user && d.special.users.find(x => x.enabled && x.uid === user.id);
   if (su) { hitBadge = '指定用户'; hitReason = `指定用户「${user.name}」（自身 ${su.selfRatio}% / 好友 ${su.friendRatio}%）`; selfRatio = su.selfRatio; friendRatio = su.friendRatio; trace.push(`✓ <b>指定用户</b>：命中 ${esc(user.name)}（自身 ${su.selfRatio}% / 上级 ${su.friendRatio}%）`); }
@@ -1797,18 +1954,29 @@ function simulateRule(d, sim) {
     const g = d.rebate.guard;
     const hitGuard = g.enabled && lv !== defLv && ((g.payThreshold > 0 && pay >= g.payThreshold) || (g.commThreshold > 0 && comm >= g.commThreshold));
     if (hitGuard) { trace.push(`⚠ <b>高客单保护触发</b>：原等级「${esc(lv.name)}」回落至默认等级「${esc(defLv.name)}」`); lv = defLv; }
-    const band = lv.bands.find(b => comm >= b.minComm && (b.maxComm == null || comm < b.maxComm)) || lv.bands[lv.bands.length - 1];
-    selfRatio = band.selfRatio; friendRatio = band.friendRatio;
+    const sortedBands = [...lv.bands].sort((a, b) => Number(a.maxComm) - Number(b.maxComm));
+    const band = sortedBands.find(b => comm <= Number(b.maxComm)) || sortedBands[sortedBands.length - 1];
+    selfRatio = Number(band.selfRatio) || 0; friendRatio = Number(band.friendRatio) || 0;
     hitBadge = hitGuard ? '高客单保护' : `用户等级 · ${lv.name}`;
-    hitReason = `${lv.name}（累计 ${prevOrders} 单）× 佣金区间 ¥${band.minComm}--${band.maxComm ?? '不限'} → 自身 ${selfRatio}% / 上级 ${friendRatio}%`;
-    trace.push(`✓ <b>用户等级矩阵</b>：命中「${esc(lv.name)}」佣金档 ¥${band.minComm}--${band.maxComm ?? '不限'}（自身 ${selfRatio}% / 上级 ${friendRatio}%）`);
+    hitReason = `${lv.name}（累计 ${prevOrders} 单）× 总佣金 ≤ ¥${band.maxComm} → 自身 ${selfRatio}% / 上级 ${friendRatio}%`;
+    trace.push(`✓ <b>用户等级矩阵</b>：命中「${esc(lv.name)}」总佣金 ≤ ¥${band.maxComm}（自身 ${selfRatio}% / 上级 ${friendRatio}%）`);
   }
   const selfReb = floor2(comm * selfRatio / 100);
-  const friendReb = hasInviter ? floor2(comm * friendRatio / 100) : 0;
-  if (!hasInviter) trace.push('ℹ 该用户为直接用户（无上级邀请人），原上级份额自动归平台');
+  let effFriendRatio = hasInviter ? friendRatio : 0;
+  let friendReb = 0;
+  if (!hasInviter) {
+    trace.push('ℹ 该用户为直接用户（无上级邀请人），原上级份额自动归平台');
+  } else if (inv.blacklisted || inv.rewardBlacklisted) {
+    effFriendRatio = 0;
+    trace.push(`⚠ <b>上级黑名单拦截</b>：上级「${esc(inv.name)}」处于${inv.blacklisted ? '权限黑名单' : '奖励黑名单'}，不发放好友提成返利`);
+  } else {
+    friendReb = floor2(comm * friendRatio / 100);
+  }
   const platNet = +(comm - selfReb - friendReb).toFixed(2);
-  const wt = d.rebate.tiers.find(t => selfReb >= t.min && (t.max == null || selfReb < t.max)) || d.rebate.tiers[d.rebate.tiers.length - 1];
-  return { user, hasInviter, comm, selfRatio, friendRatio: hasInviter ? friendRatio : 0, selfReb, friendReb, platNet, waitDays: selfReb > 0 ? wt.days : 0, hitBadge, hitReason, trace };
+  const sortedWait = [...d.rebate.tiers].sort((a, b) => Number(b.minComm) - Number(a.minComm));
+  const wt = sortedWait.find(t => comm >= Number(t.minComm));
+  const waitDays = selfReb > 0 && wt ? Number(wt.days) : 0;
+  return { user, hasInviter, comm, selfRatio, friendRatio: effFriendRatio, selfReb, friendReb, platNet, waitDays, hitBadge, hitReason, trace };
 }
 function simUserHintHtml(res) {
   if (!res.user) return '<div class="err">未匹配用户（按 0 单直接新客试算）</div>';
@@ -1819,9 +1987,9 @@ function simResultHtml(res) {
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>双层分佣试算结果</b>${pill(res.hitBadge, 'info')}</div>
     <div style="font-size:12.5px;margin-bottom:10px">最终命中：<b>${esc(res.hitReason)}</b></div>
     <div class="grid g2" style="gap:9px;margin-bottom:10px">
-      <div class="card kpi" style="padding:9px 11px"><div class="label">下单人自身返利（${res.selfRatio}%）</div><div class="num" style="font-size:19px;color:var(--primary)">${yuan(res.selfReb)}</div><div class="hint">等待期：${res.waitDays === 0 ? '0 天即收即结' : res.waitDays + ' 天'}</div></div>
-      <div class="card kpi" style="padding:9px 11px"><div class="label">上级好友返利（${res.friendRatio}%）</div><div class="num warn-txt" style="font-size:19px">${yuan(res.friendReb)}</div><div class="hint">${res.hasInviter ? '与下单人同步结算' : '直接用户无上级'}</div></div>
-      <div class="card kpi" style="padding:9px 11px"><div class="label">平台预估净收益</div><div class="num plus" style="font-size:19px">${yuan(res.platNet)}</div><div class="hint">留存率 ${pct(res.platNet, res.comm)}</div></div>
+      <div class="card kpi" style="padding:9px 11px"><div class="label">下单人自身返利（${res.selfRatio}%）</div><div class="num" style="font-size:19px;color:var(--primary)">${yuan(res.selfReb)}</div><div class="hint">等待期：${res.waitDays === 0 ? '0 天即收即结' : res.waitDays + ' 天'}（按佣金档）</div></div>
+      <div class="card kpi" style="padding:9px 11px"><div class="label">上级好友返利（${res.friendRatio}%）</div><div class="num warn-txt" style="font-size:19px">${yuan(res.friendReb)}</div><div class="hint">${res.hasInviter ? (res.friendReb > 0 ? '与下单人同步结算' : '上级处于黑名单不发放') : '直接用户无上级'}</div></div>
+      <div class="card kpi" style="padding:9px 11px"><div class="label">${res.platNet < 0 ? '平台预估补贴' : '平台预估净收益'}</div><div class="num ${res.platNet < 0 ? 'minus' : 'plus'}" style="font-size:19px">${res.platNet < 0 ? '−' + yuan(Math.abs(res.platNet)) : yuan(res.platNet)}</div><div class="hint">${res.platNet < 0 ? '新客高返补贴档' : '留存率 ' + pct(res.platNet, res.comm)}</div></div>
       <div class="card kpi" style="padding:9px 11px"><div class="label">三层守恒校验</div><div class="num" style="font-size:19px">${yuan(res.selfReb + res.friendReb + res.platNet)}</div><div class="hint">= 总佣金 ${yuan(res.comm)}</div></div>
     </div>
     <div style="display:flex;flex-direction:column;gap:3px;font-size:12px">${res.trace.map(x => `<div>${x}</div>`).join('')}</div>`;
@@ -1835,13 +2003,21 @@ function validate(d) {
     if (!lv.name.trim()) return `等级 ${i + 1} 名称不能为空`;
     if (i < d.levels.length - 1 && (lv.maxOrders == null || lv.maxOrders === '' || Number(lv.maxOrders) < Number(lv.minOrders))) return `等级「${lv.name}」单数上限须 ≥ 下限`;
     if (i > 0 && Number(lv.minOrders) !== Number(d.levels[i - 1].maxOrders) + 1) return `等级「${lv.name}」单数下限与上一档不连续`;
-    for (let j = 0; j < lv.bands.length; j++) if ((Number(lv.bands[j].selfRatio) || 0) + (Number(lv.bands[j].friendRatio) || 0) > 100) return `等级「${lv.name}」第 ${j + 1} 档比例和超 100%`;
+    if (!lv.bands.length) return `等级「${lv.name}」至少需要保留 1 条佣金规则`;
+    for (let j = 0; j < lv.bands.length; j++) {
+      if (!(Number(lv.bands[j].maxComm) > 0)) return `等级「${lv.name}」第 ${j + 1} 项总佣金上限必须大于 0`;
+      if (Number(lv.bands[j].selfRatio) < 0 || Number(lv.bands[j].friendRatio) < 0) return `等级「${lv.name}」第 ${j + 1} 项返利比例不能为负数`;
+    }
   }
   for (const [i, it] of d.special.items.entries()) if ((Number(it.selfRatio)||0) + (Number(it.friendRatio)||0) > 100) return `指定商品第 ${i+1} 行比例和超 100%`;
   for (const [i, g] of d.special.groups.entries()) if ((Number(g.selfRatio)||0) + (Number(g.friendRatio)||0) > 100) return `分组「${g.name}」比例和超 100%`;
   for (const [i, su] of d.special.users.entries()) if ((Number(su.selfRatio)||0) + (Number(su.friendRatio)||0) > 100) return `指定用户第 ${i+1} 行比例和超 100%`;
   if (d.risk.lowMinHealth <= d.risk.highMaxHealth) return '低风险健康分下限必须大于高风险上限';
   if (!(d.withdraw.min > 0 && d.withdraw.max > d.withdraw.min)) return '提现单笔最低/最高金额不合法';
+  for (const [ti, rt] of d.reward.types.entries()) {
+    if (!rt.name.trim()) return `满额奖励第 ${ti + 1} 个类型名称不能为空`;
+    for (const [i, t] of rt.tiers.entries()) if (!(Number(t.need) > 0) || Number(t.give) < 0) return `满额奖励「${rt.name}」第 ${i + 1} 档金额不合法`;
+  }
   return '';
 }
 
@@ -1857,6 +2033,8 @@ function route() {
   let p = rawP;
   if (p === 'config') p = 'cfg-' + (S.f.ctab || 'levels');
   S.page = pages[p] ? p : 'dashboard';
+  if (S.f.rsub) S.rSub = S.f.rsub;
+  if (S.f.lv != null) S.activeLevelIdx = Number(S.f.lv) || 0;
   if (S.f.ssub) S.sSub = S.f.ssub;
   if (S.f.audit) {
     const w = withdrawals.find(x => x.id === S.f.audit) || withdrawals[0];
@@ -2022,37 +2200,67 @@ document.addEventListener('click', e => {
   }
   if (a === 'toggle-bl') {
     const u = getUser(id);
+    const btype = el.dataset.btype || 'perm';
+    const isReward = btype === 'reward';
+    const curVal = isReward ? u.rewardBlacklisted : u.blacklisted;
+    const label = isReward ? '奖励黑名单' : '权限黑名单';
     const inDrawer = !!S.overlay;
     const fn = inDrawer ? subModal : modal;
     const closeAct = inDrawer ? 'close-sub' : 'close';
-    const content = `<p>${u.blacklisted ? '移出后恢复该用户查券、认领、邀请与提现权限。' : '加入黑名单实施<b>强拦截</b>：禁查券/认领/邀请/提现，新单不产生自身及上级返利（其已有好友正常拿自身返利但不再给黑名单上级分佣）。'}</p>
-       <label>操作原因（必填留痕）<textarea id="bl-reason" placeholder="填写核查依据或解封原因"></textarea></label><div class="err" id="bl-err"></div>`;
-    const foot = `<button data-act="${closeAct}">取消</button><button class="primary ${u.blacklisted ? '' : 'danger'}" data-act="do-toggle-bl" data-id="${u.id}" data-sub="${inDrawer ? '1' : ''}">确认${u.blacklisted ? '移出' : '加入黑名单'}</button>`;
-    if (inDrawer) S.subOverlay = () => fn(u.blacklisted ? `移出黑名单 · ${esc(u.name)}` : `加入黑名单 · ${esc(u.name)}`, content, foot);
-    else S.overlay = () => fn(u.blacklisted ? `移出黑名单 · ${esc(u.name)}` : `加入黑名单 · ${esc(u.name)}`, content, foot);
+    const desc = isReward
+      ? (curVal
+        ? '移出奖励黑名单后，恢复该用户获得好友下单提成返利与邀请拉新奖励资格。'
+        : '加入<b>奖励黑名单</b>：该用户将<b>无法获得邀请好友奖励</b>（好友下单不再给其发放提成返利与拉新现金）；不影响本人正常查券、自购返利与提现。')
+      : (curVal
+        ? '移出权限黑名单后，恢复该用户查券、认领、邀请与提现全部权限。'
+        : '加入<b>权限黑名单（全部拉黑）</b>：禁查券/认领/邀请/提现，新单不产生自身及上级返利（其已有好友正常拿自身返利，但不再给该黑名单上级分佣）。');
+    const content = `<p>${desc}</p>
+       <label>操作原因（必填留痕）<textarea id="bl-reason" placeholder="填写核查依据或解除原因"></textarea></label><div class="err" id="bl-err"></div>`;
+    const foot = `<button data-act="${closeAct}">取消</button><button class="primary ${curVal ? '' : 'danger'}" data-act="do-toggle-bl" data-btype="${btype}" data-id="${u.id}" data-sub="${inDrawer ? '1' : ''}">确认${curVal ? '移出' : '加入'}${label}</button>`;
+    if (inDrawer) S.subOverlay = () => fn(curVal ? `移出${label} · ${esc(u.name)}` : `加入${label} · ${esc(u.name)}`, content, foot);
+    else S.overlay = () => fn(curVal ? `移出${label} · ${esc(u.name)}` : `加入${label} · ${esc(u.name)}`, content, foot);
     renderOverlay();
   }
   if (a === 'do-toggle-bl') {
     const r = (document.getElementById('bl-reason')?.value || '').trim();
     if (!r) { document.getElementById('bl-err').textContent = '请填写操作原因'; return; }
     const u = getUser(id);
-    u.blacklisted = !u.blacklisted; u.blacklistReason = u.blacklisted ? r : '';
+    const isReward = el.dataset.btype === 'reward';
+    if (isReward) {
+      u.rewardBlacklisted = !u.rewardBlacklisted;
+      u.rewardBlacklistReason = u.rewardBlacklisted ? r : '';
+    } else {
+      u.blacklisted = !u.blacklisted;
+      u.blacklistReason = u.blacklisted ? r : '';
+    }
+    const label = isReward ? '奖励黑名单' : '权限黑名单';
+    const curVal = isReward ? u.rewardBlacklisted : u.blacklisted;
     if (el.dataset.sub === '1') S.subOverlay = null; else S.overlay = null;
-    render(); toast(u.blacklisted ? `已将 ${u.name} 加入黑名单` : `已将 ${u.name} 移出黑名单`);
+    render(); toast(curVal ? `已将 ${u.name} 加入${label}` : `已将 ${u.name} 移出${label}`);
   }
   if (a === 'rsub') { S.rSub = el.dataset.v; render(); }
   if (a === 'ssub') { S.sSub = el.dataset.v; render(); }
+  if (a === 'pick-level') { S.activeLevelIdx = +el.dataset.i; render(); }
+  if (a === 'copy-level') {
+    const lv = S.draft.levels[+el.dataset.i];
+    if (lv) { S.copiedBands = clone(lv.bands); render(); toast(`已复制「${lv.name}」的 ${lv.bands.length} 条返利规则`); }
+  }
+  if (a === 'paste-level') {
+    const lv = S.draft.levels[+el.dataset.i];
+    if (lv && S.copiedBands) { lv.bands = clone(S.copiedBands); render(); toast(`已将 ${S.copiedBands.length} 条返利规则粘贴至「${lv.name}」`); }
+  }
   if (a === 'add-level') {
     const lvs = S.draft.levels;
     const prev = lvs[lvs.length - 1];
-    const nextStart = prev ? (prev.minOrders === 0 ? 1 : prev.minOrders + 10) : 0;
+    const nextStart = prev ? (prev.minOrders + 1) : 0;
     if (prev && prev.maxOrders == null) prev.maxOrders = nextStart - 1;
-    const presets = ['大众','黄金','铂金','钻石','黑钻','至尊','王者'];
+    const presets = ['大众会员','黄金会员','铂金会员','钻石会员','黑钻会员','至尊会员'];
     const newName = presets[lvs.length] || `等级 ${lvs.length + 1}`;
     const newBands = prev
-      ? clone(prev.bands).map(b => ({ ...b, selfRatio: Math.max(10, (Number(b.selfRatio) || 0) - 5), friendRatio: Math.max(0, (Number(b.friendRatio) || 0) - 1) }))
-      : [{ minComm:0, maxComm:10, selfRatio:70, friendRatio:12 }, { minComm:10, maxComm:30, selfRatio:65, friendRatio:10 }, { minComm:30, maxComm:null, selfRatio:60, friendRatio:8 }];
+      ? clone(prev.bands).map(b => ({ ...b, selfRatio: Math.max(10, +(Number(b.selfRatio) - 5).toFixed(1)) }))
+      : [{ maxComm:10, selfRatio:80, friendRatio:10 }, { maxComm:999999, selfRatio:70, friendRatio:10 }];
     lvs.push({ id:'L' + Date.now(), name:newName, minOrders:nextStart, maxOrders:null, bands:newBands });
+    S.activeLevelIdx = lvs.length - 1;
     S.cfgErr = ''; render(); toast(`已新增用户等级「${newName}」（${nextStart} 单及以上），可继续编辑或保存`);
   }
   if (a === 'del-level') {
@@ -2063,12 +2271,51 @@ document.addEventListener('click', e => {
     if (idx === 0) lvs[0].minOrders = 0;
     else if (idx >= lvs.length) lvs[lvs.length - 1].maxOrders = null;
     else lvs[idx - 1].maxOrders = removed.maxOrders;
+    S.activeLevelIdx = Math.min(idx, lvs.length - 1);
     S.cfgErr = ''; render(); toast(`已删除等级「${removed.name}」，相邻单数区间已自动衔接`);
   }
-  if (a === 'add-band') { const lv = S.draft.levels[+el.dataset.i], last = lv.bands[lv.bands.length - 1]; const mid = (last.minComm || 0) + 20; last.maxComm = mid; lv.bands.push({ minComm:mid, maxComm:null, selfRatio:Math.max(10, last.selfRatio - 5), friendRatio:Math.max(0, last.friendRatio - 2) }); render(); }
-  if (a === 'del-band') { S.draft.levels[+el.dataset.i].bands.splice(+el.dataset.bi, 1); render(); }
-  if (a === 'addtier') { const t = S.draft.rebate.tiers, last = t[t.length - 1]; const nm = (last.min || 0) + 10; last.max = nm; t.push({ min:nm, max:null, days:last.days }); render(); }
+  if (a === 'add-band') {
+    const lv = S.draft.levels[+el.dataset.i];
+    const last = lv.bands[lv.bands.length - 1];
+    const prevVal = last && Number(last.maxComm) < 99999 ? Number(last.maxComm) : 50;
+    lv.bands.push({ maxComm: prevVal + 50, selfRatio: last ? Number(last.selfRatio) : 70, friendRatio: last ? Number(last.friendRatio) : 10 });
+    render();
+  }
+  if (a === 'del-band') {
+    const lv = S.draft.levels[+el.dataset.i];
+    if (lv.bands.length > 1) { lv.bands.splice(+el.dataset.bi, 1); render(); }
+  }
+  if (a === 'addtier') {
+    const t = S.draft.rebate.tiers;
+    const last = t[t.length - 1];
+    const nextComm = last ? Math.max(1, +(Number(last.minComm) / 2).toFixed(2)) : 10;
+    const nextDays = last ? Math.max(1, Math.round(Number(last.days) / 2)) : 7;
+    t.push({ minComm: nextComm, days: nextDays });
+    render();
+  }
   if (a === 'deltier') { S.draft.rebate.tiers.splice(+el.dataset.i, 1); render(); }
+  if (a === 'add-rwd-type') {
+    const list = S.draft.reward.types;
+    list.push({ id:'RT' + Date.now(), name:`自定义满额奖励 ${list.length + 1}`, desc:'自定义满额提现奖励方案', enabled:true, tiers:[{ need:100.00, give:2.00 }, { need:200.00, give:5.00 }] });
+    render(); toast('已新增满额提现奖励类型，可编辑名称与档位后保存');
+  }
+  if (a === 'del-rwd-type') {
+    const ti = +el.dataset.ti;
+    const removed = S.draft.reward.types.splice(ti, 1)[0];
+    render(); toast(`已删除奖励类型「${removed ? removed.name : ''}」`);
+  }
+  if (a === 'add-rwd-tier') {
+    const rt = S.draft.reward.types[+el.dataset.ti];
+    if (rt) {
+      const last = rt.tiers[rt.tiers.length - 1];
+      rt.tiers.push({ need: last ? Number(last.need) + 100 : 100, give: last ? Number(last.give) + 3 : 2 });
+      render();
+    }
+  }
+  if (a === 'del-rwd-tier') {
+    const rt = S.draft.reward.types[+el.dataset.ti];
+    if (rt && rt.tiers.length > 1) { rt.tiers.splice(+el.dataset.i, 1); render(); }
+  }
   if (a === 'delitem') { S.draft.special.items.splice(+el.dataset.i, 1); render(); }
   if (a === 'delgroup') { S.draft.special.groups.splice(+el.dataset.i, 1); render(); }
   if (a === 'deluser') { S.draft.special.users.splice(+el.dataset.i, 1); render(); }
