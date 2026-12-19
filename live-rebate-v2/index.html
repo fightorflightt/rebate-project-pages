@@ -143,139 +143,436 @@
     <rect x="10" y="24" width="150" height="72" rx="10" fill="#fdf0f3" stroke="#f1c5cf"/>
     <text x="85" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#c72947">1. 上级分享邀请卡</text>
     <text x="85" y="74" text-anchor="middle" font-size="11" fill="#5c5357">好友首次注册永久绑定</text>
-
     <line x1="160" y1="60" x2="196" y2="60" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
-
     <rect x="200" y="24" width="168" height="72" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
     <text x="284" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2933">2. 抖音查券 / 认领</text>
     <text x="284" y="74" text-anchor="middle" font-size="11" fill="#5f6b7a">高低佣对比 · 11 套回复</text>
-
     <line x1="368" y1="60" x2="404" y2="60" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
-
     <rect x="408" y="14" width="214" height="92" rx="10" fill="#eaf1fc" stroke="#b9d0f5"/>
     <text x="515" y="39" text-anchor="middle" font-size="13" font-weight="700" fill="#2455a4">3. 双层杀熟锁单（100%）</text>
     <text x="515" y="60" text-anchor="middle" font-size="11" fill="#1f2933">下单人等级 × 单笔佣金区间</text>
     <text x="515" y="80" text-anchor="middle" font-size="11" fill="#2455a4">自身% + 1级好友% + 平台%</text>
-
     <line x1="622" y1="60" x2="658" y2="60" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
-
     <rect x="662" y="24" width="186" height="72" rx="10" fill="#e6f4ec" stroke="#b7dfc8"/>
     <text x="755" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#1f6b43">4. 上下级同生同灭结算</text>
     <text x="755" y="74" text-anchor="middle" font-size="11" fill="#1f6b43">收货等待 / 立即结算 / 同扣回</text>
-
     <line x1="755" y1="96" x2="755" y2="132" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
-
     <rect x="424" y="136" width="424" height="68" rx="10" fill="#fdf3e2" stroke="#f0d2a2"/>
     <text x="636" y="162" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8a5410">5. 提现健康分风控联动（健康分 = max(0, 100 − 累计风险分)）</text>
     <text x="636" y="184" text-anchor="middle" font-size="11" fill="#6b4b1a">低风险自动过 · 中风险人工审 · 高风险高危复核/拦截 · 黑名单强拦截</text>
-
     <rect x="10" y="136" width="382" height="68" rx="10" fill="#fbeceb" stroke="#f0c3bf"/>
     <text x="201" y="162" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a3322a">售后维权 / 联盟违规 → 双向损耗追踪</text>
     <text x="201" y="184" text-anchor="middle" font-size="11" fill="#7c2d27">数据概况独立计退款维权与违规佣金 · 扣回不足各自记待抵扣</text>
     <line x1="424" y1="170" x2="396" y2="170" stroke="#a3322a" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr)"/>
   </svg>
 </div>
-<h1>抖音返利需求文档（v2.2）</h1>
-<div class="doc-table-wrap"><table><thead><tr><th>项目</th><th>说明</th></tr></thead><tbody><tr><td class="nowrap-cell">文档版本</td><td>v2.2</td></tr><tr><td class="nowrap-cell">更新日期</td><td>2026-12-18</td></tr><tr><td class="nowrap-cell">适用范围</td><td>微信小程序用户端（纯抖音） + 管理后台（两层分佣 / 双层杀熟 / 提现风控）</td></tr><tr><td class="nowrap-cell">迭代基线</td><td>基于 v0.22 在独立分支 <code>feat/2026-12-douyin-rebate-v2</code> 演进，原 <code>live-rebate/</code> 保持只读归档</td></tr></tbody></table></div>
-<blockquote><strong>阅读说明</strong>：本文档沉淀本次 v2 改版已确认的全部业务规则、交互边界与后台配置口径。原型中全部为演示数据，尚未对接抖音精选联盟、微信订阅消息模板及支付宝单笔转账接口；平台字段保留 <code>抖音</code> 枚举，为后续接入京东、唯品会等渠道预留扩展位。</blockquote>
+<h1>抖音返利微信小程序与管理后台产品需求文档（PRD）</h1>
+<div class="doc-table-wrap"><table><thead><tr><th>项目</th><th>说明</th></tr></thead><tbody><tr><td class="nowrap-cell">文档版本</td><td>v2.2（完整独立交付版）</td></tr><tr><td class="nowrap-cell">更新日期</td><td>2026-12-18</td></tr><tr><td class="nowrap-cell">适用范围</td><td>微信小程序用户端 + 管理后台（4 大模块 · 16 个页面）</td></tr><tr><td class="nowrap-cell">配套材料</td><td><a href="FEATURES.md">功能列表</a> · <a href="TEST_CASES.md">测试用例</a> · <a href="ui/HANDOFF.md">UI 开发交付清单</a></td></tr></tbody></table></div>
+<blockquote><strong>阅读说明</strong>：本文档为<strong>完全独立、零前置依赖</strong>的完整需求规格书，未接触过历史版本的研发与测试同学仅需阅读本文档及配套原型即可完成全量研发与测试。原型中展示的均为演示数据，实际联调需接入抖音精选联盟、微信订阅消息及支付宝单笔转账接口；数据结构中保留 <code>平台 = 抖音</code> 枚举字段，为后续扩展多平台预留扩展位。</blockquote>
 <hr>
-<h2>1. 摘要</h2>
-<p>本次 v2 改版面向「代理（上级）推广抖音返利小程序 → 好友通过分享卡片注册并永久绑定 → 下单三层分佣」的增长场景，在保持已确认视觉体系（Design System）的基础上，完成四项核心升级：</p>
-<ol><li><strong>全线收口为纯抖音生态</strong>：用户端、后台、报表与测试用例全面移除淘宝相关能力，保留 <code>平台 = 抖音</code> 字段以备多平台扩展。</li><li><strong>两层分佣 + 双层杀熟矩阵</strong>：每笔抖音订单的联盟总佣金拆分为 <code>下单人自身返利 + 1 级上级好友返利 + 平台净收益 = 100%</code>；取消单层阶梯，升级为「下单人用户等级 × 单笔佣金金额区间」二维矩阵定价，下单即锁定三段比例。</li><li><strong>小程序首页与增长体验升级</strong>：顶栏仅留抖音直播标识；底部粘贴区升级为截图风格大卡片多行粘贴框 + 在线客服/新手教程条 + 双操作按钮；新增「立即邀请」与好友收益明细页；支持同框粘贴抖音订单号认领我方推广位未归属订单；落地 11 套后台可配自动回复模板（<code>订单冻结</code> 统一更名为 <code>订单等待</code>）。</li><li><strong>管理后台风控与精细化经营</strong>：数据概况新增退款维权佣金与违规佣金；新增「用户价值」二级报表（对比直接用户与好友用户）；订单明细默认当天、支持维权/违规失效筛选与手动结算；用户管理保留原全量资产字段并增量新增邀请人弹窗、用户类型、分组、个人/好友返利、好友数、黑名单与账号健康分；提现审核点击通过/驳回均弹出全维用户信息审核视图；参数配置新增提现风控规则、用户等级双层佣金矩阵与 11 套自动回复模板。</li></ol>
+<h2>0. 核心设计要点速览（管理层 / 业务方 30 秒速读）</h2>
+<ol>
+<li><strong>抖音全能查券拿返利，下单转化高</strong>：用户在抖音看到心仪商品（直播间、短视频挂车或商城均可），复制口令进小程序一键查券和预计返利；同一商品同时命中高佣与普通链接时，默认帮用户选中最高返利链接；下单后若漏同步，直接粘贴抖音订单号即可找回归属。</li>
+<li><strong>微信好友裂变，一次绑定长期拿提成</strong>：任意用户点「立即邀请」转发统一视觉风格的 5:4 微信推广卡片，好友点卡首次授权注册即<strong>永久绑定</strong>为下级好友；此后好友每笔结算订单，邀请人自动获得提成返利。</li>
+<li><strong>三方分佣动态调控，稳住平台利润</strong>：每笔订单的抖音联盟总佣金严格拆为 <strong>下单人自身返利 + 1 级好友（上级）返利 + 平台净收益 = 100%</strong>；通过「用户等级 × 单笔佣金金额」二维矩阵实现新客高返引流、老客自动降返（双层杀熟），并支持针对特定爆品、用户分组或大客户定向调佣。</li>
+<li><strong>账号健康分 + 维权自动扣回，防刷防垫亏</strong>：小额订单即收即结提升口碑，大额订单按 6 档等待期缓冲退单风险；系统基于滑动时间窗实时评定「账号健康分」，高危羊毛党自动转人工审核或拦截；结算后发生售后维权或联盟判违规，自动从下单人与上级余额各自扣回（不足记待抵扣），绝不让平台白垫钱。</li>
+<li><strong>隐私保护 + 11 套自动回复，兼顾体验与客服成本</strong>：好友可一键开启「隐私保护」，上级查看好友订单时看不到商品图片与标题（不影响返利结算）；查券、认领、付款、等待结算、取消、到账全链路提供 11 套后台可配自动回复与微信订阅消息提醒，大幅减轻客服人工答疑压力。</li>
+</ol>
 <hr>
-<h2>2. 统一术语与核心业务口径</h2>
-<p>前后端、数据报表与客服文案严格统一以下术语（原「粉丝」全线统一为「<strong>好友</strong>」，原「订单冻结」全线统一为「<strong>订单等待</strong>」）：</p>
-<div class="doc-table-wrap"><table><thead><tr><th>术语 / 口径</th><th>精确定义</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>直接用户</strong></td><td>自然搜索或非邀请链接进入小程序注册的用户（无上级邀请人）。其下单后，原本分配给上级的份额自动归平台所有。</td></tr><tr><td class="nowrap-cell"><strong>好友用户</strong></td><td>通过他人（邀请人）分享的小程序卡片链接首次注册并永久绑定的下级用户。首版绑定关系永久锁定，用户端与后台均不可改绑。</td></tr><tr><td class="nowrap-cell"><strong>邀请人 / 上级</strong></td><td>任意小程序用户均可发起邀请成为他人的上级；仅支持 <strong>1 级</strong> 关系，不做二级及以上多级分佣。</td></tr><tr><td class="nowrap-cell"><strong>总佣金（平台佣金）</strong></td><td>抖音精选联盟结算给平台的全部推广佣金，等于 <code>下单人自身返利 + 上级好友返利 + 平台收益</code>（100%）。</td></tr><tr><td class="nowrap-cell"><strong>自身返利（个人返利）</strong></td><td>归属于下单人本人的商品返利：<code>floor2(总佣金 × 命中自身比例)</code>（向下取整到分）。</td></tr><tr><td><strong>好友返利（上级返利 / 提成返利）</strong></td><td>归属于下单人直属上级的 1 级提成：<code>floor2(总佣金 × 命中上级比例)</code>；若下单人为直接用户（无上级），则上级返利为 <code>¥0.00</code>，该份额归平台。</td></tr><tr><td class="nowrap-cell"><strong>平台净收益</strong></td><td>预估口径 ＝ <code>有效单预估总佣金 − 预计自身返利 − 预计上级好友返利</code>；结算口径 ＝ <code>当期结算总佣金 − 当期结算自身返利 − 当期结算上级返利 − 提现奖励 − 当期已结算后扣损</code>。</td></tr><tr><td class="nowrap-cell"><strong>退款维权佣金</strong></td><td>因买家取消订单、售中退款或售后维权导致失效/扣回的联盟佣金总额（在数据概况中独立统计，不计入有效单预估佣金）。</td></tr><tr><td class="nowrap-cell"><strong>违规佣金</strong></td><td>抖音精选联盟判定存在刷单、虚假交易、作弊推广等违规行为而被扣罚的佣金总额（独立统计，不计入有效单预估佣金）。</td></tr><tr><td class="nowrap-cell"><strong>账号健康分 / 累计风险分</strong></td><td>双向直观换算：<code>健康分 = max(0, 100 − 累计风险分)</code>。风险分按各风控规则滑动时间窗实时累加，窗口期过后自动滚落恢复。</td></tr><tr><td class="nowrap-cell"><strong>待抵扣</strong></td><td>已结算订单发生售后维权/违规扣回且账户可用余额不足时形成的欠款（下单人与上级各自独立扣回与记账），后续新结算返利或提现退回款优先自动抵扣。</td></tr></tbody></table></div>
+<h2>1. 业务背景与目标</h2>
+<ul>
+<li><strong>业务场景</strong>：面向抖音购物返利与代理/老客裂变推广场景。老客或代理在微信转发返利小程序邀请卡片，新用户通过卡片注册并永久绑定为下级「好友用户」；用户平时逛抖音时复制口令进小程序查券下单，系统自动同步订单、按规则锁单分佣并结算至小程序可提现余额，用户可随时提现至支付宝。</li>
+<li><strong>核心目标</strong>：</li>
+</ul>
+<ol>
+<li><strong>查券认领够快</strong>：首页一步粘贴查券，高低佣同显默认选高返，支持多条链接批量解析及订单号认领找回漏单。</li>
+<li><strong>裂变与利益清晰</strong>：邀请绑定永久有效，下单人、上级好友、平台三方分成加总精确守恒 100%，账目清清楚楚。</li>
+<li><strong>资金风控兜底</strong>：小额即收即结、大额分档等待、健康分自动分流提现审核、黑名单强拦截、维权/违规自动双端扣回与待抵扣核销。</li>
+<li><strong>运营高度可控</strong>：后台支持自由增删用户等级、调整双层杀熟矩阵、定向返利配置、规则实时试算、风控阈值与 11 套自动回复文案全量热配置。</li>
+</ol>
+<hr>
+<h2>2. 统一术语与核心财务口径</h2>
+<p>前后端研发、数据报表、测试验收及客服话术严格统一以下 14 项定义（无「粉丝」「订单冻结」「UID」等旧称，全站统一称 <strong>好友</strong>、<strong>订单等待</strong>、<strong>用户 ID</strong>）：</p>
+<div class="doc-table-wrap"><table><thead><tr><th>术语 / 口径</th><th>精确定义</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>直接用户</strong></td><td>自然搜索或非邀请卡片进入小程序注册的用户（无上级邀请人）。其下单后，规则中原本分配给上级的份额自动归平台所有。</td></tr><tr><td class="nowrap-cell"><strong>好友用户</strong></td><td>通过他人（邀请人）分享的小程序邀请卡片首次授权注册并永久绑定的下级用户。绑定关系永久锁定，用户端与后台均不可改绑。</td></tr><tr><td class="nowrap-cell"><strong>邀请人 / 上级</strong></td><td>任意小程序用户均可发起邀请成为他人的上级；严格仅支持 <strong>1 级</strong> 邀请关系，不做二级及以上多级分佣。</td></tr><tr><td class="nowrap-cell"><strong>GMV（实付款）</strong></td><td>用户下单的实际支付金额（有效单汇总口径默认不含已失效订单）。</td></tr><tr><td class="nowrap-cell"><strong>总佣金（平台佣金）</strong></td><td>抖音精选联盟结算给平台的全部推广佣金，精确满足：<code>总佣金 = 下单人自身返利 + 上级好友返利 + 平台收益</code>（100%）。</td></tr><tr><td class="nowrap-cell"><strong>自身返利（个人返利）</strong></td><td>归属于下单人本人的商品返利：<code>floor2(总佣金 × 命中自身比例)</code>（向下取整到分，不含提现奖励）。</td></tr><tr><td class="nowrap-cell"><strong>好友返利（上级返利 / 提成返利）</strong></td><td>归属于下单人直属上级的 1 级提成：<code>floor2(总佣金 × 命中上级比例)</code>；若下单人为直接用户（无上级）或上级处于黑名单状态，则上级返利为 <code>¥0.00</code>，原份额归平台。</td></tr><tr><td class="nowrap-cell"><strong>平台净收益</strong></td><td>预估口径 ＝ <code>有效单预估总佣金 − 预计自身返利 − 预计上级好友返利</code>；结算口径 ＝ <code>当期结算总佣金 − 当期结算自身返利 − 当期结算上级返利 − 提现奖励 − 当期已结算后扣损</code>。</td></tr><tr><td class="nowrap-cell"><strong>退款维权佣金</strong></td><td>因买家取消订单、售中退款或售后维权导致失效/扣回的联盟佣金总额（在数据概况中独立统计，不计入有效单预估佣金）。</td></tr><tr><td class="nowrap-cell"><strong>违规佣金</strong></td><td>抖音精选联盟判定存在刷单、虚假交易、作弊推广等违规行为而被扣罚的佣金总额（独立统计，不计入有效单预估佣金）。</td></tr><tr><td class="nowrap-cell"><strong>有效提现</strong></td><td>处于「审核中」与「已通过」状态的提现本金合计（不含驳回与支付宝打款失败记录）。</td></tr><tr><td class="nowrap-cell"><strong>提现奖励</strong></td><td>达到满额提现门槛后、提现打款成功时额外发放到小程序可提现余额的平台补贴，独立于商品返利。</td></tr><tr><td class="nowrap-cell"><strong>待抵扣</strong></td><td>订单返利已入账后发生售后维权/违规扣回、且当前可提现余额不足时产生的欠款（下单人与上级各自独立扣回与记账），后续新结算返利或提现失败退回款均优先自动抵扣。</td></tr><tr><td class="nowrap-cell"><strong>账号健康分 / 累计风险分</strong></td><td>双向实时换算：<code>账号健康分 = max(0, 100 − 累计风险分)</code>。风险分依据滑动时间窗内命中的风控规则累加，窗口期过后自动滚落恢复。</td></tr></tbody></table></div>
 <hr>
 <h2 id="structure">3. 用户端方案（微信小程序）</h2>
 <h3>3.1 页面结构与导航</h3>
-<p>本功能嵌入现有小程序，<strong>不新增底部 Tab</strong>，顶部预留微信右上角胶囊安全区。导航栏下方固定快捷入口栏：<code>我的订单</code>、<code>查询记录</code>、<code>邀请</code>（立即邀请图标）、<code>提现</code>。</p>
-<div class="doc-table-wrap"><table><thead><tr><th>页面</th><th>定位与核心动作</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>返利首页</strong></td><td>聊天式抖音查券 + 订单号认领主界面；顶栏仅展示抖音直播标识；顶部含 4 项快捷入口与新订单同步轻提示条；聊天区右下方紧贴底部粘贴卡片上方放置「清空记录」；底部为剪贴板识别浮卡 + 截图风格大卡片粘贴框（多行输入框 + 客服/教程条 + 「粘贴内容」「一键搜索」双按钮）。</td></tr><tr><td class="nowrap-cell"><strong>邀请好友</strong></td><td><strong>不展示用户等级</strong>；顶部采用喵酱 IP 主视觉卡片 + 极简 <code>01--02--03</code> 流程视觉图，减少冗长文字说明；点击「立即邀请」弹出符合微信官方 <strong>5:4 规范</strong> 的喵酱推广分享卡片；展示邀请收益（提成返利、好友数；邀请奖励位默认隐藏预留）及好友明细，<strong>点击任意好友直接进入该好友专属的订单列表</strong>。</td></tr><tr><td class="nowrap-cell"><strong>我的订单</strong></td><td>支持按订单号/商品名搜索、来源筛选（<code>全部来源 / 我的订单 / 好友订单</code>）、右侧「隐私保护」开关及 4 态 Tab（<code>全部 / 待结算 / 已到账 / 已失效</code>）；好友订单简洁展示下单好友昵称与 <code>返利 ¥X.XX</code>（不加多余「好友订单」标签）。</td></tr><tr><td class="nowrap-cell"><strong>查询记录</strong></td><td>保留近 30 天（720 小时）抖音查券、高低佣对比、推荐列表及认领对话历史，支持搜索，与首页清空同步。</td></tr><tr><td class="nowrap-cell"><strong>提现页</strong></td><td>黑曜石暗金余额卡、待抵扣提示条、支付宝提现表单、满额提现奖励卡（受后台开关控制）及账户流水（清晰区分「商品返利」「好友返利」「提现奖励」「返利扣回」「提现」）。</td></tr><tr><td class="nowrap-cell"><strong>收款账户设置</strong></td><td>绑定/修改支付宝账号与真实姓名（脱敏展示；改绑不影响审核中提现）。</td></tr></tbody></table></div>
+<p>本功能嵌入现有微信小程序，<strong>不新增底部 Tab</strong>，所有页面顶部均预留微信右上角胶囊安全区。返利首页顶栏下方固定 4 项快捷入口：<code>我的订单</code>、<code>查询记录</code>、<code>邀请</code>、<code>提现</code>。</p>
+<div class="doc-table-wrap"><table><thead><tr><th>页面</th><th>定位与核心动作</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>返利首页</strong></td><td>聊天式抖音查券 + 订单号认领主界面；保留近 7 天聊天记录；顶部含抖音品牌栏、4 项快捷入口与新订单同步轻提示条；聊天区右下方紧贴底部粘贴卡片上方放置「清空记录」；底部含剪贴板自动识别浮卡与大卡片粘贴框（多行输入框 + 在线客服/新手教程条 + 「粘贴内容」「一键搜索」双胶囊按钮）。</td></tr><tr><td class="nowrap-cell"><strong>邀请好友</strong></td><td><strong>不展示用户等级与杀熟比例</strong>；顶部采用统一风格放射橘红 3D 喵酱礼盒主视觉 + 立体设计主标题「邀请好友躺赚收益」；白拱顶内为橘红「笔笔返」+ 橙黄「永久享」双券 + 「立即邀请」按钮 + <code>xx 贡献 ¥xx 好友返利</code> 滚动播报；下方承接 <code>01 → 02 → 03</code> 极简流程图、邀请收益（提成返利、已邀请好友；预留拉新奖励位默认隐藏）及好友明细；点击「立即邀请」弹出统一视觉风格的微信 <strong>5:4（1000×800）</strong> 分享卡片。</td></tr><tr><td class="nowrap-cell"><strong>单个好友订单</strong></td><td>从邀请好友页点击任意好友行直达，顶部展示该好友脱敏昵称、注册时间与累计贡献返利，下方展示该好友全部关联抖音订单列表（支持隐私保护脱敏）。</td></tr><tr><td class="nowrap-cell"><strong>我的订单</strong></td><td>按子订单倒序展示全部返利订单；支持按订单号/商品名搜索、来源筛选（<code>全部来源 / 我的订单 / 好友订单</code>）、右侧「隐私保护」开关及 4 态 Tab（<code>全部 / 待结算 / 已到账 / 已失效</code>）；点击订单卡片底部「详情 ›」打开订单与结算明细抽屉。</td></tr><tr><td class="nowrap-cell"><strong>查询记录</strong></td><td>保留近 30 天（720 小时）查券、高低佣对比、推荐列表及认领对话历史，支持按商品标题或原输入文本搜索，与首页「清空记录」同步清屏。</td></tr><tr><td class="nowrap-cell"><strong>提现页</strong></td><td>顶部黑曜石暗金余额卡（展示可提现余额、待结算、累计已提现）、待抵扣提示条（有欠款时展示）、支付宝绑定/提现表单（支持「全部提现」）、满额提现奖励广告卡（受后台开关控制）及账户流水（筛选：<code>全部 / 收益 / 扣回 / 提现</code>）。</td></tr><tr><td class="nowrap-cell"><strong>收款账户设置</strong></td><td>绑定或修改支付宝账号 + 收款人真实姓名（页面脱敏展示；修改需二次确认，且改绑不影响已提交在途提现的收款快照）。</td></tr></tbody></table></div>
 <hr>
-<h3 id="home-ui">3.2 首页视觉布局与粘贴框规范</h3>
-<p>严格沿用已定稿 Design System（主色 <code>#E23D59</code>、暖灰底 <code>#F7F6F7</code>、卡片描边 <code>#EAE2E5</code>、喵酱 IP 规范），重点完成以下三处调整：</p>
-<ol><li><strong>顶栏纯抖音化</strong>：移除淘宝红标，仅保留抖音图标 + 标题「抖音返利」与副标题「复制抖音商品口令或订单号 · 查隐藏券与返利」；全站（含订单与商品卡片）平台标签统一为「<strong>抖音</strong>」（覆盖直播间、短视频挂车、抖音商城等全平台口令）。</li><li><strong>截图风格底部粘贴卡片</strong>：</li></ol>
-<ul><li>白色圆角大卡片承载，上方为浅灰圆角多行输入框，占位文案 <code>搜索商品链接（长按粘贴）</code>，输入内容后右上角浮现圆形 <code>×</code> 一键清空键；支持直接粘贴抖音商品口令/链接、抖音订单号或输入「推荐」等关键词。</li><li>输入框紧邻一条柔和粉底辅助条：左侧红色图标 + <code>在线客服</code>，右侧 <code>新手教程 ›</code>。</li><li>最下方并排两枚胶囊按钮：左侧描边按钮 <code>粘贴内容</code>（点击主动读取剪贴板填入输入框，不自动发送），右侧品牌红实心按钮 <code>一键搜索</code>（提交查询 / 认领 / 触发推荐）。</li></ul>
-<ol><li><strong>「清空记录」落位</strong>：置于底部粘贴卡片正上方、聊天区右下方（轻巧胶囊样式，左侧不放多余说明文字，无记录时置灰），点击经二次确认后同步清空主页近 7 天聊天流与近 30 天查询记录，不影响订单与余额。</li><li><strong>保留项</strong>：顶部 36px 纯白无描边暖金「新订单同步轻提示条」（单条累加、点击清零直达我的订单）与底部「剪贴板商品识别浮卡」（忽略同口令防重弹）完整保留。</li></ol>
+<h3 id="home-ui">3.2 返利首页交互与布局规范</h3>
+<ol>
+<li><strong>顶栏与品牌标识</strong>：仅展示抖音图标 + 标题「抖音返利」（附 <code>全抖音</code> 徽标）与副标题「复制抖音商品口令或订单号 · 查隐藏券与返利」；全站所有商品卡与订单卡平台标统一为 <strong><code>抖音</code></strong>（兼容直播间、短视频挂车、抖音商城等全平台商品口令）。</li>
+<li><strong>新订单同步轻提示条（顶部游标机制）</strong>：</li>
+</ol>
+<ul>
+<li>基于用户「已读时间游标」仅展示 <strong>1 条</strong> 36px 纯白无描边单行暖金提示条，汇总未读有效已付款订单笔数与预计返利总额，绝不堆叠多条。</li>
+<li>未查看期间又同步到新订单时，直接在原有提示条上单条累加笔数与金额（自动剔除已失效订单，最长回溯近 7 天）。</li>
+<li>点击整条 / <code>查看 ›</code>、主动进入「我的订单」或点击右侧 <code>×</code> 关闭即更新已读游标并隐藏；点击「查看 ›」无论单笔还是多笔，<strong>统一跳转「我的订单 → 全部」</strong>。</li>
+</ul>
+<ol>
+<li><strong>对话消息与卡片布局规范</strong>：</li>
+</ol>
+<ul>
+<li><strong>用户消息气泡（右侧）</strong>：展示用户发送的口令/链接/订单号，最多显示 2 行、超出省略；<strong>点击文本本身展开/收起</strong>，不单独放「展开」文字按钮。</li>
+<li><strong>系统回复（左侧，商品卡片在上、回复内容在下）</strong>：对于查询成功类回复（低佣、高佣、高低佣对比、推荐列表），<strong>商品卡片统一置顶展示在上方</strong>，便于用户第一时间看到商品图、券后价、预计返利与下单按钮；<strong>喵酱回复文案及联系客服入口置于商品卡片下方</strong>。</li>
+<li><strong>单品返利卡片字段</strong>：左侧方图（优惠券角标贴在左下角），右侧展示 <code>抖音</code> 标 + 最多 2 行标题，下方并排「券后价/参考价」与「预计返利」胶囊（<strong>不展示</strong>结算时间、券后返后价、礼金字段），底部双按钮：<code>复制口令</code>、<code>立即下单</code>。</li>
+<li><strong>多链接批量解析</strong>：单条消息包含多条抖音口令/链接时，按顺序逐个解析，<strong>仅展示解析成功的商品卡片</strong>，不展示失败项及失败数量；全部失败时返回一条通用重试提示。</li>
+</ul>
+<ol>
+<li><strong>剪贴板商品识别浮卡</strong>：进入或切回首页时按微信隐私授权规范读取剪贴板，若命中有效抖音商品口令，在底部粘贴卡片上方展示纯白无描边识别浮卡，支持一键「立即查询」或点击 <code>×</code> 忽略（同一口令忽略后不再重弹）。</li>
+<li><strong>清空记录与留存周期</strong>：</li>
+</ol>
+<ul>
+<li>「清空记录」轻胶囊位于聊天区右下方、底部大粘贴卡片正上方（左侧不放多余说明文字，无记录时置灰）；点击经二次确认弹窗后，<strong>同步清空首页近 7 天聊天流与查询记录页近 30 天记录</strong>，不影响订单、好友关系、余额与提现记录。</li>
+<li>首页默认保留 <strong>近 7 天（168 小时，北京时间）</strong> 记录，仅在用户滑到聊天区顶部且无更早记录时展示「仅展示近 7 天消息 · 更多请查看查询记录 ›」轻提示条；查询记录页保留 <strong>近 30 天（720 小时）</strong>。</li>
+</ul>
+<ol>
+<li><strong>底部大卡片粘贴区</strong>：</li>
+</ol>
+<ul>
+<li>白色圆角大卡片承载：上方浅灰圆角多行输入框，占位文案 <code>搜索商品链接（长按粘贴）</code>，有内容时右上角浮现圆形 <code>×</code> 一键清空键；支持直接粘贴抖音商品口令/链接、18--20 位抖音订单号或输入「推荐」等关键词。</li>
+<li>中间粉底辅助条：左侧红色图标 + <code>在线客服</code>，右侧 <code>新手教程 ›</code>。</li>
+<li>最下方并排双胶囊按钮：左侧描边按钮 <code>粘贴内容</code>（点击主动读剪贴板填入输入框，不自动发送），右侧实心品牌红按钮 <code>一键搜索</code>（提交查询 / 认领 / 触发推荐）。</li>
+</ul>
 <hr>
 <h3 id="auto-reply">3.3 自动回复系统（11 套后台可配模板）</h3>
-<p>所有 11 套回复均支持在后台 <code>参数配置 → 回复内容模板</code> 独立启停、编辑文案、开关「联系客服」按钮并插入动态变量；前端展示标签<strong>不带数字前缀</strong>，有疑问的回复（低佣、订单等待、已绑定、找不到订单、订单取消等）均附带「联系客服」入口。</p>
-<div class="doc-table-wrap"><table><thead><tr><th>序号</th><th>模板名称</th><th>触发条件</th><th>展示形态与触达渠道</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>1</strong></td><td><strong>抖音低佣查询成功</strong></td><td>调用抖音接口查询，该商品<strong>仅命中普通商品库</strong></td><td>首页聊天流：<strong>商品返利卡片置顶展示</strong>，下方跟喵酱回复提示（含「下单 5 分钟后会收到付款通知，没收到请发送订单编号」+ 联系客服入口）</td></tr><tr><td class="nowrap-cell"><strong>2</strong></td><td><strong>订单等待</strong>（原「订单冻结」）</td><td>订单确认收货进入等待结算期（<code>等待天数 &gt; 0</code>），或运营在后台延长/修改等待天数</td><td><strong>双触达</strong>：首页喵酱系统气泡（附联系客服 + 查看订单）+ <strong>微信订阅消息</strong></td></tr><tr><td class="nowrap-cell"><strong>3</strong></td><td><strong>抖音高佣查询成功</strong></td><td>调用抖音接口查询，该商品<strong>仅命中高佣商品库</strong></td><td>首页聊天流：<strong>高亮抖音商品返利卡片置顶展示</strong>，下方跟喵酱高佣激励回复文案</td></tr><tr><td class="nowrap-cell"><strong>4</strong></td><td><strong>抖音高低佣查询成功</strong></td><td>调用抖音接口查询，同一商品<strong>同时命中高佣商品库与普通商品库</strong>（非后台自定阈值，双库结果均展示）</td><td>首页聊天流：<strong>可选双链路商品卡置顶展示</strong>（<strong>默认选中高佣活动</strong>，支持点击切换选中普通链接；下方统一「复制口令」「立即下单」双按钮），下方跟喵酱对比提示文案</td></tr><tr><td class="nowrap-cell"><strong>5</strong></td><td><strong>抖音推荐列表</strong></td><td>用户输入后台配置的推荐触发关键词（如「推荐」「爆款」）</td><td>首页聊天流：<strong>3--5 款精选高佣抖音商品推荐列表卡片置顶展示</strong>，下方跟喵酱导语文案</td></tr><tr><td class="nowrap-cell"><strong>6</strong></td><td><strong>抖音订单已被绑定</strong></td><td>粘贴抖音订单号认领时，该订单已归属于他人或本人</td><td>首页聊天流：喵酱提示卡（附「联系客服」按钮）</td></tr><tr><td class="nowrap-cell"><strong>7</strong></td><td><strong>抖音找不到订单</strong></td><td>粘贴抖音订单号认领时，我方推广位订单库查无此单</td><td>首页聊天流：喵酱引导卡（提示 5 分钟后重试，附「联系客服」与「新手教程」按钮）</td></tr><tr><td class="nowrap-cell"><strong>8</strong></td><td><strong>抖音订单绑定成功</strong></td><td>认领我方推广位「未归属」有效抖音订单成功</td><td>首页聊天流：喵酱成功卡（展示订单号、商品名、预计返利与「查看我的订单」按钮）</td></tr><tr><td class="nowrap-cell"><strong>9</strong></td><td><strong>订单取消</strong></td><td>订单取消、退款或失效（文案面向用户，不提及「抖音联盟回传」）</td><td><strong>双触达</strong>：首页喵酱系统气泡（附「联系客服」按钮）+ <strong>微信订阅消息</strong></td></tr><tr><td class="nowrap-cell"><strong>10</strong></td><td><strong>订单支付成功</strong></td><td>同步到新付款订单（同批多笔合并为 1 条汇总防刷屏）</td><td><strong>双触达</strong>：首页喵酱系统气泡 + <strong>微信订阅消息</strong></td></tr><tr><td class="nowrap-cell"><strong>11</strong></td><td><strong>订单结算</strong></td><td>期满自动结算或运营手动「立即结算」入账余额</td><td><strong>双触达</strong>：首页喵酱系统气泡 + <strong>微信订阅消息</strong></td></tr></tbody></table></div>
+<p>全部 11 套回复均在后台 <code>参数配置 → 回复内容模板</code> 统一维护，支持独立启停、编辑文案、开关「联系客服」按钮并插入动态变量；前端展示标签<strong>不带数字前缀</strong>，有疑问的回复（低佣、订单等待、已绑定、找不到订单、订单取消等）均提供「联系客服」入口。</p>
+<div class="doc-table-wrap"><table><thead><tr><th>序号</th><th>模板名称</th><th>触发条件</th><th>展示形态与触达渠道</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>1</strong></td><td><strong>抖音低佣查询成功</strong></td><td>调用抖音接口查询，该商品<strong>仅命中普通商品库</strong></td><td>首页聊天流：<strong>商品返利卡片置顶展示</strong>，下方跟喵酱回复提示（含「下单 5 分钟后会收到付款通知，没收到请发送订单编号」+ 联系客服入口）</td></tr><tr><td class="nowrap-cell"><strong>2</strong></td><td><strong>订单等待</strong></td><td>订单确认收货进入等待结算期（<code>等待天数 &gt; 0</code>），或运营在后台延长/修改等待天数</td><td><strong>双触达</strong>：首页喵酱系统气泡（附联系客服 + 查看订单）+ <strong>微信订阅消息</strong></td></tr><tr><td class="nowrap-cell"><strong>3</strong></td><td><strong>抖音高佣查询成功</strong></td><td>调用抖音接口查询，该商品<strong>仅命中高佣商品库</strong></td><td>首页聊天流：<strong>高亮抖音商品返利卡片置顶展示</strong>，下方跟喵酱高佣激励回复文案</td></tr><tr><td class="nowrap-cell"><strong>4</strong></td><td><strong>抖音高低佣查询成功</strong></td><td>调用抖音接口查询，同一商品<strong>同时命中高佣商品库与普通商品库</strong>（完全由抖音双库接口返回决定，后台不自设高低佣阈值）</td><td>首页聊天流：<strong>可选双链路商品卡置顶展示</strong>（<strong>默认选中高佣活动</strong>，支持点击切换选中普通链接；下方统一「复制口令」「立即下单」双按钮），下方跟喵酱对比提示文案</td></tr><tr><td class="nowrap-cell"><strong>5</strong></td><td><strong>抖音推荐列表</strong></td><td>用户输入后台配置的推荐触发关键词（如「推荐」「爆款」）</td><td>首页聊天流：<strong>3--5 款精选高佣抖音商品推荐列表卡片置顶展示</strong>，下方跟喵酱导语文案</td></tr><tr><td class="nowrap-cell"><strong>6</strong></td><td><strong>抖音订单已被绑定</strong></td><td>粘贴抖音订单号认领时，该订单已归属于他人或本人</td><td>首页聊天流：喵酱提示卡（附「联系客服」按钮，绝不暴露已归属人隐私）</td></tr><tr><td class="nowrap-cell"><strong>7</strong></td><td><strong>抖音找不到订单</strong></td><td>粘贴抖音订单号认领时，我方推广位订单库查无此单</td><td>首页聊天流：喵酱引导卡（提示确认是否通过本小程序下单或 5 分钟后重试，附「联系客服」与「新手教程」按钮）</td></tr><tr><td class="nowrap-cell"><strong>8</strong></td><td><strong>抖音订单绑定成功</strong></td><td>认领我方推广位「未归属」有效抖音订单成功</td><td>首页聊天流：喵酱成功卡（展示订单号、商品名、预计返利与「查看我的订单」按钮）</td></tr><tr><td class="nowrap-cell"><strong>9</strong></td><td><strong>订单取消</strong></td><td>订单取消、退款或失效（文案面向用户，不提及「抖音联盟回传」等技术术语）</td><td><strong>双触达</strong>：首页喵酱系统气泡（附「联系客服」按钮）+ <strong>微信订阅消息</strong></td></tr><tr><td class="nowrap-cell"><strong>10</strong></td><td><strong>订单支付成功</strong></td><td>同步到新付款订单（同批多笔自动合并为 1 条汇总防刷屏）</td><td><strong>双触达</strong>：首页喵酱系统气泡 + <strong>微信订阅消息</strong></td></tr><tr><td class="nowrap-cell"><strong>11</strong></td><td><strong>订单结算</strong></td><td>期满自动结算或运营手动「立即结算」入账余额</td><td><strong>双触达</strong>：首页喵酱系统气泡 + <strong>微信订阅消息</strong></td></tr></tbody></table></div>
 <hr>
-<h3 id="claim-order">3.4 粘贴订单号认领规则（较 v0.22 重要变更）</h3>
-<ul><li><strong>唯一入口</strong>：复用首页大粘贴框，系统通过正则自动识别「纯数字 18--20 位抖音订单号」并路由至认领流程（无需另设认领页面）。</li><li><strong>准入红线</strong>：<strong>仅允许认领走我方推广位、且当前处于「未归属」状态的抖音订单</strong>（例如通过通用分享口令下单但漏传子渠道参数的订单），严禁认领非我方推广位订单。</li><li><strong>防刷与风控限制</strong>：</li></ul>
-<ol><li>仅限下单后 <strong>N 天内</strong>（默认 7 天，后台可配）的订单可发起认领；</li><li>每位用户每日最多发起 <strong>M 次</strong> 认领校验（默认 10 次/日，北京时间自然日计数），防恶意遍历爆破订单号；</li><li>短期高频认领失败计入账号风险动作（可在提现风控规则中配置加分或仅提示）；</li><li>认领成功后按认领当时下单人的等级与有效规则锁单；若下单人有直属上级，同步归属上级好友返利。</li></ol>
+<h3 id="claim-order">3.4 购买归属、拆单与订单号认领规则</h3>
+<ol>
+<li><strong>自然转链归属与子订单维度</strong>：</li>
+</ol>
+<ul>
+<li>用户通过本小程序转链口令/链接下单，抖音精选联盟回调携带我方推广位及子渠道标识，自动归属到对应用户。</li>
+<li><strong>多件与拆单</strong>：同一父订单包含多个商品或拆单时，严格按联盟回传的 <strong>子订单维度</strong> 独立建单、独立算佣、独立结算与扣回，不合并显示。</li>
+<li><strong>未归属订单</strong>：联盟同步到走我方推广位但无法匹配小程序用户的订单，进入后台「订单明细 → 未归属」列表供运营排查，并允许下单用户在有效期内通过订单号认领。</li>
+</ul>
+<ol>
+<li><strong>首页同框粘贴订单号认领</strong>：</li>
+</ol>
+<ul>
+<li><strong>唯一入口</strong>：复用首页大粘贴框，系统通过正则自动识别「纯数字 18--20 位抖音订单号」并路由至认领接口。</li>
+<li><strong>准入红线</strong>：<strong>仅允许认领走我方推广位、且当前处于「未归属」状态的抖音订单</strong>；严禁认领非我方推广位外部订单，也不允许改绑已归属订单。</li>
+<li><strong>防刷与风控限制</strong>：</li>
+</ul>
+<ol>
+<li>仅限下单后 <strong>N 天内</strong>（默认 7 天，后台可配）的订单可发起认领；</li>
+<li>每位用户每日最多发起 <strong>M 次</strong> 认领校验（默认 10 次/日，北京时间自然日计数），防恶意遍历爆破订单号；</li>
+<li>短期高频认领失败自动写入风险事件，计入账号健康分风控；</li>
+<li>认领成功后立即按认领当时下单人的等级与有效规则锁单；若下单人有直属上级，同步归属上级好友返利。</li>
+</ol>
 <hr>
-<h3 id="invite">3.5 邀请好友与两层分佣展示规则</h3>
-<ul><li><strong>入口与页面克制</strong>：首页顶部快捷入口新增「邀请」（立即邀请图标），点击进入「邀请好友」页；<strong>页面不展示任何用户等级与杀熟比例</strong>，避免老客产生心理落差。</li><li><strong>分享与永久绑定</strong>：点击「立即邀请」调起微信转发分享小程序卡片至好友或群聊；新用户通过该卡片首次授权注册即永久成为分享人的「好友用户」。</li><li><strong>收益看板</strong>：</li><li>展示 <strong>提成返利</strong>（累计已结算 + 待结算好友返利）与 <strong>好友数</strong>；</li><li>预留 <strong>邀请奖励</strong> 槽位（首版默认关闭且前端彻底隐藏，由后台开关控制）。</li><li><strong>好友明细与单好友订单下钻</strong>：展示已绑定好友列表（脱敏昵称、注册时间、贡献返利与订单数），<strong>点击任意好友直接进入该好友的专属订单列表页</strong>；页面使用 <code>01 → 02 → 03</code> 流程视觉图替代大段文字说明。</li><li><strong>微信 5:4 分享卡片规范</strong>：点击「立即邀请」弹出符合微信 <code>onShareAppMessage</code> <strong>5:4（1000×800）</strong> 规范的喵酱 IP 高转化电商推广卡片。</li><li><strong>订单与流水标记</strong>：</li><li>「我的订单」新增来源筛选胶囊：<code>全部来源 / 我的订单 / 好友订单</code>，好友订单在底部展示下单好友脱敏昵称，不叠加多余的 <code>好友订单</code> 标签，返利胶囊精简写 <strong><code>返利 ¥X.XX</code></strong>（不重复写「好友返利」）；全站订单商品标签统一为 <code>抖音</code>。</li><li><strong>隐私保护开关</strong>：在「全部来源」筛选栏最右侧新增「<strong>隐私保护</strong>」开关；用户开启后，其直属上级在查看该用户的订单列表及订单详情时，<strong>看不到商品图片与商品标题</strong>（展示隐私锁占位图与「好友已开启隐私保护 · 商品信息已隐藏」，且搜索不命中隐藏标题），订单号、下单时间、状态与返利金额不受影响。</li><li>「提现页 · 账户流水」中好友提成直接展示标题 <code>好友返利到账</code> / <code>好友返利扣回</code>，不再重复附加多余的「好友返利」小标签。</li></ul>
+<h3 id="invite">3.5 邀请好友、单好友订单与隐私保护</h3>
+<ol>
+<li><strong>邀请好友页展示规范</strong>：</li>
+</ol>
+<ul>
+<li><strong>绝不展示任何用户等级与杀熟比例</strong>，避免老客产生心理落差。</li>
+<li><strong>顶部视觉与主卡片</strong>：顶部放射橘红 3D 喵酱礼盒主视觉上仅展示一个粗厚立体设计主标题「<strong>邀请好友躺赚收益</strong>」；白拱顶内为左侧橘红「提成返利 / 笔笔返」+ 右侧橙黄「永久绑定 / 永久享」双缺口券 + 纯净「立即邀请」按钮（不加多余气泡）+ 底部小喇叭 <code>xx 贡献 ¥xx 好友返利</code> 无缝竖向轮播。</li>
+<li><strong>流程与收益</strong>：下方依次展示 <code>01 分享给好友卡片注册 → 02 好友收货订单结算 → 03 提成发放余额到账</code> 极简流程图、邀请收益看板（默认 2 列：<code>提成返利</code> + <code>已邀请好友</code>；后台「邀请奖励位开关」开启后扩展为 3 列，首版默认关闭隐藏）以及好友明细列表。</li>
+</ul>
+<ol>
+<li><strong>分享与永久绑定</strong>：</li>
+</ol>
+<ul>
+<li>点击「立即邀请」调起微信 <code>onShareAppMessage</code> 转发小程序卡片，分享图严格遵循微信 <strong>5:4（1000×800）</strong> 比例且与邀请页顶部图保持统一橘红放射 + 3D 喵酱视觉风格。</li>
+<li>新用户通过该卡片首次授权注册即永久锁定为分享人的「好友用户」；后续再点他人卡片或二次授权不得改绑。</li>
+</ul>
+<ol>
+<li><strong>点击好友看专属订单</strong>：在「好友明细」点击任意好友行，直接进入「<code>好友脱敏昵称</code> 的订单」专属列表页，顶部汇总该好友注册时间与累计贡献好友返利。</li>
+<li><strong>订单隐私保护开关</strong>：</li>
+</ol>
+<ul>
+<li>在「我的订单」页面「全部来源」筛选栏最右侧设置 <strong>「隐私保护」开关</strong>（默认关闭）。</li>
+<li>用户开启后，其直属上级在「我的订单 → 好友订单」或「单个好友订单」以及订单详情抽屉中查看该用户的订单时，<strong>看不到商品图片与商品标题</strong>（替换为隐私锁占位图 +「好友已开启隐私保护 · 商品信息已隐藏」，且关键词搜索不会命中隐藏标题）；订单号、下单时间、订单状态与返利金额不受影响。</li>
+</ul>
 <hr>
-<h3 id="settlement">3.6 双层杀熟计费、结算与扣回规则</h3>
+<h3 id="orders">3.6 我的订单列表与状态映射</h3>
+<ul>
+<li>顶部提供搜索框（按订单号或未隐藏的商品名搜索）、来源筛选胶囊（<code>全部来源 / 我的订单 / 好友订单</code>）、右侧「隐私保护」开关以及 4 态 Tab（<code>全部 / 待结算 / 已到账 / 已失效</code>）。</li>
+<li>列表默认按 <strong>下单时间倒序</strong> 展示，金额前缀统一为 <strong>实付款</strong>；好友下单产生的提成订单卡片<strong>不叠加多余的「好友订单」标签</strong>，底部标明 <code>下单好友 小*花</code>，返利胶囊简洁展示 <strong><code>返利 ¥X.XX</code></strong>。</li>
+</ul>
+<div class="doc-table-wrap"><table><thead><tr><th>抖音联盟原始状态</th><th>小程序展示状态</th><th>展示与业务口径</th></tr></thead><tbody><tr><td class="nowrap-cell">已付款</td><td><strong>待结算</strong></td><td>展示预计返利；卡片底部提示「待确认收货 · 收货后进入结算」；此时已占用下单人等级累计单数名额。</td></tr><tr><td class="nowrap-cell">已收货</td><td><strong>待结算</strong></td><td>从确认收货时间起算结算等待天数；命中「0 天即收即结」档位则直接入账。</td></tr><tr><td class="nowrap-cell">已结算</td><td><strong>已到账</strong></td><td>返利已入账（即使 100% 用于抵扣待抵扣欠款，状态仍展示为「已到账」，并在底部与详情抽屉标明实际抵扣金额与净入账金额）。</td></tr><tr><td class="nowrap-cell">已失效</td><td><strong>已失效</strong></td><td>取消、退款、售后维权或联盟判违规失效，返利归零；不向用户端暴露内部风控/联盟回传术语。</td></tr></tbody></table></div>
+<hr>
+<h3 id="settlement">3.7 双层杀熟计费、高客单保护与结算规则</h3>
 <h4>1. 三段分佣计算与锁单</h4>
-<ul><li><code>下单人自身返利 = floor2(总佣金 × 命中自身比例)</code></li><li><code>上级好友返利 = 下单人有上级 ? floor2(总佣金 × 命中上级比例) : 0</code></li><li><code>平台净收益(预估) = 总佣金 − 下单人自身返利 − 上级好友返利</code>（舍去零头归平台，三者精确守恒）</li><li><strong>锁单机制</strong>：订单首次有效归属（自动归属或订单号认领成功）即锁定规则版本号、用户等级、自身/上级比例与初始结算等待天数；后续后台改配不回溯历史订单。</li></ul>
+<ul>
+<li><code>下单人自身返利 = floor2(总佣金 × 命中自身比例)</code>（向下取整到分）</li>
+<li><code>上级好友返利 = (下单人有上级 &amp;&amp; 上级非黑名单) ? floor2(总佣金 × 命中上级比例) : 0</code></li>
+<li><code>平台净收益(预估) = 总佣金 − 下单人自身返利 − 上级好友返利</code>（取整尾差自动归平台，三者精确守恒 100%）</li>
+<li><strong>首次有效归属即锁单</strong>：订单首次归属并落库（自动归属或订单号认领成功）时，立即锁定当时的配置版本号、用户等级、自身/上级比例与初始结算等待天数；后续后台改配仅对新单生效，绝不回溯历史订单。</li>
+<li><strong>结算前部分退款</strong>：按抖音联盟回传的最新佣金重算下单人与上级返利金额，但<strong>不重新分档等待天数</strong>（例如原预计自身返利 ¥12 对应 15 天档，部分退款后变为 ¥8，仍按 15 天档结算）。</li>
+</ul>
 <h4>2. 返利比例命中优先级（从高到低，命中即停）</h4>
-<ol><li><strong>指定用户</strong>（后台配置 <code>自身% + 上级%</code>，有效期内生效）</li><li><strong>用户分组</strong>（每人最多属 1 个分组，配置 <code>自身% + 上级%</code>）</li><li><strong>指定商品</strong>（抖音口令/链接解析锁定商品 ID，配置 <code>自身% + 上级%</code> 与有效期）</li><li><strong>用户等级 × 佣金区间矩阵（双层杀熟兜底）</strong>：</li></ol>
-<ul><li>先按 <strong>下单人累计已付款单数</strong> 判定等级（已付款即占名额，退单/失效不返还名额；区间连续无空档，如：大众 <code>0 单</code>、黄金 <code>1--3 单</code>、铂金 <code>4--9 单</code>、钻石 <code>10 单及以上</code>）；</li><li>再按 <strong>本子订单总佣金金额</strong> 落入该等级对应的佣金档位（如 <code>&lt; ¥10</code>、<code>¥10--30</code>、<code>≥ ¥30</code>），取出对应 <code>自身%</code> 与 <code>上级%</code>（校验 <code>自身% + 上级% ≤ 100%</code>，<code>平台% = 100% − 自身% − 上级%</code> 自动算出）；</li><li>保留 <strong>高客单保护</strong>（单笔实付满 ¥X 或佣金满 ¥Y 时，跳过新手高返等级，直接按最低默认老客等级对应佣金档计算，并可选设单笔高返封顶）。</li></ul>
-<h4>3. 结算等待天数与同生同灭</h4>
-<ul><li>延续 6 档等待天数（默认按订单预计自身返利区间：<code>0 &lt; A &lt; 5</code> 为 0 天即收即结、<code>5 ≤ A &lt; 10</code> 为 7 天、<code>10 ≤ A &lt; 20</code> 为 15 天、<code>20 ≤ A &lt; 30</code> 为 20 天、<code>30 ≤ A &lt; 50</code> 为 30 天、<code>A ≥ 50</code> 为 45 天，从确认收货起按 24 小时/天计算）。</li><li><strong>上下级同生同灭</strong>：上级好友返利与下单人自身返利采用同一结算等待天数、同一时刻入账各自余额；运营在后台对订单执行「修改等待天数」或「立即结算」时，<strong>双方同步生效</strong>。</li><li><strong>售后维权/违规扣回</strong>：订单结算后发生维权或抖音联盟判违规，系统分别对下单人（扣自身返利）与上级（扣好友返利）自动执行扣回；余额不足各自独立记入各自的「待抵扣」欠款。</li></ul>
-<h4>4. 提现与风控联动</h4>
-<ul><li>延续 0 手续费隐藏、满额提现奖励、收款账户提交拍快照与失败退回先抵扣规则。</li><li><strong>黑名单拦截</strong>：用户被加入黑名单后，禁止提现、禁止查券转链、禁止订单号认领、禁止邀请新好友，新下单不产生自身及上级返利；若被拉黑者作为上级，其已有好友正常下单拿自身返利但不再给该黑名单上级分佣。</li><li><strong>健康分自动审核联动</strong>：提交提现时同时校验「提现金额 ＜ 人工审核起点」与「账号风控等级」：</li><li><strong>低风险</strong>（健康分 <code>71--100</code>，累计风险分 <code>0--29</code>）且单笔金额 <code>&lt; 人工审核起点</code> → <strong>自动通过并打款</strong>；超金额上限转人工审核。</li><li><strong>中风险</strong>（健康分 <code>41--70</code>，累计风险分 <code>30--59</code>）→ 无视金额大小，<strong>强制转人工审核</strong>并标出命中风险项。</li><li><strong>高风险</strong>（健康分 <code>0--40</code>，累计风险分 <code>≥ 60</code>）→ 默认<strong>强制人工高危复核</strong>（醒目告警 + 一键驳回/拉黑），后台风控规则允许一键切换为「高风险自动拦截禁止提交提现」。</li></ul>
+<ol>
+<li><strong>指定用户</strong>（后台针对特定用户配置 <code>自身% + 上级%</code>，有效期内生效）</li>
+<li><strong>用户分组</strong>（每人最多属于 1 个分组，配置 <code>自身% + 上级%</code>）</li>
+<li><strong>指定商品</strong>（抖音口令/链接解析锁定商品 ID，配置 <code>自身% + 上级%</code> 与有效期）</li>
+<li><strong>用户等级 × 单笔佣金区间矩阵（双层杀熟兜底）</strong>：</li>
+</ol>
+<ul>
+<li>第一维按 <strong>下单人累计已付款单数</strong> 判定等级（<strong>已付款即占名额，退单/失效不返还名额</strong>，防止刷单反复薅首单高返；区间连续无空档，默认：大众 <code>0 单</code>、黄金 <code>1--3 单</code>、铂金 <code>4--9 单</code>、钻石 <code>10 单及以上</code>，后台可自由增删等级）；</li>
+<li>第二维按 <strong>本子订单总佣金金额</strong> 落入该等级对应佣金档位（如 <code>&lt; ¥10</code>、<code>¥10--30</code>、<code>≥ ¥30</code>），取出对应 <code>自身%</code> 与 <code>上级%</code>（系统强校验 <code>自身% + 上级% ≤ 100%</code>，自动计算 <code>平台% = 100% − 自身% − 上级%</code>）。</li>
+<li><strong>高客单保护</strong>：后台可配置触发门槛 <code>单笔实付满 ¥X 或 佣金满 ¥Y</code>（满足其一即触发）。命中高客单保护时，跳过新客高返等级，直接按最低默认老客等级对应的佣金档位计算双层比例；并可选配置「单笔高返封顶金额」（留空表示不封顶）。</li>
+</ul>
+<h4>3. 结算等待天数（6 档，从确认收货起按 N×24 小时计）</h4>
+<div class="doc-table-wrap"><table><thead><tr><th>订单预计自身返利区间 A（元，含下限不含上限）</th><th>确认收货后等待天数</th><th>资金与垫付说明</th></tr></thead><tbody><tr><td class="nowrap-cell"><code>0 &lt; A &lt; 5</code></td><td><strong>0 天（即收即结）</strong></td><td>确认收货立即入账可提现余额，平台先行垫付资金</td></tr><tr><td class="nowrap-cell"><code>5 ≤ A &lt; 10</code></td><td><strong>7 天</strong></td><td>确认收货满 7×24 小时自动入账</td></tr><tr><td class="nowrap-cell"><code>10 ≤ A &lt; 20</code></td><td><strong>15 天</strong></td><td>确认收货满 15×24 小时自动入账</td></tr><tr><td class="nowrap-cell"><code>20 ≤ A &lt; 30</code></td><td><strong>20 天</strong></td><td>确认收货满 20×24 小时自动入账</td></tr><tr><td class="nowrap-cell"><code>30 ≤ A &lt; 50</code></td><td><strong>30 天</strong></td><td>确认收货满 30×24 小时自动入账</td></tr><tr><td class="nowrap-cell"><code>A ≥ 50</code></td><td><strong>45 天</strong></td><td>确认收货满 45×24 小时自动入账</td></tr></tbody></table></div>
+<ul>
+<li><strong>上下级同生同灭</strong>：上级好友返利与下单人自身返利采用同一结算等待天数、同一时刻入账各自余额；运营在后台对已收货单执行「修改等待天数」或「立即结算」时，<strong>双方同步生效</strong>。</li>
+</ul>
 <hr>
-<h2 id="operations">4. 管理后台方案</h2>
-<h3>4.1 模块总览（4 大模块、16 个左侧页面）</h3>
-<div class="doc-table-wrap"><table><thead><tr><th>一级模块</th><th>包含页面</th><th>核心变化（较 v0.22）</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>工作台</strong></td><td>工作台首页</td><td>去掉淘宝拆解；待办卡片同步展示高风险待审提现提示；今日概况展示总佣金、自身+好友预计返利、退款/违规损耗与净收益</td></tr><tr><td class="nowrap-cell"><strong>数据报表</strong></td><td>数据概况、<strong>用户价值（新增）</strong>、订单明细、用户管理</td><td>新增退款维权/违规佣金；新增用户价值独立页（直接用户 + 好友用户）；订单明细默认当天、增维权/违规筛选、风险等级移至用户旁且支持点击用户弹出统一右侧抽屉、优化订单详情卡片化排版、手动结算；用户管理完整保留原账户资金字段并增量增邀请人、类型、分组、3 项返利、好友数、黑名单、健康分</td></tr><tr><td class="nowrap-cell"><strong>财务中心</strong></td><td>提现审核与打款、资金流水、扣回记录、每日对账</td><td>提现审核列表右侧仅留 1 个按钮（待审核为「审核」、已通过/未通过为「详情」），点击从右侧推出统一卡片化用户详情抽屉，并将本次审核提现信息与「通过 / 驳回 / 关闭」置顶于抽屉最上方；流水区分自身与好友返利</td></tr><tr><td class="nowrap-cell"><strong>参数配置（左侧展开 7 子页）</strong></td><td><strong>用户等级设置</strong>、定向返利、规则试算、<strong>提现风控规则</strong>、提现与奖励、<strong>回复内容模板</strong>、修改记录</td><td>顶部 Tab 拆分为左侧导航 7 个独立子页面；用户等级支持自由新增/删除并自动衔接单数区间；新增提现风控健康分与最小样本基数防误伤规则；新增 11 套回复模板管理</td></tr></tbody></table></div>
+<h3 id="wallet">3.8 支付宝提现、满额奖励、自动扣回与风控联动</h3>
+<h4>1. 提现规则与收款快照</h4>
+<ul>
+<li><strong>收款账户</strong>：需绑定支付宝账号 + 收款人真实姓名（脱敏展示）。修改收款账户须二次确认；每次提交提现申请时<strong>对收款账户拍快照</strong>，后续改绑不影响审核中或已提交的历史提现单。</li>
+<li><strong>限额、次数与 0 手续费隐藏</strong>：校验后台配置的最低/最高单笔提现金额与每日提现次数（北京时间自然日统计，审核中与已通过均占次数，未通过自动释放次数）。<code>实际支付宝到账 = 提现金额 − 手续费</code>。<strong>当手续费为 0 时，小程序所有页面隐藏手续费字段与 <code>¥0.00</code> 占位。</strong></li>
+<li><strong>状态展示与资金冻结</strong>：提交提现即锁定当时的手续费、奖励档位与收款快照，从可提现余额扣减本金并转入「审核中」。无论后台处于待人工审核还是打款处理中，用户端统一展示 <strong>审核中</strong>；仅支付宝打款成功后展示「已转入支付宝」。</li>
+<li><strong>失败退回</strong>：被人工驳回或支付宝打款失败时，本金自动退回小程序账户（若有待抵扣欠款，<strong>优先抵扣欠款</strong>后再恢复剩余可提现余额），不发放提现奖励，用户需重新发起提现。</li>
+<li><strong>账户流水展示</strong>：提现页账户流水直接展示标题 <code>返利到账</code>、<code>好友返利到账</code>、<code>提现奖励</code>、<code>返利扣回</code>、<code>好友返利扣回</code>、<code>提现申请</code>、<code>提现成功</code>、<code>失败退回</code>（不再在好友返利流水上重复叠加多余标签）。</li>
+</ul>
+<h4>2. 满额提现奖励</h4>
+<ul>
+<li>受后台总开关控制；按单笔提现本金命中<strong>满足条件的最高档位</strong>（不叠加）。</li>
+<li><strong>提现打款成功后</strong>，奖励单独入账到小程序可提现余额（不随本次支付宝打款一起转出），并在流水「收益」下生成独立的 <code>提现奖励</code> 记录。</li>
+<li>每人每天最多获奖次数可配置（默认 1 次/天），提现审核中占用当日获奖资格，提现未通过时自动释放资格。</li>
+</ul>
+<h4>3. 售后维权 / 违规自动扣回与并发处理</h4>
+<ul>
+<li>订单返利已入账后，若抖音精选联盟回调维权退款或判定违规，系统<strong>分别对下单人（扣自身返利）与上级（扣好友返利）自动执行扣回</strong>，同一回调做好幂等防重；若联盟后续撤销维权，也完全按接口自动恢复，<strong>后台无手动撤销扣回入口</strong>。</li>
+<li><strong>余额充足与不足处理</strong>：余额充足直接扣减；余额不足时余额扣至 <code>¥0.00</code>，差额记入各自的 <strong>待抵扣</strong>。后续新结算返利或提现失败退回款均先自动抵扣欠款，抵清后余款再入可提现余额（示例：需扣 ¥8、当前余额 ¥2 → 余额变 ¥0、待抵扣 ¥6；后续新结算返利 ¥10 → 先抵扣 ¥6、实入可提现余额 ¥4）。</li>
+<li><strong>与提现并发冲突处理</strong>：</li>
+<li>提现尚在「待审核」时触发扣回：先扣当前余额，若余额不足覆盖在途提现风险，可驳回该笔提现释放本金优先抵扣欠款、余款退回可提现余额；</li>
+<li>提现已通过正在打款时触发扣回：先扣当前可用余额，不足记入待抵扣，原打款流程继续完成。</li>
+</ul>
+<h4>4. 黑名单强拦截与账号健康分风控联动</h4>
+<ul>
+<li><strong>黑名单强拦截（人工操作，必填原因留痕）</strong>：用户被加入黑名单后，禁止提现、禁止查券转链、禁止订单号认领、禁止邀请新好友，新下单不产生自身及上级返利；若被拉黑者作为上级，其已有好友正常下单仍拿自身返利，但不再向该黑名单上级发放提成（份额归平台）。</li>
+<li><strong>账号健康分 × 提现自动分流</strong>：</li>
+<li><strong>低风险</strong>（如健康分 <code>71--100</code> / 风险分 <code>0--29</code>）且单笔金额 <code>&lt; 人工审核起点</code> → <strong>自动通过并调用支付宝打款</strong>；超金额上限则转人工审核。</li>
+<li><strong>中风险</strong>（健康分 <code>41--70</code> / 风险分 <code>30--59</code>）→ 无视金额大小，<strong>强制转人工审核</strong>并列出命中的风险规则。</li>
+<li><strong>高风险</strong>（健康分 <code>0--40</code> / 风险分 <code>≥ 60</code>）→ 默认<strong>强制人工高危复核</strong>（醒目预警），后台风控规则允许一键切换为「高风险自动拦截禁止提交提现」。</li>
+</ul>
 <hr>
-<h3>4.2 数据报表详细规则</h3>
-<h4>1. 数据概况</h4>
-<ul><li>移除淘宝/抖音分平台对比，聚焦纯抖音全局经营视角（日期筛选：今天 / 近 7 天 / 近 30 天 / 自定义区间）。</li><li><strong>新增损耗指标</strong>：独立卡片展示 <strong>退款维权佣金</strong>（附笔数与占比）与 <strong>违规佣金</strong>（附笔数与占比）；有效单 <code>预估佣金</code> 已剔除已失效订单，清晰呈现「有效佣金 vs 失效损耗」。</li><li><strong>平台净收益对比</strong>：预估净收益 = <code>预估佣金 − 预计自身返利 − 预计上级好友返利</code>；结算净收益 = <code>当期结算佣金 − 当期结算自身返利 − 当期结算上级返利 − 提现奖励 − 结算后扣损</code>。</li></ul>
-<h4>2. 用户价值（独立二级菜单，覆盖直接用户与好友用户）</h4>
-<ul><li>按时间筛选对比 <strong>直接用户</strong>、<strong>好友用户（通过小程序邀请链接注册）</strong> 与 <strong>合计</strong>。</li><li>核心指标列：</li><li><code>人数</code>：筛选期内新增注册人数（副标全量累计人数）</li><li><code>活跃</code>：筛选期内有至少 1 次查券/查询行为的去重用户数（附活跃率）</li><li><code>下单人数</code>：筛选期内有有效下单的去重用户数（附转化率）</li><li><code>预估佣金</code>：该群组有效订单带来的抖音联盟总佣金</li><li><code>预估净收益</code>：直接用户 ＝ <code>预估佣金 − 自身预计返利</code>；好友用户 ＝ <code>预估佣金 − 自身预计返利 − 上级好友预计返利</code>（附单客价值 ARPU）</li></ul>
-<h4>3. 订单明细</h4>
-<ul><li><strong>默认筛选</strong>：进入页面默认筛选 <strong>当天（今日）</strong> 下单订单，支持自定义下单日期区间。</li><li><strong>筛选维度</strong>：搜索（订单号 / 商品名 / 用户昵称 / ID / 手机号）、订单状态（<code>全部 / 已付款 / 已收货 / 已结算 / 已失效</code>）、<strong>失效类型子筛选</strong>（选择「全部」或「已失效」时可快速筛选 <code>全部失效 / 退款维权 / 违规订单 / 其他取消</code>）、归属状态（<code>已归属 / 未归属</code>）、风险等级（<code>全部 / 低风险 / 中风险 / 高风险</code>）。</li><li><strong>表格字段（7 列清爽排版）</strong>：</li></ul>
-<ol><li><code>订单号</code>：子订单号 + 平台标签（抖音）+ 下单时间（如为订单号认领入库则附 <code>认领</code> 标记）</li><li><code>商品</code>：商品名称（悬浮完整标题）</li><li><code>用户 / 风险等级</code>：可点击用户昵称 + <strong>紧邻右侧展示 <code>低风险 / 中风险 / 高风险</code> 标签</strong> + 下行展示用户 ID 与手机号；<strong>点击用户昵称直接从右侧推出全站统一的用户详情抽屉</strong></li><li><code>状态 / 失效原因</code>：状态胶囊；<code>已失效</code> 下方明确展示 <strong>失效原因</strong>（如 <code>维权退款：收货前买家全额退款</code> / <code>违规扣罚：联盟判定异常刷单违规</code>）</li><li><code>返利拆解</code>：聚合结构化展示 5 项金额 -- <strong>实付</strong>、<strong>佣金</strong>、<strong>返利（下单人）</strong>、<strong>上级返利</strong>（无上级显示 <code>¥0.00</code>）、<strong>平台收益</strong></li><li><code>时间</code>：清晰展示 3 行时间 -- 下单时间、收货时间、结算时间（未结算展示预计结算时间）</li><li><code>右侧操作栏</code>（粘性固定）：<code>详情</code>（右侧卡片化订单详情抽屉：头部摘要卡 + 5 列三层分佣金额卡与占比条 + 归属/上下级与竖向关键时间轴双栏 + 手动调整日志，且点击下单用户/上级可跳转统一用户抽屉）+ <strong><code>结算</code></strong>（条件展示）：</li></ol>
-<ul><li><code>已收货（待结算）</code>：点击「结算」弹窗支持二选一 -- <strong>设置等待时间</strong>（修改确认收货后的等待天数，可延长或缩短，触发 <code>订单等待</code> 提醒）或 <strong>立即结算</strong>（提前垫付，<strong>同步结算下单人返利 + 上级好友返利</strong>，触发 <code>订单结算</code> 提醒）。</li><li><code>已付款（未收货）</code>：点击「结算」仅允许 <strong>预设/延长等待天数</strong>，<strong>禁用立即结算</strong>防未收货退款坏账。</li><li><code>已结算 / 已失效 / 未归属</code>：不展示手动结算操作。</li><li>所有手动结算或修改等待天数操作<strong>必填原因</strong>并写入订单操作日志。</li></ul>
-<h4>4. 用户管理（保留原有全量字段 + 增量新增字段）</h4>
-<ul><li><strong>搜索与筛选</strong>：按邀请码 / 手机号 / 用户 ID / 昵称 / 邀请人搜索；筛选账户状态（<code>全部 / 有欠款 / 有提现在审 / 未绑支付宝</code>）、用户类型（<code>全部 / 直接用户 / 好友用户</code>）、风险等级（<code>低 / 中 / 高</code>）、黑名单状态（<code>全部 / 正常 / 黑名单</code>）。</li><li><strong>结构化表格字段（不丢失原有任何列）</strong>：</li></ul>
-<ol><li><code>用户 / 联系方式</code>：昵称 + 用户 ID + 手机号 + 邀请码 + 注册日期</li><li><code>邀请人 / 类型 / 分组</code>：<code>直接用户 / 好友用户</code> 标签 + 分组标签 + 可点击的邀请人（<strong>点击直接右侧推出该邀请人的统一用户详情抽屉</strong>）</li><li><code>支付宝</code>：已绑定脱敏支付宝账号与实名姓氏 / <code>未绑定</code></li><li><code>账户资金</code>：2×2 对齐微格展示 <strong>可提现 / 审核中 / 待结算 / 欠款</strong></li><li><code>累计提现 / 订单 / 好友</code>：累计提现金额 + 累计已付订单数 + <strong>好友数</strong></li><li><code>累计返利拆解</code>：<strong>累计返利</strong>（个人 + 好友）、<strong>个人返利</strong>、<strong>好友返利</strong></li><li><code>健康分 / 黑名单</code>：账号健康分与风险等级 + 黑名单状态（人工加黑/移出必填原因留痕，强拦截）</li><li><code>操作</code>（右侧粘性固定）：<code>详情</code>（右侧推出全站统一用户详情抽屉）</li></ol>
-<h4>5. 全站统一「右侧推出」用户详情抽屉（与订单详情卡片风格统一 · 全站共用）</h4>
-<ul><li>后台所有用户入口（用户管理点昵称/详情/邀请人、订单明细点用户、订单详情点用户/上级、提现审核点审核/详情、资金流水与扣回记录点用户）<strong>100% 统一使用同一个右侧推出卡片化抽屉</strong>，严格对齐系统真实业务字段（统一称「用户 ID」，不展示系统不存在的冗余字段）：</li><li><strong>提现审核置顶决策栏</strong>：从「提现审核与打款」进入时，待审核单在弹窗最顶部直接展示本次审核提现信息、驳回理由输入框及「通过 / 驳回 / 关闭」按钮；已审完单顶部展示审核结果摘要与关闭按钮。</li><li><strong>头部摘要卡</strong>：头像、昵称、<code>直接用户 / 好友用户</code>、用户等级、风险等级与黑名单状态标签，下行展示 <code>用户 ID · 邀请码 · 注册日期</code>，右侧提供 <code>加入/移出黑名单</code> 操作（次级弹窗叠加不关闭抽屉）。</li><li><strong>账户资金与返利概况</strong>：5 列 KPI 卡片展示 <strong>可提现 / 审核中 / 待结算 / 待抵扣欠款 / 累计提现</strong>；下方摘要条展示 <strong>累计返利（个人返利 + 好友返利）</strong>、<strong>累计订单</strong> 与 <strong>好友数</strong>。</li><li><strong>双栏结构化信息卡（与订单详情排版一致）</strong>：左栏 <code>基础与归属信息</code>（手机号、支付宝、邀请人、所属分组、用户等级），右栏 <code>账号健康分与风控命中</code>（健康分、累计风险分、进度条与逐条风控规则扣分明细）。</li><li><strong>下半区 · 5 大明细 Tab</strong>：<code>订单详情</code>（列字段与「订单明细」表严格一致、仅去掉用户/风险等级列，支持详情与结算操作）、<code>提现详情</code>、<code>余额变动明细</code>（含流水类型筛选）、<code>营销奖励</code>、<code>好友详情</code>（点击好友可继续下钻查看该好友抽屉）。</li></ul>
+<h3 id="sequences">3.9 核心业务时序</h3>
+<div class="arch-card"><div class="arch-card-title">核心提现风控、支付宝打款与售后扣回时序（研发联调参考）</div><pre style="margin:0;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;line-height:1.55;overflow-x:auto;color:#1f2933">sequenceDiagram
+    actor User as 用户 / 上级好友
+    participant MP as 微信小程序
+    participant Svc as 返利服务端
+    participant Alipay as 支付宝打款
+    participant DY as 抖音精选联盟
+
+    User-&gt;&gt;MP: 输入提现金额并确认
+    MP-&gt;&gt;Svc: 提交提现申请
+    Svc-&gt;&gt;Svc: 校验黑名单/余额/限额/次数，计算账号健康分，冻结本金并拍收款快照
+    Svc--&gt;&gt;MP: 返回「审核中」
+
+    alt 低风险且小于人工审核起点（或人工审核通过）
+        Svc-&gt;&gt;Alipay: 发起支付宝单笔转账（提现金额 - 手续费）
+        alt 打款成功
+            Alipay--&gt;&gt;Svc: 返回成功与支付宝流水号
+            Svc-&gt;&gt;Svc: 状态置为「已通过」；达标则单独发放提现奖励到小程序余额
+        else 打款失败
+            Alipay--&gt;&gt;Svc: 返回失败原因
+            Svc-&gt;&gt;Svc: 状态置为「未通过（支付宝打款失败）」；本金退回（先抵待抵扣），释放次数与奖励资格
+        end
+    else 人工审核驳回
+        Svc-&gt;&gt;Svc: 状态置为「未通过（驳回）」并记录理由；本金退回（先抵待抵扣），释放次数与奖励资格
+    end
+
+    DY--&gt;&gt;Svc: 已结算订单发生售后维权 / 违规扣罚回调
+    Svc-&gt;&gt;Svc: 幂等校验 → 下单人与上级各自独立扣回（余额不足各自记待抵扣）</pre></div>
 <hr>
-<h3>4.3 参数配置详细规则（左侧导航独立分页面展示）</h3>
-<p>原参数配置顶部 7 个 Tab 全部上移至<strong>左侧导航「参数配置」分组下分页面展示</strong>，跨子页共享未保存草稿（修改未保存时左侧出现琥珀色提醒点），所有保存动作均需填写修改原因并写入版本日志，仅对新订单/新提现生效：</p>
-<ol><li><strong>用户等级设置（双层杀熟矩阵 · 支持增删等级）</strong>：</li></ol>
-<ul><li>维护连续无空档的用户等级（默认：大众 <code>0 单</code>、黄金 <code>1--3 单</code>、铂金 <code>4--9 单</code>、钻石 <code>10 单及以上</code>），支持一键 <strong>「＋ 新增用户等级」</strong> 与 <strong>「删除等级」</strong>（至少保留 1 级），增删时系统自动衔接相邻单数区间并校验首位从 0 起、末位兜底、无断档重叠。</li><li>每个等级内配置多档 <strong>单笔佣金金额区间</strong>（如 <code>¥0--10</code>、<code>¥10--30</code>、<code>≥ ¥30</code>），每档配置 <code>自身返利%</code> 与 <code>好友（上级）返利%</code>，系统实时校验 <code>自身% + 好友% ≤ 100%</code> 并自动算出 <code>平台收益%</code>。</li><li>同页二级切卡保留「高客单保护」与「6 档结算等待天数」。</li></ul>
-<ol><li><strong>定向返利（面向海量用户的精准检索与先解析再配置）</strong>：延续 <code>指定用户 &gt; 用户分组 &gt; 指定商品 &gt; 用户等级</code> 优先级，3 类定向规则均配置 <code>自身返利%</code> + <code>好友返利%</code>（平台自动兜底）：指定抖音商品添加弹窗须先输入口令/链接解析出商品名称、券后价与佣金再配比例；新建分组后直接进入顶部展示分组名称、描述、自身%/好友%/平台%与状态的成员管理抽屉，按昵称/手机号/邀请码查询添加成员；指定用户弹窗先按昵称/手机号/邀请码查询选中目标用户后再设双层比例与备注。</li><li><strong>规则试算</strong>：输入下单用户（自动识别是否有上级邀请人、当前等级与已付款单数）、可选商品 ID、实付金额与抖音佣金，实时拆解展示 <strong>命中链路、自身返利、上级好友返利、平台净收益与等待天数</strong>。</li><li><strong>提现风控规则（新增）</strong>：</li></ol>
-<ul><li><strong>风险评级与处置配置</strong>：配置低风险（如健康分 <code>71--100</code> / 风险分 <code>0--29</code> → 金额不超上限自动通过）、中风险（健康分 <code>41--70</code> / 风险分 <code>30--59</code> → 强制人工审核）、高风险（健康分 <code>0--40</code> / 风险分 <code>≥ 60</code> → 强制高危人工复核，支持开关切换为「自动拦截禁止提现」）。</li><li><strong>风控规则列表</strong>：每条规则配置 <code>风险动作</code>、<code>统计时间窗（近 7 天 / 近 30 天 / 累计）</code>、<code>最小样本基数</code>、<code>占比或次数阈值</code>、<code>风险分值</code>、<code>处理方式（累计风险分 / 仅提示）</code> 与 <code>启用开关</code>。其中 <strong>「最小样本基数」</strong> 指防新客误伤的起评门槛 -- 例如「近 7 天退单占比 ≥ 30%」基数设 3 单，则近 7 天至少有 3 笔订单才参与计算，避免新用户仅下 1 单刚好退货（100% 退单率）被直接判高危；次数型规则（如违规 ≥ 1 单）基数设 1 即生效。</li></ul>
-<ol><li><strong>提现规则与提现奖励</strong>：延续单笔限额、每日次数、手续费（0 隐藏）、人工审核起点、满额提现奖励档位；新增「邀请拉新固定奖励（预留开关，首版默认关闭）」。</li><li><strong>回复内容模板（新增）</strong>：</li></ol>
-<ul><li>统一维护全部 <strong>11 套自动回复模板</strong>（列表含编号、模板名称、触发场景、触达渠道 [聊天流 / 聊天流+订阅消息]、启停开关、文案编辑与变量一键插入、实时气泡预览）。</li><li>同页配置关联参数：<code>推荐列表触发关键词</code>、<code>订单号认领有效期（下单后 N 天）</code>、<code>单人每日认领校验上限（M 次/日）</code>。抖音高低佣直接取决于抖音接口的高佣商品库与普通商品库命中结果（同时命中时双库结果均展示），<strong>后台不设置自定高低佣阈值</strong>。</li></ul>
-<ol><li><strong>修改记录</strong>：全模块配置变更版本流水，支持追溯谁在何时改了哪项配置及原因。</li></ol>
+<h2 id="operations">4. 管理后台方案（4 大模块 · 16 个左侧页面）</h2>
+<h3>4.1 导航与模块总览</h3>
+<p>后台分为 <strong>工作台、数据报表、财务中心、参数配置</strong> 4 大模块、共 <strong>16 个左侧独立页面</strong>（首版只读核查用户账目，不提供后台直接手工改余额功能，防账实不符；多角色 RBAC 权限留待二期扩展）：</p>
+<div class="doc-table-wrap"><table><thead><tr><th>一级模块</th><th>包含页面（共 16 页）</th><th>核心职责</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>工作台</strong></td><td>工作台首页</td><td>3 项待办提醒（待审核提现含高危标注 / 未归属订单 / 扣回待抵扣）、6 项今日经营指标、最近自动扣回速览</td></tr><tr><td class="nowrap-cell"><strong>数据报表</strong></td><td>数据概况、用户价值、订单明细、用户管理</td><td>纯抖音经营数据与损耗分析、直接/好友用户价值对比、子订单检索与手动结算、用户全量资产核查与黑名单管理</td></tr><tr><td class="nowrap-cell"><strong>财务中心</strong></td><td>提现审核与打款、资金流水、扣回记录、每日对账</td><td>提现单按钮审核与顶部决策闭环、全量 8 类资金流水、自动扣回追踪、垫付敞口日对账</td></tr><tr><td class="nowrap-cell"><strong>参数配置</strong></td><td>用户等级设置、定向返利、规则试算、提现风控规则、提现与奖励、回复内容模板、修改记录</td><td>左侧 7 个独立子页共享未保存草稿；支持增删用户等级与双层杀熟矩阵、定向返利、实时试算、滑动窗健康分风控、提现奖励、11 套回复模板与配置版本日志</td></tr></tbody></table></div>
 <hr>
-<h2>5. 首版边界与不做清单</h2>
-<div class="doc-table-wrap"><table><thead><tr><th>分类</th><th>v2 本期包含</th><th>明确不做 / 后续规划</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>平台与分佣</strong></td><td>纯抖音 + 1 级好友两层分佣 + 下单人等级×佣金二维双层杀熟 + 永久绑定</td><td>淘宝/京东/唯品会接入（预留平台枚举）、≥2 级多级代理、后台手工改绑上级</td></tr><tr><td class="nowrap-cell"><strong>增长与激励</strong></td><td>立即邀请分享微信卡片、好友提成返利、好友明细、好友订单与流水标识</td><td>拉新注册即发现金奖（预留关闭开关）、用户端透出等级或杀熟比例</td></tr><tr><td class="nowrap-cell"><strong>认领与自动回复</strong></td><td>首页大粘贴框、同框粘贴我方推广位未归属订单号认领、11 套可配自动回复（含订阅消息）</td><td>认领非我方推广位外部订单、自动客服机器人多轮问答</td></tr><tr><td class="nowrap-cell"><strong>风控与结算</strong></td><td>账号健康分与滑动窗口风控规则、黑名单强拦截（人工操作）、已收货单手动改等待/立即结算</td><td>风控自动拉黑（防误杀）、未收货订单手动立即结算、后台直接手工改余额</td></tr></tbody></table></div></article>
+<h3>4.2 工作台与数据报表详细规则</h3>
+<h4>1. 工作台首页</h4>
+<ul>
+<li><strong>待办提醒（3 张卡片，点击直达对应列表）</strong>：<code>待审核提现</code>（总笔数/总额，醒目标注其中高风险笔数）、<code>未归属订单</code>（笔数）、<code>扣回待抵扣</code>（笔数与待抵扣总额）。</li>
+<li><strong>今日概况（6 张指标卡）</strong>：<code>GMV（实付款）</code>、<code>查询 / 有效新增订单</code>、<code>有效预估总佣金</code>、<code>预计返利（自身 + 上级好友）</code>、<code>退款维权 &amp; 违规损耗佣金</code>、<code>今日预估净收益 / 有效提现与奖励</code>。</li>
+<li><strong>最近自动扣回</strong>：按时间倒序展示最新维权/违规扣回记录（含角色：下单人 / 上级好友、订单号与商品名）。</li>
+</ul>
+<h4>2. 数据概况</h4>
+<ul>
+<li>支持日期区间筛选（今天 / 近 7 天 / 近 30 天 / 自定义区间），并区分「按本批下单」与「按结算时间」双口径核算。</li>
+<li><strong>独立损耗卡片</strong>：清晰展示 <strong>退款维权佣金</strong>（附笔数与损耗占比）与 <strong>违规佣金</strong>（附笔数与损耗占比）；有效单 <code>预估佣金</code> 已剔除已失效订单。</li>
+<li><strong>平台净收益对比</strong>：清晰对照预估净收益与结算净收益（同步扣减自身返利、上级好友返利、提现奖励与结算后扣损），并配每日趋势图表。</li>
+</ul>
+<h4>3. 用户价值（直接用户 vs 好友用户）</h4>
+<ul>
+<li>按日期筛选对比 <strong>直接用户</strong>、<strong>好友用户（通过邀请链接注册）</strong> 与 <strong>全量合计</strong>，上方提供 4 张核心对比摘要卡：</li>
+<li><code>人数</code>：筛选期内新增注册人数（副标全量累计人数）</li>
+<li><code>活跃</code>：筛选期内有至少 1 次查券/查询行为的去重用户数（附活跃率）</li>
+<li><code>下单人数</code>：筛选期内有有效下单的去重用户数（附转化率）</li>
+<li><code>预估佣金</code>：该群组有效订单带来的抖音联盟总佣金</li>
+<li><code>预估净收益</code>：直接用户 ＝ <code>预估佣金 − 自身预计返利</code>；好友用户 ＝ <code>预估佣金 − 自身预计返利 − 上级好友预计返利</code>（附单客价值 ARPU）</li>
+</ul>
+<h4>4. 订单明细与手动结算</h4>
+<ul>
+<li><strong>默认筛选</strong>：进入页面默认加载 <strong>当天（今日）</strong> 下单订单，支持一键「查看全部日期」或自定义下单日期区间。</li>
+<li><strong>筛选维度</strong>：搜索（订单号 / 商品名 / 用户昵称 / 用户 ID / 手机号）、订单状态（<code>全部 / 已付款 / 已收货 / 已结算 / 已失效</code>）、<strong>失效专项筛选</strong>（<code>全部 / 退款维权 / 违规订单</code>）、风险等级（<code>全部 / 低风险 / 中风险 / 高风险</code>）、归属状态（<code>全部 / 已归属 / 未归属</code>）。</li>
+<li><strong>表格字段（7 列，顶部汇总筛选结果订单数、实付、有效佣金与平台预估收益）</strong>：</li>
+</ul>
+<ol>
+<li><code>订单号</code>：子订单号 + <code>抖音</code> 平台标 + 下单时间（若为认领入库则附 <code>认领</code> 标签）</li>
+<li><code>商品</code>：商品名称（悬浮显示完整标题）</li>
+<li><code>用户 / 风险等级</code>：可点击用户昵称 + <strong>紧邻右侧展示 <code>低风险 / 中风险 / 高风险</code> 标签</strong> + 下行展示用户 ID 与手机号；点击用户昵称直接推出统一用户详情抽屉</li>
+<li><code>状态 / 失效原因</code>：状态胶囊；<code>已失效</code> 展示失效类型（<code>退款维权 / 违规订单</code>）与具体失效原因</li>
+<li><code>返利拆解</code>：5 项结构化金额 -- <strong>实付</strong>、<strong>佣金</strong>、<strong>返利（下单人）</strong>、<strong>上级（好友返利）</strong>、<strong>平台收益</strong></li>
+<li><code>时间</code>：3 行时间 -- 下单时间、收货时间、结算时间（未结算展示预计结算时间）</li>
+<li><code>操作</code>（右侧粘性固定）：<code>详情</code>（卡片化订单详情抽屉：头部摘要卡 + 5 列三层分佣金额与占比条 + 归属/上下级与竖向关键时间轴双栏 + 手动调整日志）+ <strong><code>结算</code></strong>（条件展示）：</li>
+</ol>
+<ul>
+<li><code>已收货（待结算）</code>：弹窗支持二选一 -- <strong>设置等待时间</strong>（修改确认收货后等待天数，触发 <code>订单等待</code> 提醒）或 <strong>立即结算</strong>（提前垫付，<strong>同步结算下单人 + 上级好友返利</strong>，触发 <code>订单结算</code> 提醒）。</li>
+<li><code>已付款（未收货）</code>：仅允许 <strong>预设/延长等待天数</strong>，<strong>禁用立即结算</strong>防未收货退款坏账。</li>
+<li><code>已结算 / 已失效 / 未归属</code>：不展示结算按钮。</li>
+<li>所有手动操作<strong>必填原因</strong>并写入订单操作日志。</li>
+</ul>
+<h4>5. 用户管理</h4>
+<ul>
+<li><strong>搜索与筛选</strong>：按邀请码 / 手机号 / 用户 ID / 昵称 / 邀请人搜索；筛选账户状态（<code>全部 / 有欠款 / 有提现在审 / 未绑支付宝</code>）、用户类型（<code>全部 / 直接用户 / 好友用户</code>）、风险等级（<code>低 / 中 / 高</code>）、黑名单状态（<code>全部 / 正常 / 黑名单</code>）。</li>
+<li><strong>表格字段（8 列，只读账目不手工改余额）</strong>：</li>
+</ul>
+<ol>
+<li><code>用户 / 联系方式</code>：昵称 + 用户 ID + 手机号 + 邀请码 + 注册日期</li>
+<li><code>邀请人 / 类型 / 分组</code>：<code>直接用户 / 好友用户</code> 标签 + 所属分组标签 + 可点击邀请人（点击直接右侧推出该邀请人的用户详情抽屉）</li>
+<li><code>支付宝</code>：脱敏支付宝账号与实名姓氏 / <code>未绑定</code></li>
+<li><code>账户资金</code>：2×2 对齐展示 <strong>可提现 / 审核中 / 待结算 / 欠款</strong></li>
+<li><code>累计提现 / 订单 / 好友</code>：累计已提现金额 + 累计已付订单数 + 好友数</li>
+<li><code>累计返利</code>：<strong>累计返利</strong>（个人 + 好友）、个人返利、好友返利</li>
+<li><code>健康分 / 黑名单</code>：账号健康分与风险等级 + 黑名单状态（支持加黑/移出，必填原因留痕）</li>
+<li><code>操作</code>（粘性固定）：<code>详情</code>（右侧推出全站统一卡片化用户详情抽屉）</li>
+</ol>
+<hr>
+<h3>4.3 全站统一「右侧推出」卡片化用户详情抽屉</h3>
+<p>后台所有用户入口（用户管理点昵称/详情/邀请人、订单明细点用户、订单详情点用户/上级、提现审核点审核/详情、资金流水与扣回记录点用户）<strong>100% 统一使用同一个右侧推出卡片化抽屉</strong>，仅展示系统真实业务字段（统一称「用户 ID」）：</p>
+<ol>
+<li><strong>提现审核置顶决策栏（仅从提现审核进入时展示于最上方）</strong>：</li>
+</ol>
+<ul>
+<li>待审核单在抽屉最顶部固定展示本次提现信息（申请单号、提现金额、实到金额、满额奖励、支付宝、申请时间、高风险警告标）、<strong>「通过」「驳回」「关闭」</strong> 三颗按钮及驳回理由输入框（驳回必填、通过可留空）；</li>
+<li>已通过/未通过单在最顶部展示本次提现审核结果摘要（状态、审核人、说明）与关闭按钮。</li>
+</ul>
+<ol>
+<li><strong>头部摘要卡</strong>：头像圆标、昵称、<code>直接用户 / 好友用户</code>、用户等级、风险等级与黑名单状态标签，下行展示 <code>用户 ID · 邀请码 · 注册日期</code>，右侧提供 <code>加入/移出黑名单</code> 按钮（次级弹窗叠加不关闭抽屉）；从邀请人/好友穿透进入时，顶栏提供「← 返回上一用户」或「← 返回订单详情」。</li>
+<li><strong>账户资金与返利概况</strong>：5 列 KPI 卡片清晰展示 <strong>可提现 / 审核中 / 待结算 / 待抵扣欠款 / 累计提现</strong>；下方摘要条展示 <strong>累计返利（个人返利 + 好友返利）</strong>、<strong>累计订单</strong> 与 <strong>好友数</strong>。</li>
+<li><strong>双栏结构化信息卡（与订单详情排版统一）</strong>：</li>
+</ol>
+<ul>
+<li>左栏 <code>基础与归属信息</code>：手机号、支付宝、邀请人（可点击跳转）、所属分组、用户等级；</li>
+<li>右栏 <code>账号健康分与风控命中</code>：账号健康分（0--100）、累计风险分、可视化进度条与逐条命中的风控规则扣分明细。</li>
+</ul>
+<ol>
+<li><strong>下半区 · 5 大明细 Tab</strong>：</li>
+</ol>
+<ul>
+<li><code>订单详情</code>：顶部含状态筛选胶囊、仅看处罚/维权单勾选与 7 项汇总标签；<strong>列表字段与「订单明细」表严格一致（去掉「用户 / 风险等级」列）</strong>，展示 <code>订单号 | 商品 | 状态 / 失效原因 | 返利拆解 | 时间（下单/收货/结算）| 操作（详情 / 结算）</code> 共 6 列。</li>
+<li><code>提现详情</code>：展示该用户历史全部提现申请、审核方式、审核人与状态/说明。</li>
+<li><code>余额变动明细</code>：支持按流水类型筛选，展示余额变化、欠款变化与关联抖音订单。</li>
+<li><code>营销奖励</code>：展示该用户获得的满额提现奖励明细。</li>
+<li><code>好友详情</code>：展示已绑定下级好友清单，点击任意好友可继续下钻切换至该好友抽屉。</li>
+</ul>
+<hr>
+<h3>4.4 财务中心详细规则</h3>
+<ol>
+<li><strong>提现审核与打款（合并页，严格 3 态）</strong>：</li>
+</ol>
+<ul>
+<li><strong>状态定义</strong>：<code>待审核</code>、<code>已通过</code>（打款成功记录支付宝流水号，达标则自动发提现奖励至余额）、<code>未通过</code>（分为 <code>驳回</code> 与 <code>支付宝打款失败</code> 两种子原因，本金自动退回先抵欠款）。</li>
+<li><strong>单按钮交互</strong>：列表右侧每行仅保留 <strong>1 个按钮</strong> -- <code>待审核</code> 行显示 <strong>「审核」</strong>，<code>已通过 / 未通过</code> 行显示 <strong>「详情」</strong>；点击均打开右侧统一用户抽屉并在最上方完成核验与决策。</li>
+</ul>
+<ol>
+<li><strong>资金流水（只增不改，严格 8 种类型）</strong>：</li>
+</ol>
+<ul>
+<li>枚举类型：<code>返利到账</code>、<code>好友返利到账</code>、<code>提现申请</code>、<code>提现成功</code>、<code>失败退回</code>、<code>提现奖励</code>、<code>自动扣回</code>、<code>好友返利扣回</code>。</li>
+<li>订单相关流水展示 <code>抖音</code> 平台标 + 订单号 + 商品名；提现相关流水关联订单列展示 <code>—</code>。</li>
+</ul>
+<ol>
+<li><strong>扣回记录（严格 2 态，无手动撤销）</strong>：</li>
+</ol>
+<ul>
+<li>严格区分角色（<code>下单人 / 上级好友</code>）与 2 种状态：<code>已扣回</code>、<code>待抵扣</code>；展示应扣金额、余额扣除、转入欠款与剩余待抵扣。</li>
+</ul>
+<ol>
+<li><strong>每日对账</strong>：</li>
+</ol>
+<ul>
+<li>按日核对：联盟结算总佣金、用户结算自身返利、上级好友结算返利、即收即结垫付金额、提现实际打款、提现奖励支出、已结算后扣损与 <strong>累计垫付敞口</strong>，保障财务账实相符。</li>
+</ul>
+<hr>
+<h3>4.5 参数配置详细规则（左侧 7 个独立子页）</h3>
+<p>参数配置 7 个模块在左侧导航独立分页面展示，跨子页共享一份未保存草稿（有未保存改动时左侧出现琥珀色提醒点）；保存时弹出确认框并<strong>必填修改原因</strong>，自动生成新版本号写入「修改记录」，<strong>仅对新订单、新提现与新回复生效，绝不回溯历史数据</strong>：</p>
+<ol>
+<li><strong>用户等级设置（双层杀熟矩阵 + 高客单保护 + 结算等待天数）</strong>：</li>
+</ol>
+<ul>
+<li>维护连续无空档的用户等级（默认：大众 <code>0 单</code>、黄金 <code>1--3 单</code>、铂金 <code>4--9 单</code>、钻石 <code>10 单及以上</code>），支持 <strong>「＋ 新增用户等级」</strong> 与 <strong>「删除等级」</strong>（至少留 1 级），增删自动衔接单数区间并校验首位从 0 起、末位兜底、无断档重叠。</li>
+<li>每个等级内维护多档单笔佣金金额区间（如 <code>¥0--10</code>、<code>¥10--30</code>、<code>≥ ¥30</code>），配置 <code>自身返利%</code> 与 <code>好友（上级）返利%</code>，强校验 <code>自身% + 好友% ≤ 100%</code> 并自动算出 <code>平台收益%</code>。</li>
+<li>同页二级切卡配置「高客单保护」与「6 档结算等待天数」。</li>
+</ul>
+<ol>
+<li><strong>定向返利（优先级：指定用户 ＞ 用户分组 ＞ 指定商品 ＞ 用户等级）</strong>：</li>
+</ol>
+<ul>
+<li><strong>指定抖音商品</strong>：点击「＋ 添加抖音商品」弹窗后，第一步输入抖音商品口令/链接并点击紧邻右侧的「解析商品」，先回显<strong>商品名称、商品 ID、店铺、商品库来源、券后价、联盟佣金与佣金比例</strong>，核验后再配置第二步双层返利比例与生效日期（原型中预置可复美解析实例及多套开发/测试示例口令与「清空看未解析态」按钮，便于联调测试）；添加后商品 ID 与标题只读。</li>
+<li><strong>用户分组</strong>：点击「新建分组」填写名称、描述、双层比例与状态后直接进入<strong>分组详情与成员管理抽屉</strong>（顶部展示分组名称、描述、自身%/好友%/平台% 与状态开关）；面向大用户量不做全量勾选，通过输入<strong>昵称 / 手机号 / 邀请码 / 用户 ID 查询</strong>添加成员（每人最多属 1 组，加入新组自动迁出旧组）。</li>
+<li><strong>指定用户</strong>：点击「添加指定用户」弹窗先输入<strong>昵称 / 手机号 / 邀请码 / 用户 ID 查询</strong>并选中目标用户，再设置双层返利比例与备注添加。</li>
+</ul>
+<ol>
+<li><strong>规则试算</strong>：输入下单用户（自动识别邀请关系、当前等级与已付单数）、可选商品 ID、订单实付金额与联盟总佣金，实时展示 4 级命中链路、高客单保护触发情况、三段分佣金额及等待天数。</li>
+<li><strong>提现风控规则</strong>：</li>
+</ol>
+<ul>
+<li>配置低/中/高三档健康分区间与处置策略（支持切换高风险「强制人工复核」或「自动拦截禁止提现」）。</li>
+<li>配置多条风控规则：<code>风险动作</code>、<code>统计时间窗（近 7 天 / 近 30 天 / 累计）</code>、<code>最小样本基数</code>、<code>占比或次数阈值</code>、<code>风险分值</code>、<code>处理方式（累计风险分 / 仅提示）</code>、<code>启用开关</code>。</li>
+<li><strong>「最小样本基数」口径</strong>：防止新客低基数误伤的起评门槛 -- 例如「近 7 天退单占比 ≥ 30%」最小样本基数设 3 单，则用户近 7 天至少产生 3 笔订单才参与占比计算，避免新用户仅下 1 单刚好退货（100% 退单率）被直接判高危；次数型规则（如违规 ≥ 1 单）基数设 1 即可生效。</li>
+</ul>
+<ol>
+<li><strong>提现与奖励</strong>：配置最低/最高单笔提现金额、每日提现次数、手续费（设为 0 时前端隐藏）、人工审核起点金额、满额提现奖励开关/每日次数/多档门槛，以及预留的「邀请拉新固定奖励开关（首版默认关闭）」。</li>
+<li><strong>回复内容模板</strong>：统一维护全部 11 套自动回复（启停开关、触达渠道、联系客服按钮开关、正文编辑、变量标签一键插入与右侧实时气泡预览），以及 <code>推荐触发关键词</code>、<code>订单号认领有效期（下单后 N 天）</code>、<code>单人每日认领校验上限（M 次/日）</code>。<strong>高低佣完全依据抖音双库接口返回结果判定，后台不设自定高低佣阈值。</strong></li>
+<li><strong>修改记录</strong>：按版本号倒序记录所有参数保存的时间、操作人、修改模块、变更内容与修改原因。</li>
+</ol>
+<hr>
+<h2>5. 首版范围边界与联调待确认清单</h2>
+<div class="doc-table-wrap"><table><thead><tr><th>分类</th><th>本期包含</th><th>明确不做 / 二期规划</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>平台与分佣</strong></td><td>纯抖音全生态 + 1 级好友两层分佣 + 下单人等级×佣金二维双层杀熟 + 高客单保护 + 永久绑定</td><td>淘宝/京东/唯品会接入（数据表预留平台字段）、≥2 级多级代理、后台手工改绑邀请人</td></tr><tr><td class="nowrap-cell"><strong>增长与激励</strong></td><td>立即邀请 5:4 微信卡片、好友提成返利、好友明细与单好友订单、订单隐私保护开关、满额提现奖励</td><td>拉新注册即发现金奖（已预留默认关闭开关）、前端透出用户等级或杀熟比例</td></tr><tr><td class="nowrap-cell"><strong>查券与认领</strong></td><td>首页大粘贴框、多链接解析、高低佣同显默认高返、粘贴我方推广位未归属订单号认领、11 套可配自动回复与订阅消息</td><td>认领非我方推广位外部订单、AI 多轮客服问答</td></tr><tr><td class="nowrap-cell"><strong>风控与财务</strong></td><td>账号健康分滑动窗风控、黑名单强拦截（人工操作）、已收货单手动改等待/立即结算、维权/违规自动双端扣回、支付宝单笔打款与日对账</td><td>风控自动拉黑（防误杀）、未收货单手动立即结算、后台手工改余额、多角色 RBAC 权限、后台查券历史检索</td></tr></tbody></table></div>
+<h3>研发联调待确认接口清单</h3>
+<ol>
+<li><strong>抖音精选联盟双库转链接口</strong>：确认同一商品同时查询「高佣商品库」与「普通商品库」的并发返回字段及口令有效期。</li>
+<li><strong>推广位归属与认领字段</strong>：确认子渠道参数（<code>external_info</code> / PID）解析口径，以及未归属订单号认领时的联盟状态实时校验接口。</li>
+<li><strong>售后维权与违规回调幂等键</strong>：明确退款维权、联盟处罚违规及维权撤销的唯一事件幂等键，确保扣回与恢复绝不重复记账。</li>
+<li><strong>支付宝单笔转账接口</strong>：对齐打款失败错误码与面向后台/用户的脱敏文案映射、超时轮询补偿机制。</li>
+<li><strong>微信订阅消息模板</strong>：提前申请 <code>订单支付成功</code>、<code>订单等待</code>、<code>订单取消</code>、<code>订单结算</code> 4 类订阅消息模板 ID 并与前端授权引导绑定。</li>
+</ol></article>
       <aside class="doc-toc"><div class="doc-toc-title">PRD 目录</div><ol id="toc-prd"></ol></aside>
     </div>
   </section>
 
   <section class="wb-panel" id="panel-features" hidden>
     <div class="doc-layout">
-      <article class="doc-article" id="doc-features"><h1>抖音返利功能列表（v2.2）</h1>
-<div class="doc-table-wrap"><table><thead><tr><th>项目</th><th>说明</th></tr></thead><tbody><tr><td class="nowrap-cell">文档版本</td><td>v2.2</td></tr><tr><td class="nowrap-cell">更新日期</td><td>2026-12-18</td></tr><tr><td class="nowrap-cell">配套文档</td><td><a href="PRD.md">需求文档（PRD.md）</a> · <a href="TEST_CASES.md">测试用例（TEST_CASES.md）</a></td></tr></tbody></table></div>
-<blockquote><strong>说明</strong>：全线收口纯抖音生态，原「粉丝」统一称为「好友」，原「订单冻结」统一称为「订单等待」。本清单逐项对应用户端与管理后台开发及验收口径。</blockquote>
+      <article class="doc-article" id="doc-features"><h1>抖音返利微信小程序与管理后台功能列表</h1>
+<div class="doc-table-wrap"><table><thead><tr><th>项目</th><th>说明</th></tr></thead><tbody><tr><td class="nowrap-cell">文档版本</td><td>v2.2（完整独立交付版）</td></tr><tr><td class="nowrap-cell">更新日期</td><td>2026-12-18</td></tr><tr><td class="nowrap-cell">配套文档</td><td><a href="PRD.md">需求文档（PRD.md）</a> · <a href="TEST_CASES.md">测试用例（TEST_CASES.md）</a> · <a href="ui/HANDOFF.md">UI 交付清单（ui/HANDOFF.md）</a></td></tr></tbody></table></div>
+<blockquote><strong>说明</strong>：本文档为面向研发与测试的完整功能清单（零前置依赖，不依赖任何历史版本背景）。全站统一术语为 <strong>好友</strong>、<strong>订单等待</strong>、<strong>用户 ID</strong>、<strong>抖音</strong>。</blockquote>
 <hr>
-<h2>一、用户端功能（微信小程序 · 纯抖音）</h2>
-<h3>1.1 首页排版与粘贴框升级</h3>
-<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>功能</th><th>核心规则与验收标准</th><th>优先级</th><th>PRD 锚点</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>U-01</strong></td><td>纯抖音顶栏与 4 项快捷入口</td><td>沿用既有 Design System；顶栏移除淘宝标仅保留抖音直播图标；顶部固定 <code>我的订单</code>、<code>查询记录</code>、<code>邀请</code>（立即邀请图标）、<code>提现</code> 四个入口，预留微信胶囊安全区，不新增底部 Tab。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#structure">3.1 页面结构</a></td></tr><tr><td class="nowrap-cell"><strong>U-02</strong></td><td>截图风格大卡片粘贴框</td><td>底部白色圆角卡片：多行输入区 <code>搜索商品链接（长按粘贴）</code>（有内容展示右上角 <code>×</code> 清空）+ 粉底辅助条（左 <code>在线客服</code>、右 <code>新手教程 ›</code>）+ 下方双胶囊按钮（左描边 <code>粘贴内容</code> 主动读剪贴板、右实心 <code>一键搜索</code> 提交）。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#home-ui">3.2 首页布局</a></td></tr><tr><td class="nowrap-cell"><strong>U-03</strong></td><td>清空记录新落位与同步清理</td><td>「清空记录」移至底部粘贴卡片上方、聊天区右下方（左侧不放多余提示文案）；点击二次确认后同步清空主页近 7 天与查询记录近 30 天，不影响订单与余额。</td><td class="nowrap-cell">P1</td><td><a href="PRD.md#home-ui">3.2 首页布局</a></td></tr><tr><td class="nowrap-cell"><strong>U-04</strong></td><td>新订单同步条与剪贴板浮卡</td><td>保留顶部 1 条 36px 暖金新订单同步条（未看累加、点查看清零直达全部订单）与底部纯白无描边剪贴板商品识别浮卡（点 <code>×</code> 忽略后同口令不重弹）。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#home-ui">3.2 首页布局</a></td></tr></tbody></table></div>
+<h2>一、用户端功能（微信小程序）</h2>
+<h3>1.1 返利首页、查券与记录</h3>
+<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>功能</th><th>核心规则与验收标准</th><th>优先级</th><th>PRD 锚点</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>U-01</strong></td><td>抖音顶栏与 4 项快捷入口</td><td>顶栏展示抖音图标与「抖音返利（全抖音）」标题，预留微信胶囊安全区，不新增底部 Tab；下方固定 <code>我的订单</code>、<code>查询记录</code>、<code>邀请</code>、<code>提现</code> 四个快捷入口。</td><td>P0</td><td><a href="PRD.md#structure">3.1 页面结构</a></td></tr><tr><td class="nowrap-cell"><strong>U-02</strong></td><td>大卡片粘贴框与多链接批量解析</td><td>底部白色圆角卡片：多行输入区 <code>搜索商品链接（长按粘贴）</code>（有内容右上角展示 <code>×</code> 一键清空）+ 粉底辅助条（左 <code>在线客服</code>、右 <code>新手教程 ›</code>）+ 下排双胶囊按钮（左描边 <code>粘贴内容</code> 读剪贴板不自动发、右实心 <code>一键搜索</code>）；支持单条多链接批量解析，仅展示成功商品卡片。</td><td>P0</td><td><a href="PRD.md#home-ui">3.2 首页规范</a></td></tr><tr><td class="nowrap-cell"><strong>U-03</strong></td><td>新订单同步轻提示条与剪贴板浮卡</td><td>顶部基于已读游标仅展示 1 条 36px 单行暖金订单同步条（未看累加、剔除已失效、最长回溯 7 天、点查看/进我的订单/点 <code>×</code> 更新游标隐藏，点查看统一跳「我的订单 → 全部」）；底部剪贴板识别浮卡按微信隐私规范弹出，忽略后同口令不重弹。</td><td>P0</td><td><a href="PRD.md#home-ui">3.2 首页规范</a></td></tr><tr><td class="nowrap-cell"><strong>U-04</strong></td><td>长口令折叠、查询记录 30 天与清空记录</td><td>用户消息超 2 行省略，点击文本本身展开/收起；首页保留近 7 天（滑到顶展示到顶提示），「查询记录」保留近 30 天并支持按商品名/原口令搜索；聊天区右下方「清空记录」（无左侧多余文案）二次确认后同步清空首页与 30 天查询记录，不影响订单与余额。</td><td>P1</td><td><a href="PRD.md#home-ui">3.2 首页规范</a></td></tr></tbody></table></div>
 <h3>1.2 自动回复与订单号认领</h3>
-<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>功能</th><th>核心规则与验收标准</th><th>优先级</th><th>PRD 锚点</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>U-05</strong></td><td>抖音低佣 / 高佣查询成功</td><td>依据抖音接口商品库命中结果自动匹配低佣（仅命中普通商品库）/ 高佣（仅命中高佣商品库）模板（后台不设判定阈值，前端标签无数字前缀）；低佣提示「下单 5 分钟后会收到付款通知，没收到请发送订单编号」并附「联系客服」入口；商品标签统一为「抖音」。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#auto-reply">3.3 自动回复</a></td></tr><tr><td class="nowrap-cell"><strong>U-06</strong></td><td>抖音高低佣查询成功（双库同显 + 默认选高佣）</td><td>当同一商品通过抖音接口同时命中高佣商品库与普通商品库时，双库结果均展示给用户，<strong>默认选中高佣</strong>并支持点选切换普通链接；下方统一「复制口令」「立即下单」双按钮。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#auto-reply">3.3 自动回复</a></td></tr><tr><td class="nowrap-cell"><strong>U-07</strong></td><td>抖音推荐列表</td><td>用户输入「推荐」等后台配置关键词时，返回精选高佣抖音商品推荐列表卡片（3--5 款），支持一键复制分享或立即下单。</td><td class="nowrap-cell">P1</td><td><a href="PRD.md#auto-reply">3.3 自动回复</a></td></tr><tr><td class="nowrap-cell"><strong>U-08</strong></td><td>粘贴抖音订单号认领绑定</td><td>同粘贴框识别 18--20 位抖音订单号并匹配我方推广位订单库：未归属且在有效期内返 <code>抖音订单绑定成功</code> 并锁单入库；已归属他人返 <code>抖音订单已被绑定</code>；查无此单返 <code>抖音找不到订单</code>；校验下单后 N 天期限与单人每日次数上限。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#claim-order">3.4 订单认领</a></td></tr><tr><td class="nowrap-cell"><strong>U-09</strong></td><td>订单状态 4 类双触达与联系客服</td><td><code>订单支付成功</code>（多笔合并防刷屏）、<code>订单等待</code>、<code>订单取消</code>（面向用户文案，不提联盟回传）、<code>订单结算</code> 均以无序号标签气泡入流并同步推送微信订阅消息；有疑问卡片均配「联系客服」按钮，全部模板支持后台配置。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#auto-reply">3.3 自动回复</a></td></tr></tbody></table></div>
-<h3>1.3 邀请好友、双层分佣与提现</h3>
-<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>功能</th><th>核心规则与验收标准</th><th>优先级</th><th>PRD 锚点</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>U-10</strong></td><td>邀请好友页、5:4 微信卡片与单好友订单</td><td>页面不展示用户等级；顶部采用喵酱 IP 视觉卡片 + 极简 <code>01--02--03</code> 流程图；「立即邀请」弹出符合微信官方 <strong>5:4</strong> 规范的喵酱推广分享卡片；好友明细支持<strong>点击任意好友进入该好友专属订单列表</strong>。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#invite">3.5 邀请好友</a></td></tr><tr><td class="nowrap-cell"><strong>U-11</strong></td><td>订单页统一「抖音」、精简返利与隐私保护开关</td><td>全站商品/订单来源统一标注为「抖音」（兼容直播/短视频/商城）；支持来源筛选（<code>全部来源 / 我的订单 / 好友订单</code>）与 4 态 Tab；好友订单去掉多余的「好友订单」标签，返利胶囊直接写 <code>返利 ¥X.XX</code>；<strong>「全部来源」栏右侧设「隐私保护」开关，开启后上级查看订单时看不到商品图片与商品标题</strong>（不影响返利结算）。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#invite">3.5 邀请好友</a></td></tr><tr><td class="nowrap-cell"><strong>U-12</strong></td><td>提现、精简流水与风控联动</td><td>流水明确展示 <code>返利到账</code>、<code>好友返利到账</code>、<code>好友返利扣回</code> 等标题（不重复叠加多余好友标签）；零手续费隐藏；黑名单用户禁止提现/查券/认领/邀请。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#settlement">3.6 计费与提现</a></td></tr></tbody></table></div>
+<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>功能</th><th>核心规则与验收标准</th><th>优先级</th><th>PRD 锚点</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>U-05</strong></td><td>抖音低佣 / 高佣查询成功（商品卡置顶）</td><td>依据抖音双库接口命中结果分别匹配低佣（仅命中普通库）与高佣（仅命中高佣库）模板（无序号前缀）；<strong>商品返利卡片置于上方、喵酱回复文案置于商品卡片下方</strong>；商品卡不展示结算时间/返后价/礼金；低佣文案含「下单 5 分钟后会收到付款通知，没收到请发送订单编号」及「联系客服」入口。</td><td>P0</td><td><a href="PRD.md#auto-reply">3.3 自动回复</a></td></tr><tr><td class="nowrap-cell"><strong>U-06</strong></td><td>抖音高低佣查询成功（双库同显 + 默认高佣）</td><td>同一商品同时命中抖音高佣商品库与普通商品库时，双库结果在卡片内同显且<strong>默认选中高佣活动</strong>（支持点切普通链接），底部统一为「复制口令」「立即下单」；商品卡置于上方、对比提示文案置于下方。</td><td>P0</td><td><a href="PRD.md#auto-reply">3.3 自动回复</a></td></tr><tr><td class="nowrap-cell"><strong>U-07</strong></td><td>抖音推荐列表</td><td>输入后台配置的推荐关键词（如「推荐」「爆款」），返回精选 3--5 款高佣抖音商品推荐列表卡片（卡片置顶、导语文案在下），支持一键下单。</td><td>P1</td><td><a href="PRD.md#auto-reply">3.3 自动回复</a></td></tr><tr><td class="nowrap-cell"><strong>U-08</strong></td><td>同框粘贴抖音订单号认领</td><td>自动识别 18--20 位纯数字抖音订单号并校验我方推广位未归属订单库：有效未归属返回 <code>抖音订单绑定成功</code> 并锁单入库（有上级同步生成好友订单）；已归属返回 <code>抖音订单已被绑定</code>（不暴露隐私）；查无此单返回 <code>抖音找不到订单</code>；校验下单后 N 天有效期与每日 M 次上限。</td><td>P0</td><td><a href="PRD.md#claim-order">3.4 订单认领</a></td></tr><tr><td class="nowrap-cell"><strong>U-09</strong></td><td>订单状态 4 类双触达通知</td><td><code>订单支付成功</code>（同批多笔合并防刷屏）、<code>订单等待</code>、<code>订单取消</code>（面向用户文案，不提联盟技术词）、<code>订单结算</code> 均以无序号卡片入聊天流并同步下发微信订阅消息；疑问态附「联系客服」入口，全部 11 套文案支持后台编辑。</td><td>P0</td><td><a href="PRD.md#auto-reply">3.3 自动回复</a></td></tr></tbody></table></div>
+<h3>1.3 邀请好友、订单隐私与提现账本</h3>
+<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>功能</th><th>核心规则与验收标准</th><th>优先级</th><th>PRD 锚点</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>U-10</strong></td><td>邀请好友、统一风格 5:4 微信卡与单好友订单</td><td>不展示用户等级与杀熟比例；顶图仅留立体设计主标题「邀请好友躺赚收益」，白拱顶双券为橘红「笔笔返」+ 橙黄「永久享」+ 纯净「立即邀请」+ 底部 <code>xx 贡献 ¥xx 好友返利</code> 轮播；点「立即邀请」弹出统一视觉风格的 5:4 微信卡片；新用户点卡首次注册永久绑定不可改绑；点好友明细任意行直达该好友专属订单列表。</td><td>P0</td><td><a href="PRD.md#invite">3.5 邀请好友</a></td></tr><tr><td class="nowrap-cell"><strong>U-11</strong></td><td>我的订单、来源筛选与隐私保护开关</td><td>按子订单倒序展示，金额前缀统一为实付款，平台标统一为 <code>抖音</code>；支持搜索、来源筛选（<code>全部来源 / 我的订单 / 好友订单</code>）与 4 态 Tab（<code>全部 / 待结算 / 已到账 / 已失效</code>）；好友订单不加多余「好友订单」标签，简洁展示下单好友与 <code>返利 ¥X.XX</code>；<strong>「全部来源」栏右侧设「隐私保护」开关，开启后上级看不到商品图与商品标题</strong>（搜索不命中隐藏标题，不影响返利）。</td><td>P0</td><td><a href="PRD.md#orders">3.6 我的订单</a></td></tr><tr><td class="nowrap-cell"><strong>U-12</strong></td><td>双层杀熟锁单、高客单保护与 6 档结算</td><td>按 <code>指定用户 &gt; 用户分组 &gt; 指定商品 &gt; 用户等级×单笔佣金矩阵</code> 命中规则并锁单（含高客单保护与封顶）；6 档等待天数（0 / 7 / 15 / 20 / 30 / 45 天）自收货起按 24h/天计，部分退款重算金额但不重分档；上下级同生同灭同步结算。</td><td>P0</td><td><a href="PRD.md#settlement">3.7 计费与结算</a></td></tr><tr><td class="nowrap-cell"><strong>U-13</strong></td><td>支付宝提现、满额奖励、自动扣回与风控</td><td>绑定脱敏支付宝账号与实名（提交拍快照，改绑不影响在途单）；校验限额/每日次数，0 手续费前端全隐藏；用户端审核中/打款中统一示「审核中」；达标提现成功后奖励单独入余额；维权/违规自动双端扣回、余额不足记待抵扣（含与提现并发冲突处理）；流水精简不重复打好友标签；黑名单强拦截。</td><td>P0</td><td><a href="PRD.md#wallet">3.8 提现与风控</a></td></tr></tbody></table></div>
 <hr>
 <h2>二、管理后台功能（4 大模块 · 16 个左侧页面）</h2>
 <h3>2.1 工作台与数据报表</h3>
-<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>功能</th><th>核心规则与验收标准</th><th>优先级</th><th>PRD 锚点</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>A-01</strong></td><td>工作台总览（纯抖音）</td><td>待办提醒（待审核提现含高危标注 / 未归属订单 / 扣回待抵扣）；今日概况聚焦抖音 GMV、查询/订单、预估总佣金、自身+好友返利、退款/违规佣金损耗与净收益。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#operations">4.1 模块总览</a></td></tr><tr><td class="nowrap-cell"><strong>A-02</strong></td><td>数据概况（含维权与违规佣金）</td><td>去掉淘宝分平台对比；新增 <strong>退款维权佣金</strong> 与 <strong>违规佣金</strong> 独立卡片与损耗率；预估佣金只统计有效单；净收益同步扣减自身返利、上级好友返利与提现奖励。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#operations">4.2 数据报表</a></td></tr><tr><td class="nowrap-cell"><strong>A-03</strong></td><td>用户价值报表（新增独立页）</td><td>全面对比 <code>直接用户</code> 与 <code>好友用户（通过邀请链接注册）</code> 及 <code>全量合计</code>；统计人数（期内新增 + 累计）、活跃（期内查询去重）、下单人数、预估佣金、预估净收益（扣减自身与上级返利）。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#operations">4.2 数据报表</a></td></tr><tr><td class="nowrap-cell"><strong>A-04</strong></td><td>订单明细升级、详情优化与手动结算</td><td>默认当天；支持筛选 <code>已失效 → 退款维权 / 违规订单</code> 并展示失效原因；<strong>风险等级紧邻用户旁展示，点击用户直接右侧推出统一用户详情抽屉</strong>；订单详情抽屉采用结构化卡片排版（摘要卡 + 5 列三层分佣金额与占比条 + 归属与时间轴双栏）；右侧操作栏固定 <code>详情</code> + <code>结算</code>（已收货支持改等待天数或上下级同步立即结算；已付款仅允许预设等待天数）。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#operations">4.2 数据报表</a></td></tr><tr><td class="nowrap-cell"><strong>A-05</strong></td><td>用户管理全量资产 + 全站统一右侧抽屉</td><td>完整保留原手机号/邀请码/支付宝/可提现/审核中/待结算/欠款/累计提现/订单数，增量展示邀请人、类型、分组、3 项返利、好友数、健康分与黑名单；点击用户、详情或邀请人均右侧推出与订单详情风格统一的卡片化用户抽屉（真实业务字段 + 5 列资金卡 + 双栏基础/风控卡 + 5 大明细 Tab，其中「订单详情」与「订单明细」列字段一致并去掉用户/风险等级列）。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#operations">4.2 数据报表</a></td></tr></tbody></table></div>
+<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>功能</th><th>核心规则与验收标准</th><th>优先级</th><th>PRD 锚点</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>A-01</strong></td><td>工作台总览</td><td>3 张待办提醒（待审核提现含高危标注 / 未归属订单 / 扣回待抵扣）；6 项今日经营指标（GMV、查询/订单、有效预估总佣金、自身+好友预计返利、退款/违规损耗佣金、预估净收益与有效提现）；最近自动扣回速览。</td><td>P0</td><td><a href="PRD.md#operations">4.2 工作台</a></td></tr><tr><td class="nowrap-cell"><strong>A-02</strong></td><td>数据概况</td><td>日期筛选与「按本批下单 / 按结算时间」双口径对比；独立展示 <strong>退款维权佣金</strong> 与 <strong>违规佣金</strong> 卡片及损耗率；预估佣金剔除已失效单；净收益同步扣减自身返利、上级好友返利、提现奖励与已结算后扣损；附每日趋势图。</td><td>P0</td><td><a href="PRD.md#operations">4.2 数据概况</a></td></tr><tr><td class="nowrap-cell"><strong>A-03</strong></td><td>用户价值报表</td><td>按时间筛选对比 <code>直接用户</code>、<code>好友用户</code> 与 <code>全量合计</code>；统计人数（新增 + 累计）、活跃（有查券去重）、下单人数、预估佣金与预估净收益（好友用户净收益同步扣减自身与上级返利）。</td><td>P0</td><td><a href="PRD.md#operations">4.2 用户价值</a></td></tr><tr><td class="nowrap-cell"><strong>A-04</strong></td><td>订单明细、详情抽屉与手动结算</td><td>默认加载当天；支持失效专项筛选（<code>退款维权 / 违规订单</code>）并展示失效原因；7 列排版，<strong>风险等级紧邻用户旁展示且点击用户推出统一用户抽屉</strong>；卡片化订单详情抽屉（摘要 + 5 列三层金额占比条 + 归属/时间轴双栏）；已收货支持改等待天数或上下级同步立即结算（已付款禁立即结算），均必填原因留痕。</td><td>P0</td><td><a href="PRD.md#operations">4.2 订单明细</a></td></tr><tr><td class="nowrap-cell"><strong>A-05</strong></td><td>用户管理与全站统一右侧抽屉</td><td>8 列展示完整用户资产（联系方式、邀请人/类型/分组、支付宝、4 项资金、累计提现/订单/好友、3 项返利、健康分与黑名单），只读不手工改余额；所有用户入口统一推出卡片化用户抽屉（真实业务字段、统一称「用户 ID」、5 列资金卡、双栏基础/风控卡、5 大明细 Tab，其中「订单详情」与订单明细 6 列完全一致且去掉用户/风险等级）。</td><td>P0</td><td><a href="PRD.md#operations">4.3 统一用户抽屉</a></td></tr></tbody></table></div>
 <h3>2.2 财务中心</h3>
-<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>功能</th><th>核心规则与验收标准</th><th>优先级</th><th>PRD 锚点</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>A-06</strong></td><td>提现审核单按钮入口 + 顶部置顶决策闭环</td><td>提现列表右侧仅留 1 个按钮（待审核为「审核」，已通过/未通过为「详情」）；点击均右侧推出全站统一卡片化用户抽屉，并将本次审核提现信息与「通过 / 驳回 / 关闭」按钮置顶展示于抽屉最上方。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#operations">4.2 统一右侧抽屉</a></td></tr><tr><td class="nowrap-cell"><strong>A-07</strong></td><td>资金流水、扣回记录与每日对账</td><td>流水新增 <code>好友返利到账</code>、<code>好友返利扣回</code> 类型；点击用户均可弹出统一右侧抽屉；维权/违规扣回同步对下单人与上级各自执行并记录待抵扣；日对账纳入上级好友返利与扣损敞口。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#settlement">3.6 计费与提现</a></td></tr></tbody></table></div>
-<h3>2.3 参数配置（左侧导航分 7 个独立页面展示）</h3>
-<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>功能</th><th>核心规则与验收标准</th><th>优先级</th><th>PRD 锚点</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>A-08</strong></td><td>用户等级设置（可增删等级 + 双层杀熟矩阵）</td><td>左侧独立子页；支持自由 <strong>新增等级 / 删除等级</strong>（至少留 1 级，增删自动衔接连续单数区间）；每个等级内按单笔佣金金额区间矩阵配置 <code>自身返利%</code> + <code>好友返利%</code>，校验两者和 ≤ 100% 且自动计算 <code>平台%</code>；保留高客单保护与 6 档结算等待天数。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#operations">4.3 参数配置</a></td></tr><tr><td class="nowrap-cell"><strong>A-09</strong></td><td>定向返利（先解析商品 / 查人建组 / 查人定佣）与规则试算</td><td>左侧拆为「定向返利」「规则试算」两个独立页面；指定商品添加时须先粘贴链接/口令解析出商品名、券后价、佣金再配比例；新建分组后直接进入顶部带分组信息与比例的成员管理页，通过昵称/手机号/邀请码查询添加成员；指定用户弹窗先按昵称/手机号/邀请码查人选中后再设双层比例与备注。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#operations">4.3 参数配置</a></td></tr><tr><td class="nowrap-cell"><strong>A-10</strong></td><td>提现风控规则配置</td><td>左侧独立子页；配置低/中/高三档健康分阈值及处置动作；配置多条规则（风险动作、统计时间窗、最小样本基数 [附防误伤直白说明]、占比/次数阈值、风险分值、累计风险分或仅提示、开关）。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#operations">4.3 参数配置</a></td></tr><tr><td class="nowrap-cell"><strong>A-11</strong></td><td>提现奖励、11 套回复模板与修改记录</td><td>左侧拆为「提现与奖励」「回复内容模板」「修改记录」三个独立页面；统一编辑 11 套模板开关、联系客服按钮、正文与变量标签并实时气泡预览；全部配置变更共享草稿并写修改记录。</td><td class="nowrap-cell">P0</td><td><a href="PRD.md#operations">4.3 参数配置</a></td></tr></tbody></table></div></article>
+<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>功能</th><th>核心规则与验收标准</th><th>优先级</th><th>PRD 锚点</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>A-06</strong></td><td>提现审核与打款（单按钮 + 顶部置顶决策）</td><td>合并管理审核与打款（严格 3 态：<code>待审核 / 已通过 / 未通过[驳回或打款失败]</code>）；列表右侧每行仅 1 个按钮（待审核示「审核」、已审完示「详情」）；点击打开右侧统一用户抽屉，并将本次审核提现信息、驳回理由及「通过 / 驳回 / 关闭」置顶于最上方。</td><td>P0</td><td><a href="PRD.md#operations">4.4 财务中心</a></td></tr><tr><td class="nowrap-cell"><strong>A-07</strong></td><td>资金流水、扣回记录与每日对账</td><td>资金流水严格 8 种只增不改枚举（区分自身与好友返利/扣回）；扣回记录严格 2 态（<code>已扣回 / 待抵扣</code>，无手动撤销）；每日对账核对联盟结算佣金、双端结算返利、即收即结垫付、打款、奖励、扣损与累计垫付敞口。</td><td>P0</td><td><a href="PRD.md#operations">4.4 财务中心</a></td></tr></tbody></table></div>
+<h3>2.3 参数配置（左侧 7 个独立页面，共享未保存草稿）</h3>
+<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>功能</th><th>核心规则与验收标准</th><th>优先级</th><th>PRD 锚点</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>A-08</strong></td><td>用户等级设置（双层杀熟 + 高客单保护 + 6 档等待）</td><td>支持自由新增/删除用户等级（至少留 1 级，自动衔接连续单数区间）；按等级×单笔佣金区间配置 <code>自身% + 好友%</code>（强校验 ≤ 100%，自动算 <code>平台%</code>）；同页配置高客单保护门槛/封顶与 6 档结算等待天数。</td><td>P0</td><td><a href="PRD.md#operations">4.5 参数配置</a></td></tr><tr><td class="nowrap-cell"><strong>A-09</strong></td><td>定向返利与规则试算</td><td>拆分为「定向返利」「规则试算」两独立页；指定商品添加须先解析抖音口令/链接回显商品名/券后价/佣金再配比例（预置开发测试示例）；新建分组提交直达成员管理抽屉，按昵称/手机/邀请码/用户 ID 查人加入；指定用户先查人选中再配双层比例与备注；试算器实时输出 4 级命中链路与三段金额。</td><td>P0</td><td><a href="PRD.md#operations">4.5 参数配置</a></td></tr><tr><td class="nowrap-cell"><strong>A-10</strong></td><td>提现风控规则配置</td><td>配置低/中/高三档健康分阈值及处置策略（支持高风险切换自动拦截）；维护多条滑动窗口风控规则（风险动作、时间窗、最小样本基数 [防新客误伤]、占比/次数阈值、风险分、累计风险分或仅提示、开关）。</td><td>P0</td><td><a href="PRD.md#operations">4.5 参数配置</a></td></tr><tr><td class="nowrap-cell"><strong>A-11</strong></td><td>提现奖励、11 套回复模板与修改记录</td><td>拆分为「提现与奖励」「回复内容模板」「修改记录」三独立页；管理提现限额/次数/手续费/满额奖励及预留拉新奖开关；维护全部 11 套回复模板（不含自定义高低佣阈值）与实时气泡预览；全部配置保存须写修改原因并入版本日志，不回溯历史单。</td><td>P0</td><td><a href="PRD.md#operations">4.5 参数配置</a></td></tr></tbody></table></div></article>
       <aside class="doc-toc"><div class="doc-toc-title">功能列表目录</div><ol id="toc-features"></ol></aside>
     </div>
   </section>
@@ -284,7 +581,7 @@
     <div class="frame-bar">
       <div>
         <span class="frame-bar-title">小程序高保真 UI 交互原型（v2.2）</span>
-        <span class="frame-bar-sub">纯抖音顶栏 · 截图风格大粘贴框 · 11 套自动回复 · 喵酱邀请与 5:4 分享卡 · 订单隐私保护开关</span>
+        <span class="frame-bar-sub">内置「给老板看」5 大设计要点 · 商品卡置顶自动回复 · 立体标题邀请页 & 同风格 5:4 分享卡 · 订单隐私保护</span>
       </div>
       <div class="frame-links">
         <a class="frame-btn sec" href="./ui/HANDOFF.md" target="_blank">开发交付清单 ↗</a>
@@ -298,7 +595,7 @@
     <div class="frame-bar">
       <div>
         <span class="frame-bar-title">管理后台交互原型（v2.2）</span>
-        <span class="frame-bar-sub">参数配置左侧分 7 子页 · 用户等级自由增删 · 全站统一卡片化右侧用户抽屉 · 订单详情卡片排版 &amp; 风险等级紧邻用户</span>
+        <span class="frame-bar-sub">参数配置左侧 7 子页 · 用户等级增删 · 卡片化用户抽屉（订单表对齐） · 提现单按钮顶部审核 · 定时定向返利</span>
       </div>
       <div class="frame-links">
         <a class="frame-btn" href="./admin/index.html" target="_blank">新窗口全屏打开 ↗</a>
@@ -309,30 +606,43 @@
 
   <section class="wb-panel" id="panel-tests" hidden>
     <div class="doc-layout">
-      <article class="doc-article" id="doc-tests"><h1>抖音返利测试用例（v2.2）</h1>
-<div class="doc-table-wrap"><table><thead><tr><th>项目</th><th>说明</th></tr></thead><tbody><tr><td class="nowrap-cell">文档版本</td><td>v2.2（对应 PRD v2.2）</td></tr><tr><td class="nowrap-cell">更新日期</td><td>2026-12-18</td></tr><tr><td class="nowrap-cell">覆盖范围</td><td>纯抖音微信小程序用户端 + 管理后台（双层杀熟 / 好友分佣 / 11 套自动回复 / 手动结算 / 健康分风控）</td></tr><tr><td class="nowrap-cell">配套文档</td><td><a href="PRD.md">需求文档（PRD.md）</a> · <a href="FEATURES.md">功能列表（FEATURES.md）</a></td></tr></tbody></table></div>
-<blockquote><strong>说明</strong>：本用例集共包含 <strong>34 条核心功能用例</strong>（用户端 16 条 + 管理后台 18 条）与 <strong>10 条上线前 P0 资金与风控红线</strong>。时间口径统一为 <strong>北京时间（UTC+8）</strong>。</blockquote>
+      <article class="doc-article" id="doc-tests"><h1>抖音返利微信小程序与管理后台测试用例</h1>
+<div class="doc-table-wrap"><table><thead><tr><th>项目</th><th>说明</th></tr></thead><tbody><tr><td class="nowrap-cell">文档版本</td><td>v2.2（完整独立交付版）</td></tr><tr><td class="nowrap-cell">更新日期</td><td>2026-12-18</td></tr><tr><td class="nowrap-cell">覆盖范围</td><td>微信小程序用户端 + 管理后台（全链路零前置依赖覆盖）</td></tr><tr><td class="nowrap-cell">配套文档</td><td><a href="PRD.md">需求文档（PRD.md）</a> · <a href="FEATURES.md">功能列表（FEATURES.md）</a></td></tr></tbody></table></div>
+<blockquote><strong>说明</strong>：本用例集共包含 <strong>40 条核心功能用例</strong>（用户端 21 条 + 管理后台 19 条）与 <strong>10 条上线前 P0 资金与风控红线</strong>。所有时间口径统一为 <strong>北京时间（UTC+8）</strong>。</blockquote>
 <hr>
-<h2>一、用户端测试用例（微信小程序）</h2>
-<h3>1.1 首页布局与查券交互</h3>
-<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>用例名称</th><th>前置条件</th><th>操作步骤</th><th>预期结果</th><th>级别</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>TC-U01</strong></td><td>顶栏纯抖音化与快捷入口</td><td>进入返利主页</td><td>1. 检查顶部品牌标、副标题与快捷按钮<br>2. 分别点击 <code>我的订单</code>、<code>查询记录</code>、<code>邀请</code>、<code>提现</code></td><td>1. 顶栏仅展示抖音直播黑标，无淘宝标识；不新增底部 Tab<br>2. 四个快捷入口均可直达对应页面。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U02</strong></td><td>截图风格大卡片粘贴框与清空落位</td><td>剪贴板有抖音商品口令</td><td>1. 观察底部粘贴大卡片与聊天区右下方「清空记录」<br>2. 点击「粘贴内容」填入输入框，观察右上角 <code>×</code><br>3. 点击「一键搜索」<br>4. 点击辅助条「在线客服」与「新手教程 ›」</td><td>1. 输入框占位为 <code>搜索商品链接（长按粘贴）</code>，下方左「在线客服」右「新手教程 ›」，底排左描边「粘贴内容」右实心「一键搜索」<br>2. 粘贴后不自动发送，有内容显示 <code>×</code> 可清空；点击「一键搜索」发送查询<br>3. 「清空记录」位于底部粘贴卡片正上方右下方，二次确认后主页与 30 天记录同步清空。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U03</strong></td><td>剪贴板自动识别浮卡与同步条</td><td>剪贴板含抖音口令，且有 2 笔未读已付款单</td><td>1. 进入主页观察顶部暖金同步条与底部浮卡<br>2. 点击浮卡 <code>×</code> 后重新切回主页<br>3. 点击同步条「查看 ›」</td><td>1. 顶部仅显示 1 条 36px 单行暖金条汇总 2 笔订单与预计返利；点查看清零隐藏并进「我的订单 → 全部」<br>2. 浮卡关闭后同口令不再重弹。</td><td class="nowrap-cell">P0</td></tr></tbody></table></div>
-<h3>1.2 11 套自动回复与订单号认领</h3>
-<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>用例名称</th><th>前置条件</th><th>操作步骤</th><th>预期结果</th><th>级别</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>TC-U04</strong></td><td>抖音低佣 / 高佣查询成功分流（按接口商品库）</td><td>商品 A 仅命中抖音普通商品库；商品 B 仅命中抖音高佣商品库（无后台自定阈值）</td><td>1. 查询商品 A<br>2. 查询商品 B</td><td>1. 分别命中「抖音低佣查询成功」与「抖音高佣查询成功」后台文案，并附紧凑抖音商品卡片<br>2. 卡片不显示结算时间、券后返后价与礼金。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U05</strong></td><td>抖音高低佣查询成功（双库同显 + 默认选高佣）</td><td>同一商品在抖音接口中同时命中高佣商品库与普通商品库</td><td>1. 查券后观察双库展示、默认选中状态与下方按钮<br>2. 点击切换选中「普通链接」再点「复制口令」「立即下单」</td><td>1. 双库结果同时展示且默认高亮选中高佣，下方统一为「复制口令」「立即下单」双按钮<br>2. 切换普通链接后复制/下单口令同步切换为普通链路。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U06</strong></td><td>抖音推荐列表触发</td><td>后台配置推荐关键词含「推荐」</td><td class="nowrap-cell">1. 输入「推荐」并点击「一键搜索」</td><td>命中模板 5「抖音推荐列表」，返回喵酱导语 + 多款精选高佣抖音商品推荐卡片，支持复制与下单。</td><td class="nowrap-cell">P1</td></tr><tr><td class="nowrap-cell"><strong>TC-U07</strong></td><td>订单号认领：绑定成功</td><td>联盟库存在 1 笔 3 天内、我方推广位且未归属的抖音订单号</td><td>1. 在首页粘贴框粘贴该订单号并点「一键搜索」<br>2. 进入「我的订单」核对</td><td>1. 命中模板 8「抖音订单绑定成功」，聊天流返回含订单号与预计返利的成功气泡<br>2. 订单归属当前用户并锁定双层比例；若当前用户有上级，上级同时生成对应好友订单。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U08</strong></td><td>订单号认领：已被绑定 / 找不到订单</td><td>准备已归属他人的订单号 A、非我方推广位订单号 B</td><td class="nowrap-cell">1. 分别粘贴订单号 A 与 B 并搜索</td><td>1. A 返回模板 6「抖音订单已被绑定」，不暴露他人隐私<br>2. B 返回模板 7「抖音找不到订单」，提示非本小程序下单或尚未同步。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U09</strong></td><td>订单号认领：超期与每日限次防爆破</td><td>认领有效期 7 天、每日上限 10 次</td><td>1. 粘贴下单 10 天前的未归属单号<br>2. 连续提交 11 次无效单号</td><td>1. 超期单号拒绝认领并提示超过认领期限<br>2. 第 11 次触发当日限次拦截，并写入高频认领失败风控事件。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U10</strong></td><td>状态类 4 模板双触达（含「订单等待」）</td><td>用户已授权微信订阅消息</td><td>1. 依次模拟：下单付款（同批 2 笔）、确认收货进入 15 天等待期、后台延长等待天数、订单取消、期满结算</td><td>1. 付款 2 笔在聊天流合并为 1 条「订单支付成功」气泡防刷屏，并下发订阅消息<br>2. 确认收货与运营改等待均触发「订单等待」（全线无「冻结」字样）气泡 + 订阅消息<br>3. 取消与结算分别触发对应模板气泡 + 订阅消息。</td><td class="nowrap-cell">P0</td></tr></tbody></table></div>
-<h3>1.3 邀请好友、双层分佣与提现风控</h3>
-<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>用例名称</th><th>前置条件</th><th>操作步骤</th><th>预期结果</th><th>级别</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>TC-U11</strong></td><td>邀请好友页、5:4 微信分享卡与点击好友看订单</td><td>用户 A 已有绑定好友小*花</td><td>1. 检查邀请页顶图、01--02--03 流程图与是否隐藏等级<br>2. 点「立即邀请」核对 5:4 喵酱微信卡片<br>3. 点击好友明细中「小*花」行</td><td>1. 展示喵酱顶图与极简 3 步流程，无用户等级与冗长文案<br>2. 分享卡片严格 5:4 规范、无文字裁切<br>3. 点击好友直接进入「小*花的订单」专属订单页。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U12</strong></td><td>好友订单简洁卡片与隐私保护脱敏</td><td>好友 B 下单付款并结算，且好友 C 已在「我的订单」开启「隐私保护」</td><td>1. 用户 A 打开「我的订单」，核对「全部来源」栏右侧隐私保护开关及好友订单卡片<br>2. 查看好友 B 与好友 C 的订单卡片及详情<br>3. 在搜索框输入好友 C 商品标题关键词</td><td>1. 好友订单卡片不显示多余的「好友订单」标签，返利胶囊简洁展示 <strong><code>返利 ¥X.XX</code></strong>（底部展示下单好友脱敏昵称）<br>2. 好友 C 的订单图与商品标题在列表与详情均已隐藏脱敏，仅留抖音标、订单号、状态与返利<br>3. 搜索不命中被隐私隐藏的商品标题。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U13</strong></td><td>双层杀熟矩阵精准算佣与锁单</td><td>B 当前 0 单（大众），大众档佣金 <code>&lt;¥10</code> 配自身 75%/好友 15%</td><td>1. B 下第 1 单，佣金 ¥8.00<br>2. 随后后台调低大众档比例<br>3. B 再下第 2 单（进入黄金 1--3 单）</td><td>1. 第 1 单锁定 B 自身返利 <code>¥6.00</code>、A 好友返利 <code>¥1.20</code>、平台 <code>¥0.80</code>（三者合计 100%）<br>2. 后台改配不回溯第 1 单<br>3. 第 2 单按黄金等级对应佣金区间计算。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U14</strong></td><td>直接用户无上级分佣归平台</td><td>直接用户 D（无邀请人）下单，命中自身 60%/好友 12%</td><td class="nowrap-cell">1. D 下单，佣金 ¥20.00</td><td>D 自身返利 <code>¥12.00</code>，上级返利 <code>¥0.00</code>，平台实得 <code>¥8.00</code>（原 12% 上级份额自动归平台）。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U15</strong></td><td>维权扣回上下级同步执行</td><td>B 已结算订单（自身 ¥10 / 上级 ¥2）发生售后维权，A 当前余额 ¥1</td><td class="nowrap-cell">1. 模拟联盟回传维权失效</td><td>B 扣回 ¥10；A 余额扣至 ¥0，剩余 ¥1 记入 A 的「待抵扣」，双方流水独立留痕，后续新返利各自优先抵扣。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U16</strong></td><td>黑名单强拦截与上级连带隔离</td><td>运营分别拉黑下单人 B、以及拉黑上级 A</td><td>1. B 拉黑后尝试查券、粘贴认领、发起提现、邀请新人<br>2. 恢复 B 后拉黑上级 A，B 正常下单</td><td>1. B 被拉黑时上述操作全部拦截，新单不产生自身与上级返利<br>2. A 被拉黑时，已有好友 B 仍可正常拿自身返利，但给 A 的上级返利为 <code>¥0.00</code>（不发放），且 A 禁止邀请与提现。</td><td class="nowrap-cell">P0</td></tr></tbody></table></div>
+<h2>一、用户端测试用例（微信小程序 · 21 条）</h2>
+<h3>1.1 首页布局、查券与查询记录</h3>
+<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>用例名称</th><th>前置条件</th><th>操作步骤</th><th>预期结果</th><th>级别</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>TC-U01</strong></td><td>顶栏纯抖音化与 4 项快捷入口</td><td>进入返利首页</td><td>1. 检查顶部品牌标、副标题、胶囊安全区及底部是否无 Tab<br>2. 分别点击 <code>我的订单</code>、<code>查询记录</code>、<code>邀请</code>、<code>提现</code></td><td>1. 顶栏展示抖音图标与「抖音返利（全抖音）」，无底部 Tab<br>2. 四个快捷入口均可正确跳转对应页面。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U02</strong></td><td>大卡片粘贴框、清空与客服/教程</td><td>剪贴板含抖音商品口令</td><td>1. 点击「粘贴内容」填入输入框，检查右上角 <code>×</code><br>2. 点「一键搜索」提交查询<br>3. 点击辅助条「在线客服」「新手教程 ›」及聊天区右下方「清空记录」</td><td>1. 粘贴仅填入不自动发送，点 <code>×</code> 可一键清空；点「一键搜索」发送查询<br>2. 「清空记录」左侧无多余文案，二次确认后首页与 30 天查询记录同步清屏，订单与余额不受影响。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U03</strong></td><td>长口令折叠与多链接批量解析</td><td>准备超 2 行口令；准备含 2 条有效 + 1 条无效口令的混合文本</td><td>1. 发送超长口令，点击消息正文两次<br>2. 发送混合多口令文本</td><td>1. 超 2 行自动省略，点击正文原地展开/收起，无独立展开按钮<br>2. 仅返回 2 张解析成功的商品卡片，不展示失败项、失败数量或部分失败提示；全部失败才返回通用重试提示。</td><td class="nowrap-cell">P1</td></tr><tr><td class="nowrap-cell"><strong>TC-U04</strong></td><td>新订单同步条游标累加与剪贴板浮卡</td><td>剪贴板有抖音口令；存在 2 笔未读已付款单，随后再同步 1 笔</td><td>1. 进入首页观察顶部同步条与底部剪贴板浮卡<br>2. 点击浮卡 <code>×</code> 切出再回首页<br>3. 点击同步条「查看 ›」</td><td>1. 顶部仅显示 1 条 36px 暖金条且笔数由 2 累加为 3（自动剔除失效单）；点查看更新游标隐藏并统一进入「我的订单 → 全部」<br>2. 浮卡关闭后同一口令不重弹。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U05</strong></td><td>首页 7 天与查询记录 30 天留存</td><td>存在 3 天前与 15 天前查询记录</td><td>1. 首页上滑到顶检查提示<br>2. 进入「查询记录」搜索 15 天前商品名</td><td>1. 首页仅展示近 7 天记录，滑到顶展示「仅展示近 7 天消息」引导<br>2. 查询记录页可查到 15 天前记录，搜索命中保留问答配对。</td><td class="nowrap-cell">P1</td></tr></tbody></table></div>
+<h3>1.2 自动回复（商品卡置顶）与订单号认领</h3>
+<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>用例名称</th><th>前置条件</th><th>操作步骤</th><th>预期结果</th><th>级别</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>TC-U06</strong></td><td>低佣 / 高佣查询成功与卡片置顶顺序</td><td>商品 A 仅命中抖音普通库；商品 B 仅命中抖音高佣库</td><td>1. 查询商品 A<br>2. 查询商品 B</td><td>1. 两者均为 <strong>商品卡片在上、回复文案在下</strong>，标签无数字前缀；商品卡无结算时间/返后价/礼金<br>2. 低佣下方文案含「下单 5 分钟后会收到付款通知，没收到请发送订单编号」及「联系客服」入口。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U07</strong></td><td>高低佣查询成功（双库同显 + 默认高佣）</td><td>同一商品在抖音接口同时命中高佣库与普通库</td><td>1. 查券后检查卡片顺序、默认选中态与按钮<br>2. 点击切换选中「普通链接」，再点「复制口令」「立即下单」</td><td>1. 双链路商品卡在上、对比文案在下；默认高亮选中高佣活动，底部统一为「复制口令」「立即下单」<br>2. 切换普通链接后复制/下单同步切换为普通链路。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U08</strong></td><td>抖音推荐列表触发</td><td>后台推荐关键词含「推荐」</td><td>1. 输入「推荐」点击「一键搜索」</td><td>返回推荐列表卡片置顶展示（3--5 款精选高佣商品）、导语文案在下，点右侧「去下单」可正常触发转链复制。</td><td class="nowrap-cell">P1</td></tr><tr><td class="nowrap-cell"><strong>TC-U09</strong></td><td>订单号认领：绑定成功</td><td>存在 3 天内、我方推广位且未归属的 18--20 位抖音订单号</td><td>1. 在首页粘贴该订单号点「一键搜索」<br>2. 检查「我的订单」及上级好友订单</td><td>1. 返回 <code>抖音订单绑定成功</code> 卡片含订单号与预计返利<br>2. 订单归属下单人并锁单；若有上级，上级同步生成对应好友订单。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U10</strong></td><td>订单号认领：已被绑定 / 找不到 / 防爆破</td><td>准备已归属单号 A、外部单号 B、超期未归属单号 C；每日上限 10 次</td><td>1. 分别粘贴 A、B、C 提交<br>2. 当日连续提交 11 次无效单号</td><td>1. A 返 <code>抖音订单已被绑定</code>（不泄隐私）；B 返 <code>抖音找不到订单</code>；C 拒认领提示超期<br>2. 第 11 次触发当日限次拦截并记入风控事件。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U11</strong></td><td>状态类 4 套模板双触达</td><td>用户已授权微信订阅消息</td><td>1. 依次模拟同批 2 笔付款、确认收货进等待期、运营延长等待期、订单取消、结算入账</td><td>1. 2 笔付款合并 1 条 <code>订单支付成功</code> 气泡 + 订阅消息<br>2. 收货与改等待均触发 <code>订单等待</code>（全线无「冻结」）气泡 + 订阅消息；取消（不提联盟回传）与结算均准确双触达。</td><td class="nowrap-cell">P0</td></tr></tbody></table></div>
+<h3>1.3 邀请好友、我的订单与双层计费结算</h3>
+<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>用例名称</th><th>前置条件</th><th>操作步骤</th><th>预期结果</th><th>级别</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>TC-U12</strong></td><td>邀请好友页、统一 5:4 分享卡与单好友订单</td><td>用户 A 已有绑定好友小*花</td><td>1. 核对顶图单主标题、双券配色、按钮及轮播播报<br>2. 点「立即邀请」核对 5:4 微信卡片<br>3. 点击好友明细中「小*花」行</td><td>1. 顶图仅留粗厚立体主标题「邀请好友躺赚收益」，无等级与杀熟展示；左橘红「笔笔返」+ 右橙黄「永久享」，按钮无多余气泡，底部轮播 <code>xx 贡献 ¥xx 好友返利</code><br>2. 分享卡片严格 5:4 且与顶图同风格<br>3. 点击好友直达「小*花的订单」专属页。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U13</strong></td><td>好友订单简洁卡片与隐私保护脱敏</td><td>好友 B 下单，好友 C 已开启「隐私保护」</td><td>1. 用户 A 打开「我的订单」，核对「全部来源」右侧隐私开关及 B/C 订单卡片与详情<br>2. 搜索好友 C 的商品标题关键词</td><td>1. 好友订单卡片不显示多余的「好友订单」标签，返利胶囊简洁展示 <code>返利 ¥X.XX</code><br>2. 好友 C 订单图与标题在列表与详情均已隐藏脱敏，返利金额不受影响<br>3. 搜索不命中隐藏商品标题。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U14</strong></td><td>我的订单状态映射、拆单与 100% 抵扣展示</td><td>存在多件拆单、已付款、已收货、全额抵扣欠款的已结算单、已失效单</td><td>1. 核对列表排序、金额前缀、各 Tab 归类与 100% 抵扣单状态</td><td>1. 按下单时间倒序，按子订单独立展示，前缀统一为「实付款」<br>2. 已付款/已收货归「待结算」，100% 抵扣欠款的已结算单仍显示「已到账」并明示抵扣金额。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U15</strong></td><td>双层杀熟矩阵精准算佣与锁单</td><td>B 当前 0 单（大众），大众 <code>&lt;¥10</code> 配自身 75%/好友 15%</td><td>1. B 下第 1 单（佣金 ¥8.00）<br>2. 后台调低大众档比例<br>3. B 下第 2 单（进黄金 1--3 单）</td><td>1. 第 1 单锁定 B <code>¥6.00</code>、A <code>¥1.20</code>、平台 <code>¥0.80</code>（合计 100%）<br>2. 后台改配不回溯第 1 单<br>3. 第 2 单按黄金等级对应佣金区间计算。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U16</strong></td><td>直接用户无上级分佣归平台</td><td>直接用户 D 下单，命中自身 60%/好友 12%</td><td>1. D 下单，佣金 ¥20.00</td><td>D 自身返利 <code>¥12.00</code>，上级返利 <code>¥0.00</code>，平台实得 <code>¥8.00</code>。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U17</strong></td><td>高客单保护触发与单笔封顶</td><td>高客单门槛设实付 ≥ ¥500 或佣金 ≥ ¥60，封顶 ¥25</td><td>1. 0 单新客下实付 ¥600（佣金 ¥50）的订单</td><td>跳过大众高返档，直接按最低默认老客等级对应佣金档计算，且自身返利不超过封顶 ¥25。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U18</strong></td><td>6 档结算等待与结算前部分退款不重分档</td><td>下单预计自身返利 ¥12（命中 15 天档）</td><td>1. 确认收货前发生部分退款，重算预计返利降至 ¥8<br>2. 确认收货核对预计结算时间</td><td>金额按最新佣金重算为 ¥8，但结算等待期仍保持锁定的 15 天档，不重新分档为 7 天。</td><td class="nowrap-cell">P0</td></tr></tbody></table></div>
+<h3>1.4 提现、满额奖励、自动扣回与黑名单</h3>
+<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>用例名称</th><th>前置条件</th><th>操作步骤</th><th>预期结果</th><th>级别</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>TC-U19</strong></td><td>支付宝提现、0 手续费隐藏、快照与满额奖</td><td>手续费设 ¥0；满 ¥100 奖 ¥5；用户已绑支付宝 A</td><td>1. 提交 ¥120 提现，检查是否隐藏手续费<br>2. 审核期间改绑支付宝 B<br>3. 审核打款成功</td><td>1. 全流程无手续费字段与 <code>¥0.00</code> 占位；审核中/打款中统一示「审核中」<br>2. 本次仍打款至快照账户 A<br>3. 打款成功后 ¥5 奖励单独入小程序余额，流水「好友返利」无重复小标签。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U20</strong></td><td>维权扣回上下级同步执行与提现并发处理</td><td>B 已结算单（自身 ¥10 / 上级 ¥2）发生维权，A 余额 ¥1；另备待审提现中触发扣回场景</td><td>1. 模拟联盟回调维权失效<br>2. 模拟待审提现期间触发大额扣回</td><td>1. B 扣 ¥10；A 余额扣至 ¥0、剩余 ¥1 记待抵扣，双方流水独立留痕<br>2. 待审提现期间触发扣回余额不足时，驳回提现释放本金优先抵扣欠款、余款回余额。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-U21</strong></td><td>黑名单强拦截与上级连带隔离</td><td>运营分别拉黑下单人 B、以及拉黑上级 A</td><td>1. B 拉黑后尝试查券、认领、提现、邀请<br>2. 恢复 B 后拉黑上级 A，B 下单</td><td>1. B 所有操作全部拦截，新单不产生自身与上级返利<br>2. A 被拉黑时，已有好友 B 仍拿自身返利，但给 A 的上级返利为 <code>¥0.00</code>，A 禁止邀请与提现。</td><td class="nowrap-cell">P0</td></tr></tbody></table></div>
 <hr>
-<h2>二、管理后台测试用例</h2>
-<h3>2.1 数据概况与用户价值</h3>
-<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>用例名称</th><th>前置条件</th><th>操作步骤</th><th>预期结果</th><th>级别</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>TC-A01</strong></td><td>数据概况退款维权与违规佣金</td><td>存在有效单、维权单、违规单</td><td>1. 打开「数据报表 → 数据概况」切换今天 / 近 7 天</td><td>1. 页面无淘宝分平台对比<br>2. 独立展示 <code>退款维权佣金</code> 与 <code>违规佣金</code> 及损耗率；有效单 <code>预估佣金</code> 不含已失效订单；预估净收益正确扣减自身与上级预计返利。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A02</strong></td><td>用户价值报表口径核验</td><td>存在直接用户与好友用户的新增、查询、下单数据</td><td>1. 打开「数据报表 → 用户价值」切换时间区间</td><td>同时展示 <code>直接用户</code>、<code>好友用户</code>、<code>全量合计</code> 三行及上方 4 张核心对比卡；好友用户预估净收益正确扣减自身与上级返利。</td><td class="nowrap-cell">P0</td></tr></tbody></table></div>
+<h2>二、管理后台测试用例（19 条）</h2>
+<h3>2.1 工作台、数据概况与用户价值</h3>
+<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>用例名称</th><th>前置条件</th><th>操作步骤</th><th>预期结果</th><th>级别</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>TC-A01</strong></td><td>工作台待办与经营指标</td><td>存在待审高风险提现、未归属单、待抵扣及今日有效/失效单</td><td>1. 进入工作台核对 3 张待办与 6 张指标卡，点击待办卡片</td><td>高风险待审提现醒目标注；今日指标准确区分有效佣金与退款/违规损耗；点击待办准确跳转对应筛选视图。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A02</strong></td><td>数据概况双口径与损耗佣金</td><td>存在有效单、维权单、违规单及提现奖励</td><td>1. 切换今天 / 近 7 天及「按本批下单 / 按结算时间」</td><td>独立展示 <code>退款维权佣金</code> 与 <code>违规佣金</code> 及损耗率；有效预估佣金剔除失效单；净收益准确扣减自身返利、上级返利、提现奖励与扣损。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A03</strong></td><td>用户价值报表口径核验</td><td>存在直接用户与好友用户的新增、查询、下单数据</td><td>1. 打开「数据报表 → 用户价值」切换时间区间</td><td>同时展示 <code>直接用户</code>、<code>好友用户</code>、<code>全量合计</code> 三行及 4 张对比卡；好友用户净收益准确扣减自身与上级返利。</td><td class="nowrap-cell">P0</td></tr></tbody></table></div>
 <h3>2.2 订单明细与手动结算</h3>
-<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>用例名称</th><th>前置条件</th><th>操作步骤</th><th>预期结果</th><th>级别</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>TC-A03</strong></td><td>订单明细默认当天与维权/违规筛选</td><td>存在当天与历史订单，含维权与违规已失效单</td><td>1. 进入「订单明细」观察默认日期<br>2. 筛选「已失效 → 退款维权」与「已失效 → 违规订单」</td><td>1. 默认加载当天订单<br>2. 精准筛出对应失效单，并在状态列清晰展示具体失效原因。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A04</strong></td><td>订单明细排版、风险等级紧邻用户与点击穿透</td><td>存在有上级与无上级订单</td><td>1. 核对订单明细 7 列排布，检查风险等级位于用户旁边<br>2. 点击订单行用户昵称<br>3. 点击「详情」检查订单详情抽屉卡片排版</td><td>1. 风险等级标签紧邻用户昵称展示<br>2. 点击用户直接右侧推出全站统一的用户详情抽屉<br>3. 订单详情抽屉分模块清晰展示头部摘要、5 列金额与三层比例条、归属上下级与竖向时间轴。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A05</strong></td><td>已收货订单：修改等待时间</td><td>存在 <code>已收货（待结算）</code> 订单</td><td>1. 点右侧「结算」→ 选「设置等待时间」改 15 天为 30 天，不填原因尝试提交<br>2. 填写原因提交</td><td>1. 不填原因阻断提交<br>2. 提交后预计结算时间顺延、写入操作日志，并向用户触发「订单等待」提醒。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A06</strong></td><td>已收货订单：立即结算同步上下级</td><td>存在有上级的 <code>已收货</code> 订单（自身 ¥12 / 上级 ¥2.40）</td><td>1. 点右侧「结算」→ 选「立即结算」，填写原因确认</td><td>订单变 <code>已结算</code>，下单人余额 <code>+¥12.00</code>、上级余额 <code>+¥2.40</code> 同步入账（有待抵扣先抵扣），双方流水生成记录，并触发「订单结算」提醒。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A07</strong></td><td>已付款订单禁用立即结算</td><td>存在 <code>已付款（未收货）</code> 订单</td><td class="nowrap-cell">1. 点右侧「结算」检查弹窗选项</td><td>仅开放「预设/延长等待天数」，「立即结算」置灰不可选并明示未收货禁止提前结算。</td><td class="nowrap-cell">P0</td></tr></tbody></table></div>
-<h3>2.3 用户管理、黑名单与健康分</h3>
-<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>用例名称</th><th>前置条件</th><th>操作步骤</th><th>预期结果</th><th>级别</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>TC-A08</strong></td><td>全站统一右侧用户抽屉与上下级穿透</td><td>存在好友用户及其邀请人、订单、提现记录</td><td>1. 分别从「用户管理（昵称/详情/邀请人）」「订单明细（点用户）」「提现审核（审核/详情）」打开用户详情<br>2. 核对抽屉排版、展示字段及「订单详情」Tab 字段，点击邀请人或好友后点「← 返回上一用户」</td><td>1. 所有入口 100% 统一为与订单详情风格一致的右侧卡片化抽屉（仅展示真实业务字段，统一称「用户 ID」）<br>2. 抽屉内「订单详情」Tab 列字段与「订单明细」表一致（仅去掉用户/风险等级列），支持上下级穿透与一键返回。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A09</strong></td><td>用户管理 3 项返利、好友数与黑名单</td><td>存在普通用户与黑名单用户</td><td>1. 核对累计返利 = 个人返利 + 好友返利、好友数<br>2. 点击「加入黑名单」填写原因并确认，再执行「移出黑名单」</td><td>1. 返利三项数据自洽<br>2. 加黑/移出均须填原因留痕，状态即时更新并同步触发小程序强拦截生效/解除。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A10</strong></td><td>用户详情账号健康分展示</td><td>存在低/中/高风险用户</td><td class="nowrap-cell">1. 点击高风险用户右侧「详情」</td><td>抽屉顶部展示 <code>账号健康分</code>（0--100）、<code>累计风险分</code>、<code>风险等级</code> 徽章及逐条命中的风险动作、时间窗、统计占比与扣分明细。</td><td class="nowrap-cell">P0</td></tr></tbody></table></div>
-<h3>2.4 参数配置与财务风控联动</h3>
-<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>用例名称</th><th>前置条件</th><th>操作步骤</th><th>预期结果</th><th>级别</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>TC-A11</strong></td><td>参数配置左侧分页面与用户等级增删校验</td><td>打开左侧导航 <code>参数配置</code> 分组</td><td>1. 依次切换左侧 7 个子页面确认无多余顶部 Tab<br>2. 在「用户等级设置」点「＋ 新增用户等级」与「删除等级」<br>3. 故意配置自身 80% + 好友 25% 测试拦截，再改合法保存</td><td>1. 左侧 7 个参数子页独立展示且共享草稿<br>2. 增删等级自动衔接单数区间（至少留 1 级）<br>3. 超 100% 校验拦截，合法保存后写入版本日志。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A12</strong></td><td>定向返利三类添加流程与规则试算验证</td><td>打开左侧 <code>定向返利</code> 与 <code>规则试算</code></td><td>1. 指定商品点添加，粘贴口令先点「解析商品」核对名称/券后价/佣金后再设比例添加<br>2. 新建分组提交后核对是否直达成员页、顶部含分组信息与比例，并按昵称/手机/邀请码查询添加成员<br>3. 指定用户弹窗按昵称/手机/邀请码查询选中目标用户后设比例备注并试算</td><td>1. 商品未解析前不可确认添加，解析后正确回显券后价与佣金<br>2. 分组与指定用户均通过检索添加而非全量勾选，新建分组直达成员管理页<br>3. 规则试算精确输出 4 级优先级与三层金额拆解。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A13</strong></td><td>提现风控规则配置与校验</td><td>打开 <code>参数配置 → 提现风控规则</code></td><td>1. 调整低/中/高风险健康分区间与高风险处置开关<br>2. 修改某风控规则的时间窗、最小样本基数、占比阈值、风险分与处理方式（累计风险分 / 仅提示）并保存</td><td>1. 区间不连续或阈值非法时校验拦截<br>2. 保存写 Diff 与修改记录；「仅提示」规则不扣减健康分，仅打警示标。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A14</strong></td><td>健康分与提现审核三级联动</td><td>人工审核起点 ¥100；准备低/中/高风险用户各 1 名</td><td>1. 低风险用户提现 ¥50 与 ¥120<br>2. 中风险用户提现 ¥50<br>3. 高风险用户提现 ¥50（分别测人工复核与自动拦截模式）</td><td>1. 低风险 ¥50 自动通过打款，¥120 转人工审<br>2. 中风险 ¥50 强制转人工审<br>3. 高风险在复核模式进入高危人工审，在拦截模式前端直接阻断提交。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A15</strong></td><td>11 套回复内容模板编辑与预览</td><td>打开 <code>参数配置 → 回复内容模板</code></td><td>1. 检查 11 套模板清单（确认「订单等待」无冻结、「高低佣查询成功」无错字、页面无自定义高佣阈值项）<br>2. 编辑模板正文、插入变量标签、调整推荐触发词与认领天数，保存</td><td>1. 实时右侧气泡预览同步渲染变量示例，无多余高佣阈值参数<br>2. 保存弹窗确认并记录版本日志。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A16</strong></td><td>滑动窗口过期健康分恢复</td><td>用户 7 天前命中「近 7 天退单占比」扣 25 分</td><td>1. 推进至第 8 天且无新增退单，重算用户健康分</td><td>该条风险分自动滚落归零，健康分回升至 100（低风险），无需人工手动重置。</td><td class="nowrap-cell">P1</td></tr><tr><td class="nowrap-cell"><strong>TC-A17</strong></td><td>提现审核单按钮入口与顶部置顶决策</td><td>存在待审核与已通过/未通过提现单</td><td>1. 核对「提现审核与打款」右侧操作列按钮<br>2. 点击待审核单「审核」，核对抽屉最上方本次提现信息、驳回理由及「通过 / 驳回 / 关闭」按钮并执行操作<br>3. 点击已审核单「详情」查看结果条</td><td>1. 列表右侧每行仅 1 个按钮：待审核显示「审核」，已通过/未通过显示「详情」<br>2. 审核抽屉将本次审核提现信息及通过/驳回/关闭按钮置顶于最上方，操作后实时更新提现状态与余额。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A18</strong></td><td>配置版本 Diff 与不回溯历史单</td><td>存在已付款历史单，修改用户等级矩阵并保存</td><td class="nowrap-cell">1. 核对历史单锁定比例与新下单比例</td><td>历史单保持原版本号与原比例不变；修改记录准确留存变更前后对比与原因。</td><td class="nowrap-cell">P0</td></tr></tbody></table></div>
+<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>用例名称</th><th>前置条件</th><th>操作步骤</th><th>预期结果</th><th>级别</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>TC-A04</strong></td><td>订单明细默认当天与维权/违规筛选</td><td>存在当天与历史单，含维权与违规已失效单</td><td>1. 进入「订单明细」核对默认日期<br>2. 筛选「失效专项：退款维权 / 违规订单」</td><td>1. 默认加载当天订单<br>2. 精准筛出对应失效单并在状态列展示失效原因。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A05</strong></td><td>订单明细排版、风险等级紧邻用户与穿透</td><td>存在有上级与无上级订单</td><td>1. 核对 7 列排布及风险等级位置<br>2. 点击用户昵称；点击「详情」</td><td>1. 风险等级标签紧邻用户昵称<br>2. 点击用户右侧推出统一用户抽屉；点「详情」卡片化展示摘要、5 列三层金额占比条、归属与时间轴。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A06</strong></td><td>已收货订单：改等待时间 / 上下级同步立即结算</td><td>存在有上级的 <code>已收货</code> 订单（自身 ¥12 / 上级 ¥2.40）</td><td>1. 点「结算」不填原因尝试提交<br>2. 填原因改等待天数；再对另一笔填原因点「立即结算」</td><td>1. 不填原因阻断<br>2. 改等待顺延结算时间并触发「订单等待」；立即结算使上下级同步入账并触发「订单结算」，均写入操作日志。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A07</strong></td><td>已付款订单禁用立即结算</td><td>存在 <code>已付款（未收货）</code> 订单</td><td>1. 点右侧「结算」核对弹窗选项</td><td>仅开放预设/延长等待天数，「立即结算」置灰不可选。</td><td class="nowrap-cell">P0</td></tr></tbody></table></div>
+<h3>2.3 用户管理、统一右侧抽屉与财务中心</h3>
+<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>用例名称</th><th>前置条件</th><th>操作步骤</th><th>预期结果</th><th>级别</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>TC-A08</strong></td><td>全站统一右侧用户抽屉与订单表字段对齐</td><td>存在好友用户及其邀请人、订单、提现记录</td><td>1. 分别从用户管理、订单明细、提现审核打开用户详情<br>2. 核对字段及「订单详情」Tab 列结构<br>3. 点击邀请人/好友下钻并点「← 返回上一用户」</td><td>1. 全站 100% 统一卡片化右侧抽屉，仅展示系统真实业务字段（统一称「用户 ID」）<br>2. 「订单详情」Tab 为 6 列，与「订单明细」一致且去掉用户/风险等级列<br>3. 上下级穿透顺滑且可一键返回。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A09</strong></td><td>用户管理 3 项返利、好友数与黑名单</td><td>存在普通用户与黑名单用户</td><td>1. 核对累计返利 = 个人 + 好友、好友数、确认无手工改余额入口<br>2. 填原因加黑与移出黑名单</td><td>1. 返利数据自洽、账目只读安全<br>2. 加黑/移出均留痕并实时同步小程序拦截状态。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A10</strong></td><td>提现审核单按钮入口与顶部置顶决策</td><td>存在待审核与已通过/未通过提现单</td><td>1. 核对提现列表右侧操作列按钮<br>2. 点击待审单「审核」，在抽屉顶部验证驳回必填与通过打款<br>3. 点击已审完单「详情」</td><td>1. 列表每行仅 1 个按钮：待审核示「审核」，已通过/未通过示「详情」<br>2. 审核抽屉最顶部直接展示本次提现信息、驳回理由及「通过 / 驳回 / 关闭」，决策后实时更新状态与余额。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A11</strong></td><td>资金流水 8 枚举、扣回记录与每日对账</td><td>存在返利/好友返利/提现/失败退回/奖励/双端扣回记录</td><td>1. 核对资金流水筛选与关联订单展示<br>2. 核对扣回记录状态与是否无撤销按钮<br>3. 核对每日对账垫付敞口</td><td>1. 严格 8 类只增不改，提现流水关联单示 <code>—</code><br>2. 扣回严格 2 态（已扣回/待抵扣），无手动撤销入口<br>3. 日对账各项勾稽关系准确。</td><td class="nowrap-cell">P0</td></tr></tbody></table></div>
+<h3>2.4 参数配置与风控联动</h3>
+<div class="doc-table-wrap"><table><thead><tr><th>编号</th><th>用例名称</th><th>前置条件</th><th>操作步骤</th><th>预期结果</th><th>级别</th></tr></thead><tbody><tr><td class="nowrap-cell"><strong>TC-A12</strong></td><td>参数配置左侧 7 子页与用户等级增删</td><td>打开左侧 <code>参数配置</code> 分组</td><td>1. 切换全部 7 个子页核对跨页共享草稿<br>2. 新增/删除用户等级并故意设 <code>自身 80% + 好友 25%</code> 校验</td><td>1. 7 子页独立展示且共享草稿<br>2. 增删等级自动衔接连续单数区间（至少留 1 级）<br>3. 超 100% 校验拦截，合法保存必填原因入版本日志。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A13</strong></td><td>定向返利三类添加流程与规则试算</td><td>打开 <code>定向返利</code> 与 <code>规则试算</code></td><td>1. 指定商品打开弹窗核对默认解析实例、切换示例及清空未解析拦截<br>2. 新建分组核对是否直达成员管理抽屉并按关键词查人添加<br>3. 指定用户查人选中配比例并在规则试算验证</td><td>1. 未解析前确认按钮置灰，解析后准确回显券后价与佣金，开发测试可直接看实例效果<br>2. 分组与指定用户均按昵称/手机/邀请码/用户 ID 查人添加<br>3. 规则试算精确拆解 4 级优先级与三层金额。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A14</strong></td><td>提现风控规则配置与最小样本基数</td><td>打开 <code>提现风控规则</code></td><td>1. 调整低/中/高健康分区间与高风险处置开关<br>2. 配置退单占比规则最小样本基数 = 3 单，测试 1 单退单新客与 4 单退 2 单老客</td><td>1. 区间不连续或阈值非法拦截<br>2. 新客因样本 &lt; 3 不扣分防误伤；老客达基数且占比超阈值准确扣分；「仅提示」规则不扣健康分。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A15</strong></td><td>健康分与提现审核三级联动</td><td>人工审核起点 ¥100；准备低/中/高风险用户各 1 名</td><td>1. 低风险提现 ¥50 与 ¥120<br>2. 中风险提现 ¥50<br>3. 高风险提现 ¥50（分别测人工复核与自动拦截模式）</td><td>1. 低风险 ¥50 自动过打款，¥120 转人工审<br>2. 中风险 ¥50 强制人工审<br>3. 高风险复核模式进高危人工审，拦截模式前端直接阻断。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A16</strong></td><td>滑动窗口过期健康分自动恢复</td><td>用户 7 天前命中「近 7 天退单占比」扣 25 分</td><td>1. 推进至第 8 天且无新增退单，重算健康分</td><td>该条风险分自动滚落归零，健康分自动恢复，无需人工重置。</td><td class="nowrap-cell">P1</td></tr><tr><td class="nowrap-cell"><strong>TC-A17</strong></td><td>11 套回复内容模板编辑与预览</td><td>打开 <code>回复内容模板</code></td><td>1. 核对 11 套模板清单及是否无自定义高低佣阈值项<br>2. 编辑正文、插变量、调关键词与认领天数并保存</td><td>右侧气泡实时预览变量示例，无多余阈值参数；保存弹窗必填原因入日志。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A18</strong></td><td>提现打款失败自动退回与释放资格</td><td>模拟支付宝转账返回「收款方姓名不匹配」</td><td>1. 对待审提现单点击「通过」触发打款失败</td><td>提现单变 <code>未通过（支付宝打款失败）</code> 并回填失败原因；本金自动退回（先抵欠款），释放当日提现次数与满额奖励资格。</td><td class="nowrap-cell">P0</td></tr><tr><td class="nowrap-cell"><strong>TC-A19</strong></td><td>配置版本日志与不回溯历史单</td><td>存在已付款历史单，修改等级矩阵保存</td><td>1. 核对历史单锁定比例、新单比例与修改记录</td><td>历史单保持原版本号与原比例不变；修改记录留存完整变更前后信息与原因。</td><td class="nowrap-cell">P0</td></tr></tbody></table></div>
 <hr>
 <h2>三、上线前 P0 资金与风控红线（必过 10 条）</h2>
-<ol><li><strong>三段分佣 100% 守恒</strong>：任意配置下 <code>自身% + 上级% ≤ 100%</code>，<code>自身返利 + 上级返利 + 平台收益 === 订单总佣金</code>（向下取整尾差归平台，绝不超发）。</li><li><strong>直接用户不漏算</strong>：无邀请人的直接用户下单，上级返利必为 <code>¥0.00</code>，原上级份额全额归平台。</li><li><strong>邀请关系不可篡改</strong>：首次通过邀请卡片注册即永久锁定，重复点击他人卡片或二次授权不得改绑。</li><li><strong>上下级同生同灭</strong>：手动立即结算、延长等待、自动结算、维权/违规扣回均对下单人与上级同步执行，不存在单边入账或单边漏扣。</li><li><strong>未收货严禁立即结算</strong>：<code>已付款（未收货）</code> 订单后端接口与前端按钮双重拦截立即结算请求。</li><li><strong>订单号认领防越权</strong>：非我方推广位订单、已归属订单、超期订单、超日限次请求，后端强制拦截。</li><li><strong>黑名单强拦截闭环</strong>：拉黑后查券、认领、邀请、提现全链路拦截；黑名单作为上级时其名下好友自身返利不受牵连，但上级提成严禁发放。</li><li><strong>风控最小基数防误杀</strong>：占比类风控规则必须校验最小样本基数，防止新客首单退款直接触发 100% 退单率误判高危。</li><li><strong>资金幂等与先抵后退</strong>：联盟结算、维权扣回、提现退回严格按业务幂等键防重，且所有入账/退回资金先抵扣「待抵扣」欠款。</li><li><strong>0 手续费隐藏与纯抖音收口</strong>：手续费为 0 时前端零露出；全端无淘宝残留、无「粉丝」「冻结」「唱歌」旧称谓或错字。</li></ol></article>
+<ol>
+<li><strong>三段分佣 100% 守恒</strong>：任意配置下 <code>自身% + 上级% ≤ 100%</code>，<code>自身返利 + 上级返利 + 平台收益 === 订单总佣金</code>（向下取整尾差归平台，绝不超发）。</li>
+<li><strong>直接用户不漏算</strong>：无邀请人的直接用户下单，上级返利必为 <code>¥0.00</code>，原上级份额全额归平台。</li>
+<li><strong>邀请关系永久锁定</strong>：首次通过邀请卡片注册即永久绑定，重复点击他人卡片或二次授权不得改绑。</li>
+<li><strong>认领严格限定我方推广位</strong>：严禁认领非我方推广位外部订单，且必须受有效期与每日限次防爆破保护。</li>
+<li><strong>已付款订单严禁手动立即结算</strong>：未确认收货订单只可调整等待天数，杜绝未收货提前垫付导致坏账。</li>
+<li><strong>上下级同生同灭</strong>：手动立即结算、延长等待、维权/违规扣回均须同步作用于下单人与直属上级。</li>
+<li><strong>扣回与提现并发安全</strong>：同一联盟回调必须幂等防重；待审提现遇大额扣回先保护本金抵扣，杜绝负余额套现。</li>
+<li><strong>0 手续费全隐藏与收款拍快照</strong>：手续费为 0 时前端绝不出现 <code>¥0.00</code> 手续费占位；修改支付宝绝不影响在途提现单收款账户。</li>
+<li><strong>黑名单强拦截零绕过</strong>：黑名单用户禁止查券/认领/邀请/提现；被拉黑上级不再获得新单分佣但不误伤其已有好友的自身返利。</li>
+<li><strong>文案与字段零越界</strong>：全线无「粉丝」「订单冻结」「UID」「抖音联盟回传」等禁用或内部词；用户端绝不透出用户等级与杀熟比例。</li>
+</ol></article>
       <aside class="doc-toc"><div class="doc-toc-title">测试用例目录</div><ol id="toc-tests"></ol></aside>
     </div>
   </section>
