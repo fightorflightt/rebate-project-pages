@@ -622,7 +622,8 @@ function openUserDrawer(uid, opts = {}) {
   renderOverlay();
 }
 
-/* ========== 左侧导航（参数配置拆分为独立子页） ========== */
+/* ========== 左侧导航（首版隐藏扣回记录、每日对账、规则试算） ========== */
+const HIDDEN_PAGES = new Set(['clawback', 'recon', 'cfg-sim']);
 const NAV = [
   { key:'dashboard', label:'工作台' },
   { group:'数据报表' },
@@ -657,7 +658,7 @@ function renderNav() {
   const c = counts();
   const badge = { dashboard: c.review + c.unlinked, withdraw: c.review };
   const dirty = S.draft && JSON.stringify(S.draft) !== JSON.stringify(config);
-  $nav.innerHTML = NAV.map(n => n.group
+  $nav.innerHTML = NAV.filter(n => !n.key || !HIDDEN_PAGES.has(n.key)).map(n => n.group
     ? `<div class="group">${n.group}</div>`
     : `<a href="#${n.key}" class="${n.sub ? 'sub' : ''} ${S.page === n.key ? 'active' : ''}"><span>${n.label}</span>${badge[n.key] ? `<span class="badge">${badge[n.key]}</span>` : (dirty && n.key.startsWith('cfg-') && n.key !== 'cfg-logs' && n.key !== 'cfg-sim' ? '<span class="dirty-dot" title="参数配置有未保存草稿"></span>' : '')}</a>`
   ).join('');
@@ -678,7 +679,7 @@ pages.dashboard = () => {
   <div class="grid g3">
     ${t(c.review, '待审核提现', c.highReview ? `含 ${c.highReview} 笔高风险申请，点通过/驳回看全维用户信息` : '超过自动审核起点或命中风控', '#withdraw?tab=待审核')}
     ${t(c.unlinked, '未归属抖音订单', '同步到了，待用户粘贴订单号认领或排查', '#orders?link=未归属')}
-    ${t(c.owed, '扣回待抵扣', '余额不足，待后续返利自动抵扣', '#clawback')}
+    ${t(c.owed, '扣回待抵扣', '余额不足，待后续返利自动抵扣', '#users?ufilter=有欠款')}
   </div>
   <div class="section-title">今日抖音经营概况</div>
   <div class="grid g4">
@@ -2032,7 +2033,7 @@ function route() {
   if (qs) new URLSearchParams(qs).forEach((v, k) => S.f[k] = v);
   let p = rawP;
   if (p === 'config') p = 'cfg-' + (S.f.ctab || 'levels');
-  S.page = pages[p] ? p : 'dashboard';
+  S.page = (pages[p] && !HIDDEN_PAGES.has(p)) ? p : 'dashboard';
   if (S.f.rsub) S.rSub = S.f.rsub;
   if (S.f.lv != null) S.activeLevelIdx = Number(S.f.lv) || 0;
   if (S.f.ssub) S.sSub = S.f.ssub;
