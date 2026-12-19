@@ -6,142 +6,347 @@
 <title>抖音返利 v2 · 管理后台交互原型</title>
 <style>
   :root {
-    --bg:#f4f6f8; --paper:#fff; --ink:#1f2933; --sub:#5f6b7a; --line:#dde3ea;
-    --primary:#2455a4; --primary-soft:#eaf1fc; --on:#fff;
-    --good:#1f6b43; --good-soft:#e6f4ec; --bad:#a3322a; --bad-soft:#fbeceb;
-    --warn:#8a5410; --warn-soft:#fdf3e2; --rose:#d42c4a; --rose-soft:#fdf0f3;
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+    --blue:#1765e8; --blue-hover:#1158ce; --blue-light:#edf4ff;
+    --primary:#1765e8; --primary-soft:#edf4ff; --on:#ffffff;
+    --bg:#f3f5f8; --paper:#ffffff; --ink:#202c40; --sub:#68758a;
+    --line:#dfe6ef; --line-soft:#edf0f5; --nav:#172435;
+    --good:#138569; --good-soft:#e9f7f1;
+    --bad:#d23c42; --bad-soft:#fff0f0;
+    --warn:#b76b0b; --warn-soft:#fff4df;
+    --rose:#d42c4a; --rose-soft:#fdf0f3;
+    --rail:196px; --topbar-h:54px; --gutter:clamp(12px,1.5vw,24px);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
   }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font-size:13px; line-height:1.56; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-size:13.5px; line-height:1.54; -webkit-font-smoothing:antialiased; }
   button, input, select, textarea { font:inherit; color:inherit; }
-  button { cursor:pointer; border:1px solid var(--line); background:var(--paper); border-radius:6px; padding:5px 11px; min-height:30px; }
-  button:hover { border-color:var(--primary); color:var(--primary); }
-  button.primary { background:var(--primary); border-color:var(--primary); color:var(--on); }
-  button.primary:hover { opacity:.9; color:var(--on); }
-  button.danger { color:var(--bad); border-color:#e9b9b5; }
+  button, a, select { touch-action:manipulation; }
+  svg { display:block; }
+  button { cursor:pointer; border:1px solid #d9e0e9; background:var(--paper); color:#435168; border-radius:5px; padding:5px 12px; min-height:32px; font-size:13px; transition:background .15s,border-color .15s,color .15s; }
+  button:hover { border-color:#91b7f3; color:var(--blue); background:#fafcff; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid #83b2ff; outline-offset:2px; }
+  button.primary { background:var(--blue); border-color:var(--blue); color:var(--on); font-weight:500; }
+  button.primary:hover { background:var(--blue-hover); border-color:var(--blue-hover); color:var(--on); }
+  button.danger { color:#bf3541; border-color:#edacb2; background:#fff; }
+  button.danger:hover { background:#fff5f6; border-color:#e08991; color:#a92839; }
   button.primary.danger { background:var(--bad); border-color:var(--bad); color:#fff; }
-  button.link { border:0; background:none; color:var(--primary); padding:0 5px; min-height:auto; font-weight:500; }
-  button.link.danger { color:var(--bad); }
+  button.primary.danger:hover { background:#b92c32; border-color:#b92c32; color:#fff; }
+  button.link { border:0; background:none; color:var(--blue); padding:2px 6px; min-height:auto; font-weight:500; border-radius:4px; }
+  button.link:hover { background:var(--blue-light); color:var(--blue); }
+  button.link.danger { color:#bf3541; }
+  button.link.danger:hover { background:#fff0f0; color:#a92839; }
   button:disabled { opacity:.45; cursor:not-allowed; }
-  input, select, textarea { border:1px solid var(--line); border-radius:6px; padding:5px 9px; background:var(--paper); min-width:0; }
-  input:focus, select:focus, textarea:focus { outline:2px solid var(--primary-soft); border-color:var(--primary); }
+  input, select, textarea { border:1px solid #d4dce8; border-radius:5px; padding:5px 9px; background:var(--paper); color:#35465f; min-width:0; transition:border-color .15s; }
+  input:hover, select:hover, textarea:hover { border-color:#80a9ef; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--blue); box-shadow:0 0 0 2px #dceaff; }
+  input::placeholder, textarea::placeholder { color:#8996a9; }
+  select {
+    padding-right:26px; appearance:none; -webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4.5 3 3 3-3' fill='none' stroke='%23717e92' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 8px center;
+  }
 
-  .topbar { height:52px; display:flex; align-items:center; justify-content:space-between; padding:0 20px; background:var(--paper); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
-  .topbar strong { font-size:15px; }
-  .topbar .tag { font-size:12px; color:var(--warn); background:var(--warn-soft); border-radius:4px; padding:2px 8px; margin-left:10px; }
-  .topbar .tag-dy { font-size:11.5px; color:#161823; background:#eceef2; border-radius:4px; padding:2px 7px; margin-left:8px; font-weight:600; }
-  .topbar .who { color:var(--sub); }
-  .layout { display:grid; grid-template-columns:198px minmax(0,1fr); min-height:calc(100vh - 52px); }
-  nav { background:var(--paper); border-right:1px solid var(--line); padding:10px 10px; }
-  nav .group { color:var(--sub); font-size:11.5px; padding:10px 10px 3px; font-weight:700; letter-spacing:.02em; }
-  nav a { display:flex; justify-content:space-between; align-items:center; padding:6px 10px; border-radius:6px; color:var(--ink); text-decoration:none; margin-bottom:2px; font-size:13px; }
-  nav a.sub { padding-left:20px; }
-  nav a:hover { background:var(--bg); }
-  nav a.active { background:var(--primary-soft); color:var(--primary); font-weight:600; }
-  nav a .badge { background:var(--bad); color:#fff; border-radius:10px; font-size:11px; padding:0 6px; line-height:18px; }
-  nav a .dirty-dot { width:7px; height:7px; border-radius:50%; background:#e08e26; display:inline-block; flex-shrink:0; }
-  main { padding:18px 20px 44px; min-width:0; }
-  h1 { font-size:18px; margin:0; font-weight:700; }
-  .head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:12px; flex-wrap:wrap; }
-  .head p { margin:2px 0 0; color:var(--sub); font-size:12.5px; }
-  .card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:15px; }
+  /* 左侧深蓝侧边栏 + 右侧工作区（参考返现管理后台） */
+  .icon { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .sidebar {
+    position:fixed; inset:0 auto 0 0; width:var(--rail); background:var(--nav); color:#b8c4d4;
+    display:flex; flex-direction:column; z-index:10; overflow-y:auto; overscroll-behavior:contain;
+    transition:width .18s ease;
+  }
+  .sidebar::-webkit-scrollbar { width:5px; }
+  .sidebar::-webkit-scrollbar-thumb { background:rgba(255,255,255,.16); border-radius:99px; }
+  .sidebar::-webkit-scrollbar-track { background:transparent; }
+  .brand {
+    height:var(--topbar-h); display:flex; align-items:center; gap:10px; padding:0 18px;
+    color:#ffffff; font-size:16px; font-weight:700; letter-spacing:.01em;
+    border-bottom:1px solid #ffffff12; flex-shrink:0; white-space:nowrap; overflow:hidden;
+  }
+  .brandmark {
+    width:28px; height:28px; background:#2876f0; color:#ffffff;
+    display:grid; place-items:center; border-radius:7px; flex-shrink:0;
+    box-shadow:0 2px 8px rgba(40,118,240,.32);
+  }
+  nav { padding:8px 0 12px; flex:1; }
+  nav .group {
+    color:#8d9bb0; font-size:11.5px; padding:14px 18px 5px; font-weight:600;
+    letter-spacing:.04em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  nav .group-sep { display:none; height:1px; background:#ffffff14; margin:8px 12px; }
+  nav a {
+    position:relative; display:flex; align-items:center; gap:10px; padding:9.5px 18px;
+    color:#b8c4d4; text-decoration:none; font-size:13.5px; font-weight:450;
+    white-space:nowrap; transition:background .14s,color .14s;
+  }
+  nav a .nav-txt { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  nav a:hover { background:#ffffff0b; color:#ffffff; }
+  nav a.active { background:var(--blue); color:#ffffff; font-weight:600; box-shadow:inset 3px 0 #8ebcff; }
+  nav a .badge {
+    background:#e04349; color:#fff; border-radius:999px; font-size:11px; font-weight:700;
+    padding:0 6px; line-height:18px; min-width:18px; text-align:center; flex-shrink:0;
+  }
+  nav a .dirty-dot { width:7px; height:7px; border-radius:50%; background:#f59e0b; display:inline-block; flex-shrink:0; }
+  .nav-footer {
+    margin-top:auto; padding:14px 18px; border-top:1px solid #ffffff12;
+    font-size:11.5px; color:#8d9bb0; line-height:1.5; flex-shrink:0;
+  }
+  .nav-footer strong { display:block; color:#d2dce9; font-weight:600; margin-bottom:2px; font-size:12px; }
+
+  /* 侧栏收起态（手动点击或 <=1100px 自动启用） */
+  body.compact-nav { --rail:58px; }
+  body.compact-nav .sidebar .brand > span,
+  body.compact-nav .sidebar nav .group,
+  body.compact-nav .sidebar nav a .nav-txt,
+  body.compact-nav .sidebar .nav-footer { display:none; }
+  body.compact-nav .sidebar nav .group-sep { display:block; }
+  body.compact-nav .sidebar .brand,
+  body.compact-nav .sidebar nav a { justify-content:center; padding-inline:0; }
+  body.compact-nav .sidebar nav a { padding-block:12px; }
+  body.compact-nav .sidebar nav a .badge { position:absolute; top:4px; right:6px; font-size:10px; line-height:15px; min-width:15px; padding:0 4px; }
+  body.compact-nav .sidebar nav a .dirty-dot { position:absolute; top:8px; right:10px; }
+
+  .workspace { margin-left:var(--rail); min-height:100vh; display:flex; flex-direction:column; transition:margin-left .18s ease; min-width:0; }
+  .topbar {
+    height:var(--topbar-h); display:flex; align-items:center; justify-content:space-between;
+    padding:0 calc(var(--gutter) + 2px); background:var(--paper); border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:8; gap:12px; flex-shrink:0;
+  }
+  .crumb { display:flex; align-items:center; gap:9px; color:var(--sub); font-size:13.5px; min-width:0; }
+  .crumb a { color:var(--sub); text-decoration:none; white-space:nowrap; }
+  .crumb a:hover { color:var(--blue); }
+  .crumb span { color:#9aa6b8; flex-shrink:0; }
+  .crumb strong { color:var(--ink); font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #nav-toggle {
+    border:0; background:transparent; color:#52637a; padding:6px; min-height:32px; width:32px;
+    display:inline-flex; align-items:center; justify-content:center; border-radius:6px; margin-left:-6px; flex-shrink:0;
+  }
+  #nav-toggle:hover { background:var(--blue-light); color:var(--blue); }
+  .top-right { display:flex; align-items:center; gap:12px; flex-shrink:0; }
+  .top-badge {
+    display:inline-flex; align-items:center; padding:2px 8px; border-radius:4px;
+    font-size:12px; font-weight:500; white-space:nowrap;
+  }
+  .top-badge.orange { background:#fff4df; color:#995800; }
+  .top-badge.blue { background:#edf4ff; color:#1d5bc6; }
+  .avatar {
+    width:29px; height:29px; border-radius:50%; background:#edf2fa; color:#526785;
+    display:grid; place-items:center; font-size:12px; font-weight:600; flex-shrink:0;
+  }
+  .who-name { color:#40506a; font-size:13px; white-space:nowrap; }
+
+  main { padding:16px var(--gutter) 40px; width:100%; max-width:1760px; margin:0 auto; min-width:0; flex:1; }
+  h1 { font-size:19px; margin:0; font-weight:650; color:var(--ink); letter-spacing:.01em; }
+  .head { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:14px; gap:12px; flex-wrap:wrap; }
+  .head p { margin:3px 0 0; color:var(--sub); font-size:12.5px; }
+
+  /* 通用面板与卡片（对齐返现后台卡片质感） */
+  .card {
+    background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:16px 18px;
+    box-shadow:0 1px 2px rgba(28,52,67,.04); min-width:0;
+  }
   .grid { display:grid; gap:12px; }
   .g4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .g3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .g2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  @media (max-width:1180px) { .g4 { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-  .kpi .label { color:var(--sub); font-size:12px; }
-  .kpi .num { font-size:22px; font-weight:700; margin-top:3px; font-variant-numeric:tabular-nums; }
-  .kpi .hint { color:var(--sub); font-size:12px; margin-top:2px; }
-  .todo { cursor:pointer; display:block; text-decoration:none; color:inherit; }
-  .todo:hover { border-color:var(--primary); }
+  .kpi { transition:border-color .15s,background .15s; }
+  .kpi:hover { border-color:#adc8f5; }
+  .kpi .label { color:#5d6a80; font-size:12.5px; font-weight:500; }
+  .kpi .num { font-size:24px; font-weight:650; margin-top:5px; font-variant-numeric:tabular-nums; letter-spacing:-.4px; line-height:1.25; }
+  .kpi .num.plus { color:var(--good); }
+  .kpi .num.warn-txt { color:var(--warn); }
+  .kpi .num.minus { color:var(--bad); }
+  .kpi .hint { color:var(--sub); font-size:12px; margin-top:4px; }
+  .todo { cursor:pointer; display:block; text-decoration:none; color:inherit; position:relative; border-left:3px solid var(--warn); }
+  .todo:hover { border-color:#9dbef3; border-left-color:var(--blue); background:#fcfdff; }
   .todo .num { color:var(--bad); }
+  .todo.zero { border-left-color:var(--good); }
   .todo.zero .num { color:var(--good); }
-  .section-title { font-size:14px; font-weight:700; margin:18px 0 9px; }
-  .filters { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
-  .filters input[type=search] { width:236px; }
-  .tabs { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:12px; border-bottom:1px solid var(--line); }
-  .tabs button { border:0; border-bottom:2px solid transparent; border-radius:0; background:none; padding:6px 12px; }
-  .tabs button.on { border-bottom-color:var(--primary); color:var(--primary); font-weight:600; }
-  .tabs button .c { color:var(--sub); font-weight:400; margin-left:4px; }
+  .section-title { font-size:14.5px; font-weight:650; margin:18px 0 10px; color:var(--ink); display:flex; align-items:center; gap:7px; }
+  .section-title::before { content:""; width:3px; height:14px; background:var(--blue); border-radius:2px; flex-shrink:0; }
+
+  /* 筛选面板 & 列表容器面板（参考返现打款审核页） */
+  .filter-panel {
+    background:var(--paper); border:1px solid var(--line); border-radius:8px;
+    padding:12px 16px; margin-bottom:12px; box-shadow:0 1px 2px rgba(28,52,67,.04);
+  }
+  .filter-panel[hidden] { display:none !important; }
+  .filter-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px 14px; align-items:end; }
+  .f-item { display:flex; flex-direction:column; gap:4px; font-size:12.5px; color:#4e5d74; min-width:0; }
+  .f-item.wide { grid-column:span 2; }
+  .f-item input, .f-item select { width:100%; height:32px; }
+  .f-date-pair { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:6px; }
+  .f-date-pair span { color:#8996a9; font-size:12px; }
+  .f-actions { display:flex; gap:8px; align-items:center; justify-content:flex-end; flex-wrap:wrap; }
+  .filters { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-bottom:12px; }
+  .filters label { display:inline-flex; align-items:center; gap:6px; color:#4e5d74; font-size:12.5px; }
+  .filters input[type=search] { width:240px; height:32px; }
+  .filters select, .filters input[type=date] { height:32px; }
+
+  .rangebar { display:inline-flex; gap:3px; align-items:center; flex-wrap:wrap; background:#f0f3f8; padding:3px; border-radius:6px; }
+  .rangebar button { border:0; background:transparent; padding:4px 12px; min-height:28px; color:#5e6b80; border-radius:4px; font-size:12.5px; }
+  .rangebar button:hover { color:var(--blue); background:#ffffff80; }
+  .rangebar button.primary { color:var(--blue); background:#ffffff; font-weight:650; box-shadow:0 1px 3px rgba(24,51,83,.12); }
+
+  .list-panel {
+    background:var(--paper); border:1px solid var(--line); border-radius:8px;
+    box-shadow:0 1px 2px rgba(28,52,67,.04); overflow:hidden;
+  }
+  .list-tabline {
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:0 16px; min-height:44px; border-bottom:1px solid var(--line); flex-wrap:wrap; background:#fff; flex:none;
+  }
+  .list-tabline-left { display:flex; align-items:center; gap:14px; flex-wrap:wrap; min-width:0; }
+  .list-tabline-right { display:flex; align-items:center; gap:12px; margin-left:auto; font-size:12.5px; color:var(--sub); flex-wrap:wrap; }
+  .list-title { font-size:14px; font-weight:650; color:var(--ink); padding:10px 0; }
+  .filter-toggle {
+    display:inline-flex; align-items:center; gap:5px; background:transparent; border:0;
+    padding:4px 2px; min-height:auto; white-space:nowrap; color:var(--blue); font-size:12.5px; font-weight:500;
+  }
+  .filter-toggle:hover { background:transparent; text-decoration:underline; }
+  .filter-toggle::after {
+    content:""; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0;
+    transform:rotate(225deg); margin:3px 2px 0 1px; transition:transform .15s;
+  }
+  .filter-toggle[aria-expanded=false]::after { transform:rotate(45deg); margin-top:-3px; }
+
+  /* 底部固定翻页栏（对齐返现管理后台） */
+  .admin-pager {
+    flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    padding:9px 16px; border-top:1px solid var(--line); background:#ffffff; color:#60718a; font-size:12.5px;
+  }
+  .pager-count { color:#60718a; font-variant-numeric:tabular-nums; }
+  .pager-ctrl { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-left:auto; }
+  .page-total { margin-right:4px; color:#60718a; font-variant-numeric:tabular-nums; }
+  .admin-pager button {
+    border:1px solid #d7e0eb; background:#fff; border-radius:4px; min-width:28px; height:28px;
+    min-height:28px; padding:0 8px; color:#456080; font-size:12.5px; display:inline-flex; align-items:center; justify-content:center;
+  }
+  .admin-pager button:hover:not(:disabled) { color:#155fda; background:#edf4ff; border-color:#a3c4fc; }
+  .admin-pager button.current { border-color:#91b7f3; background:#edf4ff; color:var(--blue); font-weight:650; }
+  .pager-size { display:inline-flex; align-items:center; gap:6px; margin-left:6px; color:#60718a; }
+  .pager-size select { height:28px; padding:2px 24px 2px 8px; font-size:12.5px; min-width:58px; }
+
+  /* 列表页定高视口：固定上方（顶栏+筛选+表头）、固定下方（翻页栏）、固定右侧操作栏，仅中间表格滚动 */
+  body[data-list]:not([data-list=""]) { height:100vh; height:100dvh; overflow:hidden; }
+  body[data-list]:not([data-list=""]) .workspace { height:100vh; height:100dvh; min-height:0; overflow:hidden; }
+  body[data-list]:not([data-list=""]) main {
+    flex:1; min-height:0; display:flex; flex-direction:column;
+    padding:12px var(--gutter) 12px; overflow:hidden;
+  }
+  body[data-list]:not([data-list=""]) main > .head { flex-shrink:0; margin-bottom:10px; }
+  body[data-list]:not([data-list=""]) main > .filter-panel { flex-shrink:0; margin-bottom:10px; max-height:34vh; overflow-y:auto; }
+  body[data-list]:not([data-list=""]) main > .list-panel { flex:1; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+  body[data-list]:not([data-list=""]) main > .list-panel > .table-wrap { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; }
+  body[data-list="orders"] .list-panel table.admin-table { min-width:1160px; }
+  body[data-list="users"] .list-panel table.admin-table { min-width:1240px; }
+  body[data-list="withdraw"] .list-panel table.admin-table { min-width:1060px; }
+  body[data-list="ledger"] .list-panel table.admin-table { min-width:920px; }
+
+  .tabs { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:12px; border-bottom:1px solid var(--line); }
+  .list-tabline .tabs { margin-bottom:0; border-bottom:0; }
+  .tabs button { border:0; border-bottom:2px solid transparent; border-radius:0; background:none; padding:11px 4px 10px; min-height:44px; color:#4b5a71; font-weight:550; font-size:13.5px; }
+  .tabs button:hover { color:var(--blue); background:none; }
+  .tabs button.on { border-bottom-color:var(--blue); color:var(--blue); font-weight:650; }
+  .tabs button .c { color:#7a879a; font-weight:500; margin-left:4px; font-size:12px; }
+  .tabs button.on .c { color:var(--blue); }
+
+  /* 表格（支持粘性表头 + 粘性操作列 + 窄屏自适应卡片视图） */
   .table-wrap { background:var(--paper); border:1px solid var(--line); border-radius:8px; overflow:auto; }
-  table { width:100%; border-collapse:collapse; }
-  th, td { text-align:left; padding:8px 8px; border-bottom:1px solid var(--line); vertical-align:middle; }
-  th { color:var(--sub); font-weight:600; background:#f8fafc; font-size:12px; white-space:nowrap; }
-  td { white-space:nowrap; }
-  td.wrap, span.wrap { white-space:normal; min-width:118px; max-width:148px; line-height:1.38; }
-  .sticky-act { position:sticky; right:0; background:var(--paper); box-shadow:-4px 0 8px rgba(15,23,32,.04); }
-  thead .sticky-act { background:#f8fafc; }
+  .list-panel .table-wrap { border:0; border-radius:0; }
+  .table-wrap::-webkit-scrollbar { height:8px; width:8px; }
+  .table-wrap::-webkit-scrollbar-thumb { background:#b8c5d5; border-radius:99px; border:2px solid #f6f8fb; }
+  .table-wrap::-webkit-scrollbar-thumb:hover { background:#8093ac; }
+  .table-wrap::-webkit-scrollbar-track { background:#f6f8fb; }
+  table { width:100%; border-collapse:separate; border-spacing:0; font-size:13px; color:#253650; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid #e6ebf2; vertical-align:middle; }
+  th { position:sticky; top:0; z-index:3; color:#475872; font-weight:650; background:#f4f7fb; font-size:12.5px; white-space:nowrap; border-bottom:1px solid var(--line); }
+  td { background:#ffffff; white-space:nowrap; }
+  td.wrap, span.wrap { white-space:normal; min-width:130px; max-width:210px; line-height:1.45; }
+  .sticky-act { position:sticky; right:0; z-index:2; background:#ffffff; box-shadow:inset 1px 0 #e5ebf3, -6px 0 12px rgba(32,44,64,.06); text-align:center; }
+  thead th.sticky-act { z-index:5; background:#f4f7fb; box-shadow:inset 1px 0 #dfe6ef, -6px 0 12px rgba(32,44,64,.06); }
   tr:last-child td { border-bottom:0; }
-  tbody tr:hover td { background:#fafbfd; }
-  tbody tr:hover td.sticky-act { background:#fafbfd; }
+  tbody tr:hover td { background:#f3f8ff; }
+  tbody tr:hover td.sticky-act { background:#f3f8ff; }
   td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
-  td small { display:block; color:var(--sub); font-size:11px; line-height:1.42; }
+  td small { display:block; color:#61728b; font-size:11.5px; line-height:1.45; margin-top:2px; }
+
+  /* 操作列按钮对齐返现后台柔和蓝框按钮 */
+  td.sticky-act button.link, .act-btn-cell button.link {
+    border:1px solid #b5d1ff; background:#f1f6ff; color:var(--blue);
+    border-radius:5px; padding:3px 10px; min-height:28px; font-size:12.5px; font-weight:500;
+  }
+  td.sticky-act button.link + button.link { margin-left:5px; }
+  td.sticky-act button.link:hover { background:var(--blue); border-color:var(--blue); color:#ffffff; }
+  td.sticky-act button.link.danger { border-color:#edacb2; background:#fff5f6; color:#bf3541; }
+  td.sticky-act button.link.danger:hover { background:var(--bad); border-color:var(--bad); color:#fff; }
+
   .plus { color:var(--good); } .minus { color:var(--bad); } .warn-txt { color:var(--warn); }
-  .pill { display:inline-block; padding:1px 7px; border-radius:10px; font-size:11.5px; font-weight:600; background:var(--bg); color:var(--sub); white-space:nowrap; }
-  .pill.good { background:var(--good-soft); color:var(--good); }
-  .pill.bad { background:var(--bad-soft); color:var(--bad); }
-  .pill.warn { background:var(--warn-soft); color:var(--warn); }
-  .pill.info { background:var(--primary-soft); color:var(--primary); }
-  .pill.dark { background:#272d36; color:#fff; }
-  .plat { display:inline-block; font-size:11px; padding:0 5px; border-radius:4px; margin-right:4px; font-weight:600; vertical-align:1px; background:#eceff3; color:#1f2933; }
-  .subtabs { display:inline-flex; gap:4px; background:var(--bg); padding:4px; border-radius:7px; margin-bottom:14px; flex-wrap:wrap; }
-  .subtabs button { border:1px solid transparent; background:none; padding:4px 12px; min-height:28px; border-radius:5px; font-size:12px; color:var(--sub); }
-  .subtabs button.on { background:var(--paper); border-color:var(--line); color:var(--primary); font-weight:600; }
-  .parse-box { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px 12px; margin:10px 0; }
-  .empty { padding:34px; text-align:center; color:var(--sub); }
-  .notice { background:var(--warn-soft); color:var(--warn); border-radius:6px; padding:8px 12px; margin-bottom:12px; font-size:12.5px; }
-  .notice.info { background:var(--primary-soft); color:var(--primary); }
-  .notice.bad { background:var(--bad-soft); color:var(--bad); }
-  .bars { display:flex; align-items:flex-end; gap:14px; height:156px; padding-top:10px; }
-  .bars .col { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; justify-content:flex-end; }
-  .bars .bar { width:100%; max-width:34px; background:var(--primary); border-radius:4px 4px 0 0; }
-  .bars .v, .bars .d { font-size:11px; color:var(--sub); }
-  .split { display:flex; height:10px; border-radius:5px; overflow:hidden; margin:10px 0 6px; }
+  .pill { display:inline-flex; align-items:center; padding:1.5px 7px; border-radius:4px; font-size:11.5px; font-weight:550; background:#edf1f6; color:#52647e; white-space:nowrap; line-height:1.45; }
+  .pill.good { background:#e9f8ef; color:#18734d; }
+  .pill.bad { background:#ffecef; color:#b4293a; }
+  .pill.warn { background:#fff3df; color:#995414; }
+  .pill.info { background:#e8f2ff; color:#1767da; }
+  .pill.dark { background:#253347; color:#ffffff; }
+  .plat { display:inline-block; font-size:11px; padding:1px 5px; border-radius:3px; margin-right:5px; font-weight:600; vertical-align:baseline; background:#1c2434; color:#ffffff; }
+  .subtabs { display:inline-flex; gap:3px; background:#eff3f8; padding:3px; border-radius:6px; margin-bottom:14px; flex-wrap:wrap; }
+  .subtabs button { border:0; background:none; padding:5px 13px; min-height:29px; border-radius:4px; font-size:12.5px; color:#526078; font-weight:500; }
+  .subtabs button:hover { color:var(--blue); background:#ffffff88; }
+  .subtabs button.on { background:var(--paper); color:var(--blue); font-weight:650; box-shadow:0 1px 3px rgba(24,51,83,.12); }
+  .parse-box { background:#f4f7fb; border:1px solid var(--line); border-radius:6px; padding:10px 13px; margin:10px 0; }
+  .empty { padding:38px !important; text-align:center !important; color:#7a879b; }
+  .notice { background:#fff6e5; color:#945609; border:1px solid #f4dfb7; border-radius:6px; padding:9px 13px; margin-bottom:12px; font-size:12.5px; }
+  .notice.info { background:#edf4ff; color:#1d54b0; border-color:#d2e2fb; }
+  .notice.bad { background:#fff1f2; color:#b4293a; border-color:#f6c8ce; }
+  .bars { display:flex; align-items:flex-end; gap:14px; height:164px; padding-top:12px; }
+  .bars .col { flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; height:100%; justify-content:flex-end; min-width:28px; }
+  .bars .bar { width:100%; max-width:34px; background:var(--blue); border-radius:4px 4px 0 0; transition:height .2s; }
+  .bars .v, .bars .d { font-size:11.5px; color:var(--sub); font-variant-numeric:tabular-nums; }
+  .split { display:flex; height:10px; border-radius:5px; overflow:hidden; margin:10px 0 7px; background:#edf1f6; }
   .legend { display:flex; justify-content:space-between; color:var(--sub); font-size:12px; gap:8px; flex-wrap:wrap; }
 
-  .money-stack { display:grid; grid-template-columns:repeat(2, auto); gap:2px 10px; font-size:11.5px; font-variant-numeric:tabular-nums; }
-  .money-stack span { color:var(--sub); }
+  .money-stack { display:grid; grid-template-columns:repeat(2, auto); gap:2px 12px; font-size:12px; font-variant-numeric:tabular-nums; }
+  .money-stack span { color:#6c7b92; }
   .money-stack b { color:var(--ink); font-weight:600; }
-  .time-stack { font-size:11.5px; line-height:1.48; font-variant-numeric:tabular-nums; }
-  .time-stack span { color:var(--sub); display:inline-block; width:30px; }
+  .money-stack b.plus { color:var(--good); }
+  .money-stack b.minus { color:var(--bad); }
+  .time-stack { font-size:12px; line-height:1.5; font-variant-numeric:tabular-nums; color:#43536b; }
+  .time-stack span { color:#7a879b; display:inline-block; width:30px; }
 
-  /* 抽屉与弹窗 */
-  .mask { position:fixed; inset:0; background:rgba(15,23,32,.44); z-index:20; }
-  .mask.sub { z-index:25; background:rgba(15,23,32,.36); }
-  .drawer { position:fixed; top:0; right:0; bottom:0; width:560px; max-width:100%; background:var(--paper); z-index:21; display:flex; flex-direction:column; box-shadow:-8px 0 28px rgba(15,23,32,.14); animation:drawerIn .18s ease-out; }
-  @keyframes drawerIn { from { transform:translateX(16px); } to { transform:translateX(0); } }
-  .drawer.wide { width:720px; max-width:95vw; }
-  .drawer.user-xl { width:1080px; max-width:95vw; }
-  .drawer header, .modal header { display:flex; justify-content:space-between; align-items:center; padding:12px 18px; border-bottom:1px solid var(--line); flex-shrink:0; gap:10px; }
-  .drawer header h2, .modal header h2 { font-size:15px; margin:0; font-weight:700; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .drawer .body { padding:16px 18px; overflow:auto; flex:1; }
-  .drawer footer, .modal footer { padding:11px 18px; border-top:1px solid var(--line); display:flex; gap:8px; justify-content:flex-end; align-items:center; flex-shrink:0; background:#fafbfd; }
-  .modal footer { border-radius:0 0 10px 10px; }
+  /* 抽屉与弹窗（参考返现后台干净大留白风格） */
+  .mask { position:fixed; inset:0; background:rgba(16,30,52,.42); z-index:20; }
+  .mask.sub { z-index:25; background:rgba(16,30,52,.36); }
+  .drawer { position:fixed; top:0; right:0; bottom:0; width:580px; max-width:100vw; background:var(--paper); z-index:21; display:flex; flex-direction:column; box-shadow:-8px 0 40px rgba(21,34,56,.18); animation:drawerIn .18s ease-out; }
+  @keyframes drawerIn { from { transform:translateX(18px); } to { transform:translateX(0); } }
+  .drawer.wide { width:760px; max-width:96vw; }
+  .drawer.user-xl { width:1080px; max-width:96vw; }
+  .drawer header, .modal header { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; border-bottom:1px solid var(--line); flex-shrink:0; gap:10px; background:#fff; }
+  .drawer header h2, .modal header h2 { font-size:16px; margin:0; font-weight:650; color:var(--ink); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .drawer .body { padding:18px 20px; overflow:auto; flex:1; }
+  .drawer footer, .modal footer { padding:12px 20px; border-top:1px solid var(--line); display:flex; gap:8px; justify-content:flex-end; align-items:center; flex-shrink:0; background:#fafbfd; }
+  .modal footer { border-radius:0 0 9px 9px; }
   .kv { display:grid; grid-template-columns:112px 1fr; gap:6px 12px; margin-bottom:14px; }
   .kv dt { color:var(--sub); } .kv dd { margin:0; }
-  .modal { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:500px; max-width:calc(100% - 28px); max-height:calc(100vh - 36px); display:flex; flex-direction:column; background:var(--paper); border-radius:10px; z-index:22; box-shadow:0 20px 54px rgba(15,23,32,.22); }
+  .modal { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:520px; max-width:calc(100vw - 24px); max-height:calc(100vh - 32px); display:flex; flex-direction:column; background:var(--paper); border:1px solid #d8e0eb; border-radius:9px; z-index:22; box-shadow:0 22px 64px rgba(11,31,73,.22); }
   .modal.sub { z-index:26; }
-  .modal.wide { width:680px; }
-  .modal.xl { width:1080px; max-width:calc(100% - 28px); max-height:calc(100vh - 28px); }
-  .modal .body { padding:15px 18px; overflow:auto; flex:1; }
-  .modal textarea { width:100%; min-height:66px; margin-top:6px; }
+  .modal.wide { width:700px; }
+  .modal.xl { width:1080px; max-width:calc(100vw - 24px); max-height:calc(100vh - 28px); }
+  .modal .body { padding:16px 20px; overflow:auto; flex:1; }
+  .modal textarea { width:100%; min-height:70px; margin-top:6px; }
   .modal label { display:block; margin-top:10px; }
-  .net-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); }
-  .net-grid .sub-k { color:var(--sub); font-size:11px; }
-  .net-grid .sub-v { font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .net-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); }
+  .net-grid .sub-k { color:var(--sub); font-size:11.5px; }
+  .net-grid .sub-v { font-size:14.5px; font-weight:650; font-variant-numeric:tabular-nums; margin-top:2px; }
   .sec-row { display:flex; justify-content:space-between; align-items:center; margin:16px 0 8px; }
   .sec-row .section-title { margin:0; }
   .err { color:var(--bad); font-size:12px; margin-top:6px; }
-  .toast { position:fixed; left:50%; top:66px; transform:translateX(-50%); background:#1f2933; color:#fff; padding:8px 16px; border-radius:6px; z-index:30; }
-  .form-row { display:grid; grid-template-columns:154px 1fr; gap:12px; align-items:center; padding:10px 0; border-bottom:1px dashed var(--line); }
+  .toast { position:fixed; left:50%; top:24px; transform:translateX(-50%); background:#1d2e44; color:#fff; padding:9px 18px; border-radius:6px; box-shadow:0 6px 24px rgba(24,46,70,.24); z-index:35; font-size:13px; }
+  .form-row { display:grid; grid-template-columns:160px minmax(0,1fr); gap:12px; align-items:center; padding:11px 0; border-bottom:1px dashed var(--line); }
   .form-row:last-child { border-bottom:0; }
-  .form-row .help { color:var(--sub); font-size:12px; }
+  .form-row .help { color:var(--sub); font-size:12px; margin-top:2px; }
   .form-row input[type=number] { width:96px; }
-  .tier-table input[type=number] { width:72px; }
-  .tier-table input[type=text] { width:146px; }
-  .tier-table td, .tier-table th { padding:7px 8px; }
+  .tier-table { min-width:600px; }
+  .tier-table input[type=number] { width:76px; }
+  .tier-table input[type=text] { width:150px; }
+  .tier-table td, .tier-table th { padding:8px 10px; }
   .switch { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
 
   /* 账号健康分卡 */
@@ -157,7 +362,7 @@
   .health-bar-fill { height:100%; border-radius:999px; }
 
   /* 统一右侧用户详情抽屉与订单统计样式 */
-  .audit-av-circle { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#e23d59,#f06b7f); color:#fff; font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center; }
+  .audit-av-circle { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#1765e8,#4d8ff5); color:#fff; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; }
   .stat-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
   .stat-chip { padding:3px 9px; border-radius:5px; font-size:11.5px; font-weight:600; border:1px solid; font-variant-numeric:tabular-nums; }
   .stat-chip.orange { background:#fff7ed; border-color:#fed7aa; color:#c2410c; }
@@ -169,30 +374,28 @@
   .drawer-audit-foot { width:100%; display:flex; flex-direction:column; gap:8px; }
   .drawer-audit-row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
   .drawer-audit-top {
-    padding:12px 20px; background:linear-gradient(180deg,#fffaf5 0%,#fff4eb 100%);
-    border-bottom:1px solid #f0d7c3; display:flex; flex-direction:column; gap:8px; flex-shrink:0;
+    padding:12px 20px; background:linear-gradient(180deg,#fffaf3 0%,#fff4e5 100%);
+    border-bottom:1px solid #f0d7b5; display:flex; flex-direction:column; gap:8px; flex-shrink:0;
   }
-  .drawer-audit-top.done { background:#f8fafc; border-bottom-color:var(--line); }
-  .user-link-btn { border:0; background:none; padding:0; min-height:auto; color:var(--primary); font-weight:700; cursor:pointer; text-align:left; }
-  .user-link-btn:hover { text-decoration:underline; }
+  .drawer-audit-top.done { background:#f5f8fc; border-bottom-color:var(--line); }
+  .user-link-btn { border:0; background:none; padding:0; min-height:auto; color:var(--blue); font-weight:650; cursor:pointer; text-align:left; }
+  .user-link-btn:hover { text-decoration:underline; background:none; }
   .user-inline { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
 
   /* 订单详情优化排版 */
-  .od-hero { border:1px solid var(--line); border-radius:8px; padding:13px 15px; background:#fafbfd; margin-bottom:12px; }
+  .od-hero { border:1px solid var(--line); border-radius:8px; padding:14px 16px; background:#f8fafd; margin-bottom:12px; }
   .od-hero-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; }
-  .od-id { font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .od-id { font-size:15.5px; font-weight:750; font-variant-numeric:tabular-nums; color:var(--ink); }
   .od-title { margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); font-size:13.5px; font-weight:600; color:var(--ink); }
   .od-money-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-bottom:10px; }
-  @media (max-width:720px) { .od-money-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-  .od-mcard { border:1px solid var(--line); border-radius:8px; padding:9px 10px; background:#fff; }
-  .od-mcard .k { font-size:11px; color:var(--sub); }
-  .od-mcard .v { font-size:16px; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums; }
-  .od-mcard .s { font-size:11px; color:var(--sub); margin-top:1px; }
+  .od-mcard { border:1px solid var(--line); border-radius:7px; padding:10px 11px; background:#fff; }
+  .od-mcard .k { font-size:11.5px; color:var(--sub); }
+  .od-mcard .v { font-size:16.5px; font-weight:750; margin-top:3px; font-variant-numeric:tabular-nums; }
+  .od-mcard .s { font-size:11px; color:var(--sub); margin-top:2px; }
   .od-two-col { display:grid; grid-template-columns:1.15fr 1fr; gap:12px; margin-top:12px; }
-  @media (max-width:640px) { .od-two-col { grid-template-columns:1fr; } }
   .od-panel { border:1px solid var(--line); border-radius:8px; padding:12px 14px; background:#fff; }
-  .od-panel-title { font-size:12.5px; font-weight:700; color:var(--ink); margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid #eef2f6; }
-  .od-row { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:4px 0; font-size:12.5px; }
+  .od-panel-title { font-size:13px; font-weight:650; color:var(--ink); margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid var(--line-soft); }
+  .od-row { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:4.5px 0; font-size:12.5px; }
   .od-row .ok { color:var(--sub); flex-shrink:0; }
   .od-row .ov { text-align:right; font-weight:500; }
   .od-timeline { position:relative; padding-left:18px; display:flex; flex-direction:column; gap:12px; }
@@ -204,82 +407,190 @@
   .od-tl-step.bad .od-tl-dot { background:var(--bad); box-shadow:0 0 0 1px var(--bad); }
   .od-tl-k { font-size:11.5px; color:var(--sub); }
   .od-tl-v { font-size:12.5px; font-weight:600; font-variant-numeric:tabular-nums; }
-  .tip-badge { display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; border-radius:50%; background:var(--primary-soft); color:var(--primary); font-size:10.5px; font-weight:700; cursor:help; margin-left:3px; vertical-align:1px; }
-  .lvl-badge-chip { display:inline-flex; align-items:center; justify-content:center; padding:1px 6px; border-radius:4px; font-size:11px; font-weight:700; background:var(--good-soft); color:var(--good); border:1px solid #c6e6d3; }
+  .tip-badge { display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; border-radius:50%; background:var(--blue-light); color:var(--blue); font-size:10.5px; font-weight:700; cursor:help; margin-left:3px; vertical-align:1px; }
+  .lvl-badge-chip { display:inline-flex; align-items:center; justify-content:center; padding:1.5px 7px; border-radius:4px; font-size:11px; font-weight:650; background:#e9f8ef; color:#18734d; border:1px solid #c6e6d3; }
 
   /* 定向返利：商品解析卡、用户检索选人、分组管理顶栏 */
-  .parsed-item-card { border:1px solid #b9d0f5; background:#f4f8ff; border-radius:8px; padding:11px 13px; margin:10px 0 12px; }
+  .parsed-item-card { border:1px solid #bfd7fa; background:#f3f8ff; border-radius:8px; padding:11px 13px; margin:10px 0 12px; }
   .parsed-item-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:9px; padding-top:9px; border-top:1px dashed #c8dbf7; }
   .parsed-item-metrics .pm-k { font-size:11px; color:var(--sub); }
-  .parsed-item-metrics .pm-v { font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:1px; }
+  .parsed-item-metrics .pm-v { font-size:15px; font-weight:750; font-variant-numeric:tabular-nums; margin-top:1px; }
   .pick-user-list { border:1px solid var(--line); border-radius:8px; margin-top:8px; max-height:220px; overflow:auto; background:#fff; }
-  .pick-user-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 11px; border-bottom:1px solid #eef2f6; }
+  .pick-user-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 11px; border-bottom:1px solid var(--line-soft); }
   .pick-user-row:last-child { border-bottom:0; }
-  .pick-user-row:hover { background:#f8fafc; }
+  .pick-user-row:hover { background:#f5f9ff; }
   .pick-user-left { display:flex; align-items:center; gap:9px; min-width:0; }
-  .pick-av { width:30px; height:30px; border-radius:50%; background:var(--primary-soft); color:var(--primary); font-weight:800; font-size:12.5px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .pick-av { width:30px; height:30px; border-radius:50%; background:var(--blue-light); color:var(--blue); font-weight:750; font-size:12.5px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .picked-user-box { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid #b7dfc8; background:var(--good-soft); border-radius:8px; margin:10px 0; }
-  .grp-head-card { border:1px solid var(--line); border-radius:8px; background:#fafbfd; padding:13px 15px; margin-bottom:14px; }
+  .grp-head-card { border:1px solid var(--line); border-radius:8px; background:#f8fafd; padding:13px 15px; margin-bottom:14px; }
   .grp-head-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; }
   .grp-ratio-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); }
   .grp-ratio-box { background:#fff; border:1px solid var(--line); border-radius:6px; padding:7px 10px; }
   .grp-ratio-box .gk { font-size:11px; color:var(--sub); }
-  .grp-ratio-box .gv { font-size:16px; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .grp-ratio-box .gv { font-size:16px; font-weight:750; margin-top:2px; font-variant-numeric:tabular-nums; }
   .search-row { display:flex; gap:8px; align-items:center; }
   .search-row input { flex:1; }
 
   /* 11 套回复模板编辑器 */
-  .tpl-split { display:grid; grid-template-columns:280px minmax(0,1fr); gap:14px; align-items:start; }
-  @media (max-width:960px) { .tpl-split { grid-template-columns:1fr; } }
-  .tpl-list { border:1px solid var(--line); border-radius:8px; overflow:hidden; }
-  .tpl-item { padding:8.5px 11px; border-bottom:1px solid var(--line); cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:6px; background:#fff; }
+  .tpl-split { display:grid; grid-template-columns:268px minmax(0,1fr); gap:14px; align-items:start; }
+  .tpl-list { border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff; }
+  .tpl-item { padding:9px 12px; border-bottom:1px solid var(--line-soft); cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:6px; background:#fff; transition:background .12s; }
   .tpl-item:last-child { border-bottom:0; }
-  .tpl-item:hover { background:#f8fafc; }
-  .tpl-item.active { background:var(--primary-soft); }
-  .tpl-item .t-name { font-weight:600; font-size:12.5px; }
+  .tpl-item:hover { background:#f5f9ff; }
+  .tpl-item.active { background:var(--blue-light); box-shadow:inset 3px 0 var(--blue); }
+  .tpl-item .t-name { font-weight:600; font-size:12.5px; color:var(--ink); }
   .tpl-item .t-meta { font-size:11px; color:var(--sub); margin-top:1px; }
-  .var-chip { display:inline-block; padding:2px 7px; border-radius:4px; background:var(--primary-soft); color:var(--primary); font-size:11.5px; font-family:ui-monospace,Menlo,monospace; cursor:pointer; margin:2px 4px 2px 0; border:1px solid #cfe0fa; }
-  .var-chip:hover { background:var(--primary); color:#fff; }
-  .preview-bubble { background:#f7f6f7; border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:10px; }
-  .preview-bubble-card { background:#fff; border:1px solid #eae2e5; border-radius:10px; padding:10px 12px; font-size:12.5px; line-height:1.6; white-space:pre-wrap; }
+  .var-chip { display:inline-block; padding:2px 7px; border-radius:4px; background:var(--blue-light); color:var(--blue); font-size:11.5px; font-family:ui-monospace,Menlo,monospace; cursor:pointer; margin:2px 4px 2px 0; border:1px solid #c6dcfe; }
+  .var-chip:hover { background:var(--blue); color:#fff; }
+  .preview-bubble { background:#f5f6f8; border:1px solid var(--line); border-radius:8px; padding:12px; margin-top:10px; }
+  .preview-bubble-card { background:#fff; border:1px solid #e6ebf2; border-radius:8px; padding:10px 12px; font-size:12.5px; line-height:1.6; white-space:pre-wrap; }
 
   .lvl-box { border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:12px; background:#fafbfd; }
   .lvl-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:9px; }
 
   /* 截图同款：等级横向 Tab、等待档位卡片、满额奖励圆形序号 */
   .lvl-tabs-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; border-bottom:1px solid var(--line); margin-bottom:14px; flex-wrap:wrap; }
-  .lvl-tabs-list { display:flex; gap:2px; flex-wrap:wrap; }
-  .lvl-tab-btn { border:0; border-bottom:2px solid transparent; border-radius:0; background:none; padding:8px 14px; font-size:13px; color:var(--sub); font-weight:500; min-height:36px; }
-  .lvl-tab-btn:hover { color:var(--primary); }
-  .lvl-tab-btn.on { border-bottom-color:#2574f5; color:#2574f5; font-weight:700; }
+  .lvl-tabs-list { display:flex; gap:4px; flex-wrap:wrap; }
+  .lvl-tab-btn { border:0; border-bottom:2px solid transparent; border-radius:0; background:none; padding:9px 14px; font-size:13px; color:#526078; font-weight:500; min-height:38px; }
+  .lvl-tab-btn:hover { color:var(--blue); background:none; }
+  .lvl-tab-btn.on { border-bottom-color:var(--blue); color:var(--blue); font-weight:650; }
   .shot-card { border:1px solid var(--line); border-radius:8px; background:#fff; overflow:hidden; margin-bottom:12px; }
-  .shot-card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
-  .shot-card-head h3 { margin:0; font-size:14.5px; font-weight:700; color:var(--ink); }
+  .shot-card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap; background:#fafcff; }
+  .shot-card-head h3 { margin:0; font-size:14.5px; font-weight:650; color:var(--ink); }
   .shot-card-head .sub { font-size:12px; color:var(--sub); margin-top:2px; }
-  .shot-btn-outline { border:1px solid #3b82f6; color:#2574f5; background:#fff; padding:5px 13px; border-radius:6px; font-size:12.5px; font-weight:600; min-height:32px; }
-  .shot-btn-outline:hover { background:#eff6ff; color:#1d4ed8; border-color:#1d4ed8; }
-  .shot-btn-del { background:#e64522; border-color:#e64522; color:#fff; padding:3px 12px; min-height:28px; font-size:12px; border-radius:5px; }
-  .shot-btn-del:hover { background:#cf3919; border-color:#cf3919; color:#fff; }
-  .tier-circle { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; background:#eaf2ff; color:#2574f5; font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums; }
-  .rwd-arrow { color:#b0bac5; font-size:14px; font-weight:700; padding:0 6px; }
-  .bl-row-mini { display:flex; align-items:center; gap:5px; margin-top:3px; font-size:11px; }
-  .bl-dot { width:6px; height:6px; border-radius:50%; display:inline-block; }
+  .shot-btn-outline { border:1px solid #94bdff; color:var(--blue); background:#f5f9ff; padding:5px 13px; border-radius:5px; font-size:12.5px; font-weight:600; min-height:32px; }
+  .shot-btn-outline:hover { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .shot-btn-del { background:#e04338; border-color:#e04338; color:#fff; padding:3px 11px; min-height:28px; font-size:12px; border-radius:5px; }
+  .shot-btn-del:hover { background:#c6342a; border-color:#c6342a; color:#fff; }
+  .tier-circle { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; background:#eaf2ff; color:var(--blue); font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .rwd-arrow { color:#9aa6b8; font-size:14px; font-weight:700; padding:0 6px; }
+  .bl-row-mini { display:flex; align-items:center; gap:5px; margin-top:3px; font-size:11.5px; }
+  .bl-dot { width:6px; height:6px; border-radius:50%; display:inline-block; flex-shrink:0; }
   .bl-dot.ok { background:var(--good); }
   .bl-dot.bad { background:var(--bad); }
   .bl-dot.warn { background:#d97706; }
+
+  /* ================= 全断点响应式自适应（对齐返现管理后台） ================= */
+  @media (max-width:1250px) {
+    :root { --rail:170px; }
+    .g4 .card.kpi { padding:13px 14px; }
+    .kpi .num { font-size:21px; }
+    .brand { padding-inline:14px; font-size:15px; }
+    nav a { padding-inline:14px; font-size:13px; }
+    nav .group { padding-inline:14px; }
+  }
+  @media (max-width:1100px) {
+    :root { --rail:58px; }
+    .sidebar .brand > span,
+    .sidebar nav .group,
+    .sidebar nav a .nav-txt,
+    .sidebar .nav-footer { display:none; }
+    .sidebar nav .group-sep { display:block; }
+    .sidebar .brand,
+    .sidebar nav a { justify-content:center; padding-inline:0; }
+    .sidebar nav a { padding-block:12px; }
+    .sidebar nav a .badge { position:absolute; top:4px; right:6px; font-size:10px; line-height:15px; min-width:15px; padding:0 4px; }
+    .sidebar nav a .dirty-dot { position:absolute; top:8px; right:10px; }
+    #nav-toggle { display:none; }
+  }
+  @media (max-width:1000px) {
+    .g4 { gap:10px; }
+    .g4 .card.kpi { padding:12px 12px; }
+    .g4 .kpi .num { font-size:19px; }
+    .g3 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .g2 { grid-template-columns:1fr; }
+    .tpl-split { grid-template-columns:1fr; }
+    .od-money-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .top-badge.blue { display:none; }
+  }
+  @media (max-width:760px) {
+    :root { --rail:54px; --topbar-h:46px; --gutter:10px; }
+    .topbar { padding:0 12px; }
+    .crumb a, .crumb > span { display:none; }
+    .crumb strong { font-size:15px; }
+    .who-name { display:none; }
+    main { padding:12px 10px 28px; }
+    h1 { font-size:17px; }
+    .card { padding:13px 13px; }
+    .g4, .g3 { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+    .kpi .num { font-size:20px; }
+    .net-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .filter-panel { padding:10px 12px; }
+    .filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .f-item.wide { grid-column:1 / -1; }
+    .f-actions { grid-column:1 / -1; justify-content:flex-end; }
+    .list-tabline { padding:4px 12px; gap:6px; }
+    .admin-pager { padding:8px 10px; gap:6px; font-size:12px; }
+    .admin-pager .page-total { display:none; }
+    body[data-list]:not([data-list=""]) main { padding:8px 10px 10px; }
+    body[data-list]:not([data-list=""]) main > .head p { display:none; }
+    body[data-list] .list-panel table.admin-table { min-width:0 !important; }
+    .tabs { gap:10px; }
+    .tabs button { padding:9px 2px 8px; min-height:38px; font-size:12.5px; }
+    .form-row { grid-template-columns:1fr; gap:6px; }
+    .kv { grid-template-columns:92px 1fr; }
+    .od-money-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .od-two-col { grid-template-columns:1fr; }
+    .drawer header, .drawer .body, .drawer footer, .drawer-audit-top,
+    .modal header, .modal .body, .modal footer { padding-inline:13px; }
+    .parsed-item-metrics, .grp-ratio-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+
+    /* 移动端数据表格自动转为卡片视图（对齐返现后台 <=760px 自适应） */
+    table.admin-table, table.admin-table tbody { display:block; width:100%; min-width:0; }
+    table.admin-table thead { position:absolute; clip-path:inset(100%); width:1px; height:1px; overflow:hidden; }
+    table.admin-table tbody tr { display:block; padding:10px 12px; border-bottom:8px solid var(--bg); background:#fff; }
+    table.admin-table tbody tr:last-child { border-bottom:0; }
+    table.admin-table tbody tr:hover td,
+    table.admin-table tbody tr:hover td.sticky-act { background:#fff; }
+    table.admin-table tbody tr td {
+      display:block; border:0; padding:5px 0; white-space:normal; text-align:left !important;
+      position:static !important; box-shadow:none !important; background:#fff;
+    }
+    table.admin-table tbody tr td:not(.empty):not(.sticky-act)::before {
+      content:attr(data-label); display:block; color:#63728a; font-size:11.5px; font-weight:600; margin-bottom:2px;
+    }
+    table.admin-table tbody tr td.sticky-act {
+      text-align:right !important; padding:9px 0 2px; margin-top:4px; border-top:1px solid var(--line-soft);
+    }
+    table.admin-table td.wrap, table.admin-table span.wrap { max-width:none; min-width:0; }
+  }
+  @media (max-width:480px) {
+    .g4, .g3 { grid-template-columns:1fr; }
+    .filter-grid { grid-template-columns:1fr; }
+    .f-date-pair { grid-template-columns:1fr; }
+  }
 </style>
 </head>
 <body>
-<div class="topbar">
-  <div>
-    <strong>抖音返利 · 管理后台</strong>
-    <span class="tag-dy">纯抖音 · 两层分佣 v2.3</span>
-    <span class="tag">交互原型 · 演示数据 · 不实际打款</span>
+<aside class="sidebar" aria-label="侧边导航">
+  <div class="brand">
+    <div class="brandmark" aria-hidden="true">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+    </div>
+    <span>抖音返利管理</span>
   </div>
-  <div class="who">管理员 · 运营小王</div>
-</div>
-<div class="layout">
   <nav id="nav"></nav>
+  <div class="nav-footer"><strong>后台评审原型 · v2.3</strong>纯抖音两层分佣 · 演示数据</div>
+</aside>
+<div class="workspace">
+  <header class="topbar">
+    <div class="crumb">
+      <button id="nav-toggle" type="button" aria-label="收起或展开侧栏" aria-expanded="true" title="收起/展开侧栏">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="#dashboard">首页</a>
+      <span>/</span>
+      <span id="crumbGroup">工作台</span>
+      <span id="crumbSep" hidden>/</span>
+      <strong id="pageCrumb">工作台</strong>
+    </div>
+    <div class="top-right">
+      <span class="top-badge blue">纯抖音 · 两层分佣</span>
+      <span class="top-badge orange">示例数据</span>
+      <div class="avatar" aria-hidden="true">运</div>
+      <span class="who-name">运营小王</span>
+    </div>
+  </header>
   <main id="main"></main>
 </div>
 <div id="overlay"></div>
@@ -287,7 +598,7 @@
 
 <script>
 const TODAY = '2026-12-17';
-const yuan = n => '¥' + Number(n).toFixed(2);
+const yuan = n => (Number(n) < 0 ? '−¥' : '¥') + Math.abs(Number(n)).toFixed(2);
 const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + '¥' + Math.abs(n).toFixed(2);
 const floor2 = n => Math.floor(Number(n) * 100 + 1e-8) / 100;
 const sum = a => a.reduce((x, y) => x + y, 0);
@@ -310,7 +621,12 @@ const users = [
   { id:'U10342', name:'周末逛逛', phone:'18800183317', inviteCode:'DY7342', inviterId:'U10255', userType:'好友用户', alipay:'188****3317 · *周', balance:18.50, reviewing:200.00, owed:0, pending:15.00, withdrawn:200.00, selfRebate:248.00, friendRebate:32.40, friendCount:2, orders:5, queries:192, withdrawCount:3, lastQuery:'2026-12-17 11:15:30', lastOrder:'2026-12-17 11:18:10', lastReviewer:'运营小王', rejectCount:1, lastRejectTime:'2026-12-14 19:05:12', lastRejectBy:'运营小王', restrictUntil:'', mpAllowed:true, joined:'2026-11-28', blacklisted:false, blacklistReason:'', rewardBlacklisted:true, rewardBlacklistReason:'存在异常互刷拉新行为，取消邀请好友奖励（本人正常查券提现不受影响）',
     riskHits:[ { rule:'近 7 天退款维权占比偏高', window:'近 7 天', metric:'35.0%（阈值 30%）', score:25, mode:'累计风险分' }, { rule:'同设备关联多账号', window:'累计', metric:'2 个账号', score:20, mode:'累计风险分' } ] },
   { id:'U10409', name:'羊毛测试号09', phone:'13700137409', inviteCode:'DY4409', inviterId:'U10255', userType:'好友用户', alipay:'137****7409 · *张', balance:12.00, reviewing:0, owed:0, pending:0, withdrawn:0, selfRebate:12.00, friendRebate:0, friendCount:0, orders:4, queries:420, withdrawCount:2, lastQuery:'2026-12-17 12:01:02', lastOrder:'2026-12-17 12:05:00', lastReviewer:'财务小李', rejectCount:2, lastRejectTime:'2026-12-16 17:40:10', lastRejectBy:'财务小李', restrictUntil:'2027-01-16', mpAllowed:false, joined:'2026-12-10', blacklisted:true, blacklistReason:'多次批量下单秒退刷高返，人工核实加入权限黑名单（全部拉黑）', rewardBlacklisted:true, rewardBlacklistReason:'关联异常刷单，同步禁止获得邀请好友奖励',
-    riskHits:[ { rule:'抖音联盟违规订单超标', window:'近 30 天', metric:'3 单（阈值 1 单）', score:50, mode:'累计风险分' }, { rule:'近 7 天退款维权占比偏高', window:'近 7 天', metric:'75.0%（阈值 30%）', score:25, mode:'累计风险分' } ] }
+    riskHits:[ { rule:'抖音联盟违规订单超标', window:'近 30 天', metric:'3 单（阈值 1 单）', score:50, mode:'累计风险分' }, { rule:'近 7 天退款维权占比偏高', window:'近 7 天', metric:'75.0%（阈值 30%）', score:25, mode:'累计风险分' } ] },
+  { id:'U10511', name:'晴天爱买买', phone:'13600136511', inviteCode:'DY5511', inviterId:'U10021', userType:'好友用户', alipay:'136****6511 · *晴', balance:32.40, reviewing:0, owed:0, pending:19.60, withdrawn:180.00, selfRebate:198.20, friendRebate:24.80, friendCount:2, orders:6, queries:125, withdrawCount:3, lastQuery:'2026-12-17 15:18:22', lastOrder:'2026-12-17 15:20:08', lastReviewer:'系统自动', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-11-18', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'', riskHits:[] },
+  { id:'U10512', name:'奶茶不加糖', phone:'15100151512', inviteCode:'DY5512', inviterId:'U10255', userType:'好友用户', alipay:'151****1512 · *琳', balance:15.80, reviewing:0, owed:0, pending:9.50, withdrawn:90.00, selfRebate:105.30, friendRebate:11.20, friendCount:1, orders:4, queries:88, withdrawCount:2, lastQuery:'2026-12-17 14:40:10', lastOrder:'2026-12-17 14:46:30', lastReviewer:'系统自动', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-11-24', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'', riskHits:[] },
+  { id:'U10513', name:'数码极客老陈', phone:'18900189513', inviteCode:'DY5513', inviterId:null, userType:'直接用户', alipay:'189****9513 · *陈', balance:86.20, reviewing:0, owed:0, pending:42.00, withdrawn:460.00, selfRebate:588.20, friendRebate:64.50, friendCount:5, orders:15, queries:310, withdrawCount:5, lastQuery:'2026-12-17 13:55:10', lastOrder:'2026-12-17 14:02:19', lastReviewer:'运营小王', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-10-20', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'', riskHits:[] },
+  { id:'U10514', name:'橘子汽水', phone:'15800158514', inviteCode:'DY5514', inviterId:'U10021', userType:'好友用户', alipay:'158****8514 · *橘', balance:9.60, reviewing:0, owed:0, pending:7.40, withdrawn:40.00, selfRebate:57.00, friendRebate:0, friendCount:0, orders:2, queries:54, withdrawCount:1, lastQuery:'2026-12-17 12:30:00', lastOrder:'2026-12-17 12:35:40', lastReviewer:'系统自动', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-12-03', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'', riskHits:[] },
+  { id:'U10515', name:'居家好物控', phone:'13500135515', inviteCode:'DY5515', inviterId:'U10255', userType:'好友用户', alipay:'135****5515 · *雯', balance:54.30, reviewing:0, owed:0, pending:21.50, withdrawn:240.00, selfRebate:294.30, friendRebate:38.90, friendCount:4, orders:11, queries:204, withdrawCount:4, lastQuery:'2026-12-17 16:08:11', lastOrder:'2026-12-17 16:12:45', lastReviewer:'运营小王', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-10-29', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'', riskHits:[] }
 ];
 
 const getUser = id => users.find(u => u.id === id) || null;
@@ -343,6 +659,14 @@ const orders = [
   { id:'DY2026121700377', parent:'DY2026121700370', uid:'U10409', plat:'抖音', source:'抖音团长高佣', title:'可复美胶原棒次抛精华 30 支 抖音专享', pay:359.00, commission:68.00, rebate:0, parentRebate:0, lossComm:68.00, status:'已失效', invalidType:'违规订单', invalidReason:'违规扣罚：联盟判定异常刷单违规', riskLevel:'高风险', date:'2026-12-17', created:'2026-12-17 12:05', received:'—', settle:'—', days:30, linked:true, claimed:false, ratioRule:'铂金等级 · 佣金≥¥30（自身55%/好友12%）', manualLogs:[] },
   { id:'DY2026121700401', parent:'DY2026121700400', uid:'U10021', plat:'抖音', source:'抖音常规计划', title:'无香型洗衣凝珠 60 颗 家庭装 深层洁净', pay:59.90, commission:6.00, rebate:4.20, parentRebate:0, status:'已结算', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 09:00', received:'2026-12-17 15:10', settle:'2026-12-17 15:10', days:0, linked:true, claimed:false, ratioRule:'用户分组（VIP 团长组 · 70%/0%，直接用户）', manualLogs:[] },
   { id:'DY2026121700488', parent:'DY2026121700480', uid:null, plat:'抖音', source:'抖音常规计划', title:'安踏氢跑鞋 3 代 男款 抖音旗舰店', pay:299.00, commission:42.00, rebate:null, parentRebate:null, status:'已付款', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 15:46', received:'—', settle:'—', days:null, linked:false, claimed:false, ratioRule:'—', manualLogs:[] },
+  { id:'DY2026121700512', parent:'DY2026121700510', uid:'U10511', plat:'抖音', source:'抖音团长高佣', title:'润百颜玻尿酸次抛精华 30 支 补水保湿', pay:199.00, commission:34.00, rebate:23.80, parentRebate:3.40, status:'已收货', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 15:20', received:'2026-12-17 16:05', settle:'预计 2027-01-06 16:05', days:20, linked:true, claimed:false, ratioRule:'钻石会员 · 佣金≥¥30（自身70%/好友10%）', manualLogs:[] },
+  { id:'DY2026121700536', parent:'DY2026121700530', uid:'U10512', plat:'抖音', source:'抖音常规计划', title:'维达超韧抽纸 3 层 24 包 整箱家用', pay:49.90, commission:7.50, rebate:6.00, parentRebate:0.75, status:'已结算', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 14:46', received:'2026-12-17 15:50', settle:'2026-12-17 15:50', days:0, linked:true, claimed:false, ratioRule:'钻石会员 · 佣金≤¥10（自身80%/好友10%）', manualLogs:[] },
+  { id:'DY2026121700561', parent:'DY2026121700560', uid:'U10513', plat:'抖音', source:'抖音团长高佣', title:'小米米家高速吹风机 H501 负离子速干', pay:249.00, commission:30.00, rebate:21.00, parentRebate:0, status:'已收货', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 14:02', received:'2026-12-17 15:35', settle:'预计 2027-01-06 15:35', days:20, linked:true, claimed:false, ratioRule:'钻石会员 · 佣金≤¥30（自身70%/直接用户）', manualLogs:[] },
+  { id:'DY2026121700589', parent:'DY2026121700580', uid:'U10514', plat:'抖音', source:'抖音常规计划', title:'良品铺子手剥松子 250g 罐装 年货零食', pay:68.00, commission:12.00, rebate:11.46, parentRebate:1.20, status:'已付款', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 12:35', received:'—', settle:'收货后 7 天', days:7, linked:true, claimed:false, ratioRule:'铂金会员 · 佣金≤¥20（自身95.6%/好友10%）', manualLogs:[] },
+  { id:'DY2026121700604', parent:'DY2026121700600', uid:'U10515', plat:'抖音', source:'抖音团长高佣', title:'苏泊尔远红外电饭煲 4L 球釜内胆', pay:369.00, commission:44.00, rebate:30.80, parentRebate:4.40, status:'已收货', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 16:12', received:'2026-12-17 16:28', settle:'预计 2027-01-06 16:28', days:20, linked:true, claimed:false, ratioRule:'钻石会员 · 佣金≥¥30（自身70%/好友10%）', manualLogs:[] },
+  { id:'DY2026121700628', parent:'DY2026121700620', uid:'U10021', plat:'抖音', source:'抖音团长高佣', title:'欧莱雅紫熨斗眼霜 30ml 淡纹抗皱礼盒', pay:279.00, commission:48.00, rebate:33.60, parentRebate:0, status:'已付款', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 16:19', received:'—', settle:'收货后 20 天', days:20, linked:true, claimed:false, ratioRule:'用户分组（VIP 团长组 · 70%/0%，直接用户）', manualLogs:[] },
+  { id:'DY2026121700655', parent:'DY2026121700650', uid:'U10087', plat:'抖音', source:'抖音常规计划', title:'蕉内 501 热皮保暖内衣套装 男女同款', pay:169.00, commission:25.00, rebate:17.50, parentRebate:2.50, status:'已收货', invalidType:'', invalidReason:'', riskLevel:'中风险', date:'2026-12-17', created:'2026-12-17 16:24', received:'2026-12-17 16:36', settle:'预计 2027-01-01 16:36', days:15, linked:true, claimed:false, ratioRule:'钻石会员 · 佣金≤¥30（自身70%/好友10%）', manualLogs:[] },
+  { id:'DY2026121700690', parent:'DY2026121700690', uid:'U10255', plat:'抖音', source:'抖音团长高佣', title:'蓝月亮深层洁净洗衣液 12 斤家庭囤货装', pay:79.90, commission:11.00, rebate:8.25, parentRebate:0, status:'已结算', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 08:12', received:'2026-12-17 14:40', settle:'2026-12-17 14:40', days:7, linked:true, claimed:false, ratioRule:'指定用户（75%/10%，直接用户无上级）', manualLogs:[] },
   { id:'DY2026121500912', parent:'DY2026121500910', uid:'U10255', plat:'抖音', source:'抖音团长高佣', title:'挂耳式降噪蓝牙耳机 运动防汗升级款', pay:129.00, commission:26.00, rebate:19.50, parentRebate:0, status:'已结算', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-15', created:'2026-12-15 19:22', received:'2026-12-16 11:00', settle:'2026-12-16 11:00', days:0, linked:true, claimed:false, ratioRule:'指定用户（75%/10%，直接用户无上级）', manualLogs:[] },
   { id:'DY2026121400661', parent:'DY2026121400660', uid:'U10132', plat:'抖音', source:'抖音团长高佣', title:'雅诗兰黛小棕瓶眼霜 15ml 官方旗舰店', pay:420.00, commission:52.00, rebate:0, parentRebate:0, lossComm:52.00, status:'已失效', invalidType:'退款维权', invalidReason:'售后维权：已结算后买家维权，已触发双层扣回', riskLevel:'高风险', date:'2026-12-14', created:'2026-12-14 21:10', received:'2026-12-15 10:00', settle:'—', days:15, linked:true, claimed:false, ratioRule:'指定商品（60%/12%）', manualLogs:[] }
 ];
@@ -353,19 +677,30 @@ const withdrawals = [
   { id:'W20261217003', uid:'U10342', amount:200.00, fee:0, reward:5.00, rewardStatus:'待发放', mode:'风控人工', stage:'待审核', time:'12-17 10:05', reviewer:'—', note:'中风险（健康分 55）强制人工审核' },
   { id:'W20261217004', uid:'U10021', amount:50.00, fee:0, reward:0, rewardStatus:'无', mode:'自动', stage:'已通过', time:'12-17 09:58', reviewer:'系统自动' },
   { id:'W20261216005', uid:'U10255', amount:120.00, fee:0, reward:2.00, rewardStatus:'已到账', mode:'人工', stage:'已通过', time:'12-16 16:40', reviewer:'运营小王' },
-  { id:'W20261215006', uid:'U10132', amount:100.00, fee:0, reward:2.00, rewardStatus:'未发放', mode:'人工', stage:'未通过', failType:'驳回', time:'12-15 10:20', reviewer:'财务小李', note:'驳回理由：关联订单存在售后维权与联盟违规，暂驳回核查' }
+  { id:'W20261215006', uid:'U10132', amount:100.00, fee:0, reward:2.00, rewardStatus:'未发放', mode:'人工', stage:'未通过', failType:'驳回', time:'12-15 10:20', reviewer:'财务小李', note:'驳回理由：关联订单存在售后维权与联盟违规，暂驳回核查' },
+  { id:'W20261215007', uid:'U10511', amount:60.00, fee:0, reward:0, rewardStatus:'无', mode:'自动', stage:'已通过', time:'12-15 19:12', reviewer:'系统自动' },
+  { id:'W20261214008', uid:'U10513', amount:200.00, fee:0, reward:5.00, rewardStatus:'已到账', mode:'人工', stage:'已通过', time:'12-14 15:40', reviewer:'运营小王' },
+  { id:'W20261214009', uid:'U10515', amount:100.00, fee:0, reward:2.00, rewardStatus:'已到账', mode:'人工', stage:'已通过', time:'12-14 11:08', reviewer:'运营小王' },
+  { id:'W20261213010', uid:'U10512', amount:45.00, fee:0, reward:0, rewardStatus:'无', mode:'自动', stage:'已通过', time:'12-13 20:25', reviewer:'系统自动' },
+  { id:'W20261212011', uid:'U10514', amount:40.00, fee:0, reward:0, rewardStatus:'无', mode:'自动', stage:'已通过', time:'12-12 17:30', reviewer:'系统自动' },
+  { id:'W20261211012', uid:'U10409', amount:100.00, fee:0, reward:2.00, rewardStatus:'未发放', mode:'风控人工', stage:'未通过', failType:'驳回', time:'12-11 16:05', reviewer:'财务小李', note:'驳回理由：命中联盟违规与高频秒退，已列入权限黑名单' }
 ];
 
 const ledger = [
+  { time:'12-17 15:50', uid:'U10512', type:'返利到账', bal:6.00, owed:0, plat:'抖音', ref:'DY2026121700536', title:'维达超韧抽纸 3 层 24 包 整箱家用' },
+  { time:'12-17 15:50', uid:'U10255', type:'好友返利到账', bal:0.75, owed:0, plat:'抖音', ref:'DY2026121700536', title:'好友 奶茶不加糖 · 维达抽纸 24 包' },
   { time:'12-17 15:10', uid:'U10021', type:'返利到账', bal:4.20, owed:0, plat:'抖音', ref:'DY2026121700401', title:'无香型洗衣凝珠 60 颗 家庭装' },
+  { time:'12-17 14:40', uid:'U10255', type:'返利到账', bal:8.25, owed:0, plat:'抖音', ref:'DY2026121700690', title:'蓝月亮深层洁净洗衣液 12 斤装' },
   { time:'12-17 14:15', uid:'U10132', type:'提现申请', bal:-80.00, owed:0, ref:'' },
   { time:'12-17 11:21', uid:'U10087', type:'提现申请', bal:-150.00, owed:0, ref:'' },
+  { time:'12-17 10:05', uid:'U10342', type:'提现申请', bal:-200.00, owed:0, ref:'' },
   { time:'12-17 09:58', uid:'U10021', type:'提现申请', bal:-50.00, owed:0, ref:'' },
   { time:'12-17 09:58', uid:'U10021', type:'提现成功', bal:0, owed:0, ref:'' },
   { time:'12-16 19:15', uid:'U10021', type:'好友返利到账', bal:6.40, owed:0, plat:'抖音', ref:'DY2026121000031', title:'好友 阿杰 · 挂耳式蓝牙耳机' },
   { time:'12-16 16:42', uid:'U10255', type:'提现奖励', bal:2.00, owed:0, ref:'' },
   { time:'12-15 18:20', uid:'U10132', type:'自动扣回', bal:-2.00, owed:6.00, plat:'抖音', ref:'DY2026121400661', title:'雅诗兰黛小棕瓶眼霜 15ml（维权）' },
-  { time:'12-15 18:20', uid:'U10021', type:'好友返利扣回', bal:-1.80, owed:0, plat:'抖音', ref:'DY2026121400661', title:'好友 直播间常客 维权同步扣回' }
+  { time:'12-15 18:20', uid:'U10021', type:'好友返利扣回', bal:-1.80, owed:0, plat:'抖音', ref:'DY2026121400661', title:'好友 直播间常客 维权同步扣回' },
+  { time:'12-14 15:42', uid:'U10513', type:'提现奖励', bal:5.00, owed:0, ref:'' }
 ];
 
 const clawbacks = [
@@ -551,8 +886,16 @@ const configLogs = [
 ];
 
 /* ========== 状态管理 ========== */
+const LIST_PAGES = new Set(['orders', 'users', 'withdraw', 'ledger']);
 const S = {
   page:'dashboard', f:{}, overlay:null, subOverlay:null, toast:null,
+  filtersOpen:{ orders:true, users:true, withdraw:true, ledger:true },
+  pg:{
+    orders:{ page:1, size:10 },
+    users:{ page:1, size:10 },
+    withdraw:{ page:1, size:10 },
+    ledger:{ page:1, size:10 }
+  },
   rSub:'matrix', sSub:'items', activeTplId:1, activeLevelIdx:0, copiedBands:null,
   draft:null, cfgErr:'',
   udUid:null, udTab:'orders', udOrderStatus:'全部', udPenaltyOnly:false, udLedgerType:'全部',
@@ -575,6 +918,24 @@ const riskPill = r => ({ '低风险':'good', '中风险':'warn', '高风险':'ba
 const rewardPill = r => ({ '待发放':'', '已到账':'good', '未发放':'', '无':'' }[r] || '');
 const pill = (t, k = '') => `<span class="pill ${k}">${t}</span>`;
 const sel = (key, opts, v, label) => `<label>${label} <select data-f="${key}">${opts.map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
+const fSel = (key, opts, v, label) => `<label class="f-item"><span>${label}</span><select data-f="${key}">${opts.map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
+const stripTags = s => String(s ?? '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+
+const NAV_ICONS = {
+  dashboard: '<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  overview: '<svg class="icon" viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>',
+  uservalue: '<svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a3.5 3.5 0 0 1 0 6.75"/></svg>',
+  orders: '<svg class="icon" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
+  users: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>',
+  withdraw: '<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1" fill="currentColor" stroke="none"/></svg>',
+  ledger: '<svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
+  'cfg-levels': '<svg class="icon" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5M3 17.5 12 22l9-4.5"/></svg>',
+  'cfg-special': '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>',
+  'cfg-risk': '<svg class="icon" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.7 7.5 9.8 4.3-1.1 7.5-5.2 7.5-9.8V6L12 3z"/><path d="M12 8.5v4M12 15.8h.01"/></svg>',
+  'cfg-withdraw': '<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12M3 12h18M7.5 8a2.5 2.5 0 1 1 4.5-1.5V8M16.5 8a2.5 2.5 0 1 0-4.5-1.5V8"/></svg>',
+  'cfg-templates': '<svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  'cfg-logs': '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'
+};
 
 function counts() {
   return {
@@ -588,12 +949,47 @@ function toast(msg) {
   S.toast = msg; renderOverlay();
   clearTimeout(toast.t); toast.t = setTimeout(() => { S.toast = null; renderOverlay(); }, 2400);
 }
+function paginate(list, key) {
+  const st = S.pg[key] || (S.pg[key] = { page:1, size:10 });
+  const size = Math.max(1, Number(st.size) || 10);
+  const total = list.length;
+  const totalPages = Math.max(1, Math.ceil(total / size));
+  const cur = Math.min(Math.max(1, Number(st.page) || 1), totalPages);
+  st.page = cur;
+  const start = (cur - 1) * size;
+  return { items: list.slice(start, start + size), total, cur, totalPages, size };
+}
+function renderPager(pg, key, unit = '条') {
+  const nums = [];
+  for (let i = 1; i <= pg.totalPages; i++) {
+    nums.push(`<button type="button" class="${i === pg.cur ? 'current' : ''}" data-act="pg-go" data-k="${key}" data-p="${i}" aria-current="${i === pg.cur ? 'page' : 'false'}">${i}</button>`);
+  }
+  return `<div class="admin-pager">
+    <span class="pager-count">共 ${pg.total} ${unit}</span>
+    <div class="pager-ctrl">
+      <span class="page-total">第 ${pg.cur} / ${pg.totalPages} 页</span>
+      <button type="button" data-act="pg-go" data-k="${key}" data-p="${pg.cur - 1}" ${pg.cur <= 1 ? 'disabled' : ''} aria-label="上一页">‹</button>
+      ${nums.join('')}
+      <button type="button" data-act="pg-go" data-k="${key}" data-p="${pg.cur + 1}" ${pg.cur >= pg.totalPages ? 'disabled' : ''} aria-label="下一页">›</button>
+      <label class="pager-size">
+        <select data-pg-size="${key}" aria-label="每页条数">
+          ${[5, 10, 20, 50].map(n => `<option value="${n}" ${n === pg.size ? 'selected' : ''}>${n}</option>`).join('')}
+        </select>
+        <span>${unit}/页</span>
+      </label>
+    </div>
+  </div>`;
+}
+function resetPage(key) {
+  if (S.pg[key]) S.pg[key].page = 1;
+}
 function table(heads, rows, emptyText = '暂无数据', stickyLast = false) {
   const numCols = new Set();
   rows.forEach(r => r.forEach((c, i) => { if (String(c).includes('class="num')) numCols.add(i); }));
+  const labels = heads.map(h => esc(stripTags(h)));
   const lastIdx = heads.length - 1;
-  return `<div class="table-wrap"><table><thead><tr>${heads.map((h, i) => `<th class="${numCols.has(i) ? 'num' : ''}${stickyLast && i === lastIdx ? ' sticky-act' : ''}">${h}</th>`).join('')}</tr></thead>
-    <tbody>${rows.length ? rows.map(r => `<tr>${r.map((c, i) => `<td class="${numCols.has(i) ? 'num' : ''}${stickyLast && i === lastIdx ? ' sticky-act' : ''}">${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${heads.length}" class="empty">${emptyText}</td></tr>`}</tbody></table></div>`;
+  return `<div class="table-wrap"><table class="admin-table"><thead><tr>${heads.map((h, i) => `<th class="${numCols.has(i) ? 'num' : ''}${stickyLast && i === lastIdx ? ' sticky-act' : ''}">${h}</th>`).join('')}</tr></thead>
+    <tbody>${rows.length ? rows.map(r => `<tr>${r.map((c, i) => `<td data-label="${labels[i]}" class="${numCols.has(i) ? 'num' : ''}${stickyLast && i === lastIdx ? ' sticky-act' : ''}">${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${heads.length}" class="empty">${emptyText}</td></tr>`}</tbody></table></div>`;
 }
 function drawer(title, body, foot = '', cls = '', topBar = '', hideHeadClose = false) {
   return `<div class="mask" data-act="close"></div><aside class="drawer ${cls}"><header><h2>${title}</h2>${hideHeadClose ? '' : '<button class="link" data-act="close">关闭</button>'}</header>${topBar}<div class="body">${body}</div>${foot ? `<footer>${foot}</footer>` : ''}</aside>`;
@@ -658,10 +1054,34 @@ function renderNav() {
   const c = counts();
   const badge = { dashboard: c.review + c.unlinked, withdraw: c.review };
   const dirty = S.draft && JSON.stringify(S.draft) !== JSON.stringify(config);
-  $nav.innerHTML = NAV.filter(n => !n.key || !HIDDEN_PAGES.has(n.key)).map(n => n.group
-    ? `<div class="group">${n.group}</div>`
-    : `<a href="#${n.key}" class="${n.sub ? 'sub' : ''} ${S.page === n.key ? 'active' : ''}"><span>${n.label}</span>${badge[n.key] ? `<span class="badge">${badge[n.key]}</span>` : (dirty && n.key.startsWith('cfg-') && n.key !== 'cfg-logs' && n.key !== 'cfg-sim' ? '<span class="dirty-dot" title="参数配置有未保存草稿"></span>' : '')}</a>`
-  ).join('');
+  const visible = NAV.filter(n => !n.key || !HIDDEN_PAGES.has(n.key));
+  let curGroup = '';
+  let activeGroup = '';
+  let activeLabel = '工作台';
+  $nav.innerHTML = visible.map(n => {
+    if (n.group) {
+      curGroup = n.group;
+      return `<div class="group-sep" aria-hidden="true"></div><div class="group">${n.group}</div>`;
+    }
+    const isAct = S.page === n.key;
+    if (isAct) { activeGroup = curGroup; activeLabel = n.label; }
+    const ico = NAV_ICONS[n.key] || NAV_ICONS.dashboard;
+    return `<a href="#${n.key}" title="${esc(n.label)}" aria-current="${isAct ? 'page' : 'false'}" class="${isAct ? 'active' : ''}">${ico}<span class="nav-txt">${n.label}</span>${badge[n.key] ? `<span class="badge">${badge[n.key]}</span>` : (dirty && n.key.startsWith('cfg-') && n.key !== 'cfg-logs' && n.key !== 'cfg-sim' ? '<span class="dirty-dot" title="参数配置有未保存草稿"></span>' : '')}</a>`;
+  }).join('');
+  const $cg = document.getElementById('crumbGroup');
+  const $cs = document.getElementById('crumbSep');
+  const $pc = document.getElementById('pageCrumb');
+  if ($cg && $cs && $pc) {
+    if (activeGroup) {
+      $cg.textContent = activeGroup;
+      $cg.hidden = false;
+      $cs.hidden = false;
+    } else {
+      $cg.hidden = true;
+      $cs.hidden = true;
+    }
+    $pc.textContent = activeLabel;
+  }
 }
 
 /* ========== 页面 ========== */
@@ -716,7 +1136,7 @@ pages.overview = () => {
   const max = Math.max(...series, 1);
   return `
   <div class="head"><div><h1>数据概况（纯抖音）</h1><p>有效预估佣金已剔除失效单；退款维权佣金与违规佣金独立核算损耗；净收益扣减下单人返利与上级好友返利。</p></div>
-    <div class="filters" style="margin:0">${['今天','7','30'].map(k => `<button class="${r === k ? 'primary' : ''}" data-act="range" data-v="${k}">${k === '今天' ? '今天' : `近 ${k} 天`}</button>`).join('')}</div></div>
+    <div class="rangebar">${['今天','7','30'].map(k => `<button class="${r === k ? 'primary' : ''}" data-act="range" data-v="${k}">${k === '今天' ? '今天' : `近 ${k} 天`}</button>`).join('')}</div></div>
   <div class="grid g4">
     <div class="card kpi"><div class="label">GMV（实付款）</div><div class="num">${yuan(allG)}</div><div class="hint">有效订单 ${allO} 笔 · 下单率 ${pct(allO, allQ)}</div></div>
     <div class="card kpi"><div class="label">查询次数</div><div class="num">${allQ}</div><div class="hint">查券成功率 ${pct(allOk, allQ)}</div></div>
@@ -755,10 +1175,10 @@ pages.overview = () => {
     </div>
     <div class="card"><b>佣金结构与损耗占比</b>
       <div class="split">
-        <span style="width:${Math.round(allSelf / grossC * 100)}%;background:#2455a4"></span>
+        <span style="width:${Math.round(allSelf / grossC * 100)}%;background:#1765e8"></span>
         <span style="width:${Math.round(allFrd / grossC * 100)}%;background:#e08e26"></span>
-        <span style="width:${Math.round(estNet / grossC * 100)}%;background:#1f6b43"></span>
-        <span style="width:${Math.max(2, Math.round(allLoss / grossC * 100))}%;background:#c24b3d"></span>
+        <span style="width:${Math.round(estNet / grossC * 100)}%;background:#138569"></span>
+        <span style="width:${Math.max(2, Math.round(allLoss / grossC * 100))}%;background:#d23c42"></span>
       </div>
       <div class="legend"><span>■ 自身返利 ${pct(allSelf, grossC)}</span><span>■ 上级好友 ${pct(allFrd, grossC)}</span><span>■ 平台留存 ${pct(estNet, grossC)}</span><span class="minus">■ 维权/违规 ${pct(allLoss, grossC)}</span></div>
       <dl class="kv" style="margin-top:14px;margin-bottom:0">
@@ -786,7 +1206,7 @@ pages.uservalue = () => {
   const frdShare = Math.round(d.friend.comm / totComm * 100);
   return `
   <div class="head"><div><h1>用户价值（直接用户 vs 好友用户）</h1><p>全面对比自然注册的「直接用户」与通过小程序邀请卡片注册的「好友用户」拉新、活跃、转化与净收益产出。</p></div>
-    <div class="filters" style="margin:0">${['今天','7','30'].map(k => `<button class="${r === k ? 'primary' : ''}" data-act="frange" data-v="${k}">${k === '今天' ? '今天' : `近 ${k} 天`}</button>`).join('')}</div></div>
+    <div class="rangebar">${['今天','7','30'].map(k => `<button class="${r === k ? 'primary' : ''}" data-act="frange" data-v="${k}">${k === '今天' ? '今天' : `近 ${k} 天`}</button>`).join('')}</div></div>
   <div class="grid g4" style="margin-bottom:14px">
     <div class="card kpi"><div class="label">直接用户 · 预估净收益</div><div class="num plus">${yuan(dirNet)}</div><div class="hint">新增 ${d.direct.newUsers} 人（累计 ${d.direct.totalUsers}） · 活跃 ${d.direct.active} 人</div></div>
     <div class="card kpi"><div class="label">好友用户 · 预估净收益</div><div class="num plus">${yuan(frdNet)}</div><div class="hint">新增 ${d.friend.newUsers} 人（累计 ${d.friend.totalUsers}） · 活跃 ${d.friend.active} 人</div></div>
@@ -800,7 +1220,7 @@ pages.uservalue = () => {
   ])}
   <div class="card" style="margin-top:12px">
     <b>佣金贡献结构对比（直接用户 vs 好友用户）</b>
-    <div class="split"><span style="width:${100 - frdShare}%;background:#2455a4"></span><span style="width:${frdShare}%;background:#e08e26"></span></div>
+    <div class="split"><span style="width:${100 - frdShare}%;background:#1765e8"></span><span style="width:${frdShare}%;background:#e08e26"></span></div>
     <div class="legend"><span>■ 直接用户 ${100 - frdShare}%（预估佣金 ${yuan(d.direct.comm)} · 净收益 ${yuan(dirNet)}）</span><span>■ 好友用户 ${frdShare}%（预估佣金 ${yuan(d.friend.comm)} · 净收益 ${yuan(frdNet)}）</span></div>
   </div>`;
 };
@@ -822,28 +1242,39 @@ pages.orders = () => {
   const totalPay = list.reduce((s, o) => s + o.pay, 0);
   const totalComm = list.filter(o => o.status !== '已失效').reduce((s, o) => s + o.commission, 0);
   const totalPlatNet = list.filter(o => o.status !== '已失效' && o.linked).reduce((s, o) => s + (o.commission - (o.rebate || 0) - (o.parentRebate || 0)), 0);
+  const fOpen = S.filtersOpen.orders !== false;
+  const pg = paginate(list, 'orders');
   return `
   <div class="head">
     <div><h1>订单明细（默认当天）</h1><p>支持筛选维权与违规已失效订单；已收货单支持设置等待时间或立即结算（同步结上下级），已付款单仅允许预设等待时间。</p></div>
-    <div style="display:flex;gap:6px">
+    <div class="rangebar">
       <button class="${from === TODAY && to === TODAY ? 'primary' : ''}" data-act="odate" data-v="today">仅看今天</button>
       <button class="${!from && !to ? 'primary' : ''}" data-act="odate" data-v="all">查看全部日期</button>
     </div>
   </div>
-  <div class="filters">
-    <input type="search" placeholder="订单号 / 商品名 / 用户 / 手机号" value="${esc(S.f.q || '')}" data-f="q" style="width:240px">
-    <label>下单日期 <input type="date" value="${esc(from)}" data-f="from"> 至 <input type="date" value="${esc(to)}" data-f="to"></label>
-    ${sel('status', ['全部','已付款','已收货','已结算','已失效'], st, '状态')}
-    ${sel('inv', ['全部','退款维权','违规订单'], inv, '失效专项')}
-    ${sel('risk', ['全部','低风险','中风险','高风险'], rk, '风险等级')}
-    ${sel('link', ['全部','已归属','未归属'], lk, '归属')}
-    <button data-act="reset-orders">重置为今天</button>
-  </div>
-  <div class="notice info" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
-    <span>当前筛选共 <b>${list.length}</b> 笔订单 · 实付合计 <b>${yuan(totalPay)}</b> · 有效佣金 <b>${yuan(totalComm)}</b> · 平台预估收益 <b>${yuan(totalPlatNet)}</b></span>
-    <span>提示：点击「失效专项」可一键筛选 <b>退款维权</b> 或 <b>违规订单</b></span>
-  </div>
-  ${table(['订单号','商品','用户 / 风险等级','状态 / 失效原因','返利拆解（实付/佣金/返利/上级/平台）','时间（下单/收货/结算）','操作'], list.map(o => {
+  <section class="filter-panel" ${fOpen ? '' : 'hidden'}>
+    <div class="filter-grid">
+      <label class="f-item wide"><span>关键词搜索</span><input type="search" placeholder="订单号 / 商品名 / 用户 / 手机号" value="${esc(S.f.q || '')}" data-f="q"></label>
+      <div class="f-item wide"><span>下单日期</span><div class="f-date-pair"><input type="date" value="${esc(from)}" data-f="from"><span>至</span><input type="date" value="${esc(to)}" data-f="to"></div></div>
+      ${fSel('status', ['全部','已付款','已收货','已结算','已失效'], st, '订单状态')}
+      ${fSel('inv', ['全部','退款维权','违规订单'], inv, '失效专项')}
+      ${fSel('risk', ['全部','低风险','中风险','高风险'], rk, '风险等级')}
+      ${fSel('link', ['全部','已归属','未归属'], lk, '归属状态')}
+      <div class="f-actions"><button data-act="reset-orders">重置为今天</button></div>
+    </div>
+  </section>
+  <section class="list-panel">
+    <div class="list-tabline">
+      <div class="list-tabline-left">
+        <span class="list-title">抖音订单列表</span>
+        <span style="font-size:12.5px;color:#4e5d74">实付 <b style="color:var(--ink)">${yuan(totalPay)}</b> · 有效佣金 <b style="color:var(--ink)">${yuan(totalComm)}</b> · 平台预估收益 <b class="plus">${yuan(totalPlatNet)}</b></span>
+      </div>
+      <div class="list-tabline-right">
+        <span>共 ${list.length} 笔</span>
+        <button type="button" class="filter-toggle" aria-expanded="${fOpen}" data-act="toggle-filter" data-v="orders">${fOpen ? '收起筛选' : '展开筛选'}</button>
+      </div>
+    </div>
+    ${table(['订单号','商品','用户 / 风险等级','状态 / 失效原因','返利拆解（实付/佣金/返利/上级/平台）','时间（下单/收货/结算）','操作'], pg.items.map(o => {
     const u = getUser(o.uid);
     const shortT = t => (t || '—').replace(/^202[67]-/, '').replace(/^预计 202[67]-/, '预计 ');
     const platNet = o.status === '已失效' ? 0 : (o.linked ? +(o.commission - (o.rebate || 0) - (o.parentRebate || 0)).toFixed(2) : o.commission);
@@ -855,7 +1286,7 @@ pages.orders = () => {
       <div><span>佣金 </span><b>${yuan(o.commission)}</b></div>
       <div><span>返利 </span><b>${o.rebate == null ? '—' : yuan(o.rebate)}</b></div>
       <div><span>上级 </span><b>${o.parentRebate == null ? '—' : yuan(o.parentRebate)}</b></div>
-      <div style="grid-column:span 2"><span>平台收益 </span><b class="${platNet > 0 ? 'plus' : ''}">${yuan(platNet)}</b></div>
+      <div style="grid-column:span 2"><span>平台收益 </span><b class="${platNet > 0 ? 'plus' : platNet < 0 ? 'minus' : ''}">${yuan(platNet)}</b></div>
     </div>`;
     const timeCell = `<div class="time-stack"><div><span>下单</span>${shortT(o.created)}</div><div><span>收货</span>${shortT(o.received)}</div><div><span>结算</span>${shortT(o.settle)}</div></div>`;
     const canSettle = o.linked && (o.status === '已收货' || o.status === '已付款');
@@ -868,7 +1299,9 @@ pages.orders = () => {
       userCell, statusCell, moneyCell, timeCell,
       `<button class="link" data-act="order" data-id="${o.id}">详情</button>${canSettle ? `<button class="link" data-act="open-settle" data-id="${o.id}">结算</button>` : ''}`
     ];
-  }), '当前筛选条件下没有抖音订单', true)}`;
+  }), '当前筛选条件下没有抖音订单', true)}
+    ${renderPager(pg, 'orders', '笔')}
+  </section>`;
 };
 
 /* 2.4 用户管理（100% 保留原有全字段 + 增量新字段 + 清爽紧凑结构化排版） */
@@ -884,17 +1317,29 @@ pages.users = () => {
     const hitBl = bl === '全部' || (bl === '正常' && !u.blacklisted && !u.rewardBlacklisted) || (bl === '权限黑名单' && u.blacklisted) || (bl === '奖励黑名单' && u.rewardBlacklisted);
     return hitQ && hitFt && (ut === '全部' || u.userType === ut) && (rk === '全部' || h.level === rk) && hitBl;
   });
+  const fOpen = S.filtersOpen.users !== false;
+  const pg = paginate(list, 'users');
   return `
-  <div class="head"><div><h1>用户管理</h1><p>核查用户完整账户资产、健康分与双黑名单（权限黑名单=全部拉黑；奖励黑名单=无法获得邀请好友奖励）；点击任意用户或邀请人右侧推出统一详情抽屉。</p></div></div>
-  <div class="filters">
-    <input type="search" placeholder="邀请码 / 手机号 / 用户 ID / 昵称 / 邀请人" value="${esc(S.f.uq || '')}" data-f="uq" style="width:265px">
-    ${sel('ufilter', ['全部','有欠款','有提现在审','未绑支付宝'], ft, '账户状态')}
-    ${sel('utype', ['全部','直接用户','好友用户'], ut, '用户类型')}
-    ${sel('urisk', ['全部','低风险','中风险','高风险'], rk, '风控等级')}
-    ${sel('ubl', ['全部','正常','权限黑名单','奖励黑名单'], bl, '黑名单')}
-    <span style="color:var(--sub)">共 ${list.length} 人</span>
-  </div>
-  ${table(['用户 / 联系方式','邀请人 / 类型 / 分组','支付宝','账户资金（可提/审中/待结/欠款）','累计提现 / 订单 / 好友','累计返利（个人 / 好友）','健康分 / 双黑名单','操作'], list.map(u => {
+  <div class="head"><div><h1>用户管理</h1><p>核查用户完整账户资产、健康分与双黑名单（权限黑名单=不能查券、不能提现、邀请好友无邀请奖励且无好友返利；奖励黑名单=无法获得邀请好友奖励与好友返利）；点击任意用户或邀请人右侧推出统一详情抽屉。</p></div></div>
+  <section class="filter-panel" ${fOpen ? '' : 'hidden'}>
+    <div class="filter-grid">
+      <label class="f-item wide"><span>关键词搜索</span><input type="search" placeholder="邀请码 / 手机号 / 用户 ID / 昵称 / 邀请人" value="${esc(S.f.uq || '')}" data-f="uq"></label>
+      ${fSel('ufilter', ['全部','有欠款','有提现在审','未绑支付宝'], ft, '账户状态')}
+      ${fSel('utype', ['全部','直接用户','好友用户'], ut, '用户类型')}
+      ${fSel('urisk', ['全部','低风险','中风险','高风险'], rk, '风控等级')}
+      ${fSel('ubl', ['全部','正常','权限黑名单','奖励黑名单'], bl, '黑名单')}
+      <div class="f-actions"><button data-act="reset-users">重置</button></div>
+    </div>
+  </section>
+  <section class="list-panel">
+    <div class="list-tabline">
+      <div class="list-tabline-left"><span class="list-title">用户列表</span></div>
+      <div class="list-tabline-right">
+        <span>共 ${list.length} 人</span>
+        <button type="button" class="filter-toggle" aria-expanded="${fOpen}" data-act="toggle-filter" data-v="users">${fOpen ? '收起筛选' : '展开筛选'}</button>
+      </div>
+    </div>
+    ${table(['用户 / 联系方式','邀请人 / 类型 / 分组','支付宝','账户资金（可提/审中/待结/欠款）','累计提现 / 订单 / 好友','累计返利（个人 / 好友）','健康分 / 双黑名单','操作'], pg.items.map(u => {
     const h = calcUserHealth(u);
     const inv = u.inviterId ? getUser(u.inviterId) : null;
     const totalReb = +(u.selfRebate + u.friendRebate).toFixed(2);
@@ -917,24 +1362,49 @@ pages.users = () => {
         + `<div class="bl-row-mini"><span class="bl-dot ${u.rewardBlacklisted ? 'warn' : 'ok'}"></span>${u.rewardBlacklisted ? pill('奖励黑名单', 'warn') : '<span style="color:var(--sub)">奖励正常</span>'}<button class="link ${u.rewardBlacklisted ? '' : 'danger'}" style="font-size:11px;padding:0 2px" data-act="toggle-bl" data-btype="reward" data-id="${u.id}">${u.rewardBlacklisted ? '移出' : '拉黑'}</button></div>`,
       `<button class="link" data-act="user" data-id="${u.id}">详情</button>`
     ];
-  }), '没有符合条件的用户', true)}`;
+  }), '没有符合条件的用户', true)}
+    ${renderPager(pg, 'users', '人')}
+  </section>`;
 };
 
 /* 3. 财务中心：提现审核与打款（右侧仅 1 个按钮：待审核→审核，已审核→详情；弹窗最上方置顶审核信息与操作按钮） */
 pages.withdraw = () => {
   const tabs = ['全部','待审核','已通过','未通过'];
-  const tab = S.f.tab || '全部', q = (S.f.wq || '').trim();
+  const tab = S.f.tab || '全部', q = (S.f.wq || '').trim(), wr = S.f.wrisk || '全部', wm = S.f.wmode || '全部';
   const cnt = t => withdrawals.filter(w => t === '全部' || w.stage === t).length;
-  const list = withdrawals.filter(w => (tab === '全部' || w.stage === tab) && (!q || w.id.includes(q) || w.uid.includes(q) || uname(w.uid).includes(q)));
+  const list = withdrawals.filter(w => {
+    const u = getUser(w.uid) || { riskHits:[] };
+    const h = calcUserHealth(u);
+    return (tab === '全部' || w.stage === tab)
+      && (wr === '全部' || h.level === wr)
+      && (wm === '全部' || w.mode === wm)
+      && (!q || w.id.includes(q) || w.uid.includes(q) || uname(w.uid).includes(q));
+  });
+  const fOpen = S.filtersOpen.withdraw !== false;
+  const pg = paginate(list, 'withdraw');
   return `
   <div class="head"><div><h1>提现审核与打款</h1><p>待审核单点击右侧「审核」、已通过/未通过单点击「详情」，均从右侧推出统一用户信息抽屉并在顶部直接展示本次审核提现信息与操作按钮。</p></div></div>
-  <div class="tabs">${tabs.map(t => `<button class="${tab === t ? 'on' : ''}" data-act="tab" data-v="${t}">${t}<span class="c">${cnt(t)}</span></button>`).join('')}</div>
-  <div class="filters"><input type="search" placeholder="申请单号 / 用户" value="${esc(q)}" data-f="wq"></div>
-  ${table(['申请单号','用户','账号健康分','提现 / 到账','满额奖励','审核方式','状态','申请时间','操作'], list.map(w => {
+  <section class="filter-panel" ${fOpen ? '' : 'hidden'}>
+    <div class="filter-grid">
+      <label class="f-item wide"><span>申请单号 / 用户</span><input type="search" placeholder="输入申请单号、用户昵称或 ID" value="${esc(q)}" data-f="wq"></label>
+      ${fSel('wrisk', ['全部','低风险','中风险','高风险'], wr, '风险等级')}
+      ${fSel('wmode', ['全部','风控人工','人工','自动'], wm, '审核方式')}
+      <div class="f-actions"><button data-act="reset-withdraw">重置</button></div>
+    </div>
+  </section>
+  <section class="list-panel">
+    <div class="list-tabline">
+      <div class="tabs">${tabs.map(t => `<button class="${tab === t ? 'on' : ''}" data-act="tab" data-v="${t}">${t}<span class="c">${cnt(t)}</span></button>`).join('')}</div>
+      <div class="list-tabline-right">
+        <span>共 ${list.length} 条</span>
+        <button type="button" class="filter-toggle" aria-expanded="${fOpen}" data-act="toggle-filter" data-v="withdraw">${fOpen ? '收起筛选' : '展开筛选'}</button>
+      </div>
+    </div>
+    ${table(['申请单号','用户','账号健康分','提现 / 到账','满额奖励','审核方式','状态','申请时间','操作'], pg.items.map(w => {
     const u = getUser(w.uid) || { riskHits:[] };
     const h = calcUserHealth(u);
     const actBtn = w.stage === '待审核'
-      ? `<button class="link" style="font-weight:700" data-act="wd-audit" data-mode="audit" data-id="${w.id}">审核</button>`
+      ? `<button class="link" style="font-weight:600" data-act="wd-audit" data-mode="audit" data-id="${w.id}">审核</button>`
       : `<button class="link" data-act="wd-audit" data-mode="detail" data-id="${w.id}">详情</button>`;
     return [
       w.id, `<button class="user-link-btn" data-act="wd-audit" data-mode="${w.stage === '待审核' ? 'audit' : 'detail'}" data-id="${w.id}">${esc(uname(w.uid))}</button><small>${w.uid}${u.blacklisted ? ' · 权限黑名单' : ''}${u.rewardBlacklisted ? ' · 奖励黑名单' : ''}</small>`,
@@ -945,22 +1415,42 @@ pages.withdraw = () => {
       pill(w.stage, stagePill(w.stage)) + (w.note ? `<small style="white-space:normal;max-width:165px">${esc(w.note)}</small>` : ''),
       w.time, actBtn
     ];
-  }), '这个分类下没有提现记录', true)}`;
+  }), '这个分类下没有提现记录', true)}
+    ${renderPager(pg, 'withdraw', '条')}
+  </section>`;
 };
 
 pages.ledger = () => {
   const types = ['全部','返利到账','好友返利到账','提现申请','提现成功','失败退回','提现奖励','自动扣回','好友返利扣回'];
   const t = S.f.lt || '全部', q = (S.f.lq || '').trim();
   const list = ledger.filter(l => (t === '全部' || l.type === t) && (!q || l.uid.includes(q) || (l.ref || '').includes(q) || (l.title || '').includes(q) || uname(l.uid).includes(q)));
+  const fOpen = S.filtersOpen.ledger !== false;
+  const pg = paginate(list, 'ledger');
   return `
   <div class="head"><div><h1>资金流水</h1><p>全量资金流水只增不改；明确区分「返利到账 / 好友返利到账」与「自动扣回 / 好友返利扣回」。</p></div></div>
-  <div class="filters"><input type="search" placeholder="用户 / 订单号 / 商品名" value="${esc(q)}" data-f="lq">${sel('lt', types, t, '类型')}<span style="color:var(--sub)">共 ${list.length} 条</span></div>
-  ${table(['时间','用户','类型','余额变化','欠款变化','关联抖音订单'], list.map(l => [
+  <section class="filter-panel" ${fOpen ? '' : 'hidden'}>
+    <div class="filter-grid">
+      <label class="f-item wide"><span>关键词搜索</span><input type="search" placeholder="用户 / 订单号 / 商品名" value="${esc(q)}" data-f="lq"></label>
+      ${fSel('lt', types, t, '流水类型')}
+      <div class="f-actions"><button data-act="reset-ledger">重置</button></div>
+    </div>
+  </section>
+  <section class="list-panel">
+    <div class="list-tabline">
+      <div class="list-tabline-left"><span class="list-title">资金流水明细</span></div>
+      <div class="list-tabline-right">
+        <span>共 ${list.length} 条</span>
+        <button type="button" class="filter-toggle" aria-expanded="${fOpen}" data-act="toggle-filter" data-v="ledger">${fOpen ? '收起筛选' : '展开筛选'}</button>
+      </div>
+    </div>
+    ${table(['时间','用户','类型','余额变化','欠款变化','关联抖音订单'], pg.items.map(l => [
     l.time, `<button class="user-link-btn" data-act="user" data-id="${l.uid}">${esc(uname(l.uid))}</button><small>${l.uid}</small>`,
     l.type.includes('好友') ? pill(l.type, 'warn') : l.type,
     `<span class="num ${l.bal > 0 ? 'plus' : l.bal < 0 ? 'minus' : ''}">${l.bal ? signed(l.bal) : '¥0.00'}</span>`,
     l.owed ? `<span class="num ${l.owed > 0 ? 'minus' : 'plus'}">${l.owed > 0 ? '+' : '−'}${yuan(Math.abs(l.owed))}</span>` : '—',
-    l.ref ? `<span class="plat">抖音</span>${l.ref}${l.title ? `<small>${esc(l.title)}</small>` : ''}` : '—']), '没有流水')}`;
+    l.ref ? `<span class="plat">抖音</span>${l.ref}${l.title ? `<small>${esc(l.title)}</small>` : ''}` : '—']), '没有流水')}
+    ${renderPager(pg, 'ledger', '条')}
+  </section>`;
 };
 
 pages.clawback = () => {
@@ -1082,7 +1572,7 @@ function renderConfigPage(pageKey) {
           </div>
           <button type="button" class="shot-btn-outline" data-act="addtier">＋ 添加档位</button>
         </div>
-        <table class="tier-table">
+        <div class="table-wrap" style="border:0;border-radius:0"><table class="tier-table">
           <thead><tr><th>最低佣金门槛</th><th>等待天数</th><th style="width:90px;text-align:center">操作</th></tr></thead>
           <tbody>
             ${d.rebate.tiers.map((t, i) => `<tr>
@@ -1091,7 +1581,7 @@ function renderConfigPage(pageKey) {
               <td style="text-align:center"><button type="button" class="link danger" data-act="deltier" data-i="${i}">删除</button></td>
             </tr>`).join('')}
           </tbody>
-        </table>
+        </table></div>
       </div>`;
     body = `<div class="subtabs">${Object.entries(rsubs).map(([k, v]) => `<button type="button" class="${sub === k ? 'on' : ''}" data-act="rsub" data-v="${k}">${v}</button>`).join('')}</div>${inner}`;
   }
@@ -1105,7 +1595,7 @@ function renderConfigPage(pageKey) {
         <span style="color:var(--sub)">指定商品通过抖音口令/链接解析锁定，均配置「自身% + 好友%」双比例。</span>
         <button class="primary" data-act="open-add-item">＋ 添加抖音商品</button>
       </div>
-      <table class="tier-table"><thead><tr><th>抖音商品（已解析锁定）</th><th>自身 %</th><th>好友(上级) %</th><th>平台 %</th><th>有效期</th><th>状态</th><th></th></tr></thead><tbody>
+      <div class="table-wrap"><table class="tier-table"><thead><tr><th>抖音商品（已解析锁定）</th><th>自身 %</th><th>好友(上级) %</th><th>平台 %</th><th>有效期</th><th>状态</th><th></th></tr></thead><tbody>
         ${d.special.items.map((it, i) => {
           const p = 100 - (Number(it.selfRatio)||0) - (Number(it.friendRatio)||0);
           return `<tr><td><span class="plat">抖音</span><b>${esc(it.title)}</b><small>ID: ${esc(it.itemId)}${it.price != null ? ` · 券后 ${yuan(it.price)}` : ''}${it.commission != null ? ` · 佣金 ${yuan(it.commission)}` : ''}</small></td>
@@ -1116,13 +1606,13 @@ function renderConfigPage(pageKey) {
             <td><label class="switch"><input type="checkbox" ${it.enabled?'checked':''} data-c="special.items.${i}.enabled"> ${it.enabled ? pill('生效中','good') : pill('停用','')}</label></td>
             <td><button class="link danger" data-act="delitem" data-i="${i}">删除</button></td></tr>`;
         }).join('')}
-      </tbody></table>`;
+      </tbody></table></div>`;
     if (sub === 'groups') inner = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
         <span style="color:var(--sub)">每人最多只能属于 1 个分组；分组同时配置「自身% + 好友%」双比例。</span>
         <button class="primary" data-act="open-add-group">＋ 新建分组</button>
       </div>
-      <table class="tier-table"><thead><tr><th>分组名称</th><th>成员</th><th>自身 %</th><th>好友(上级) %</th><th>平台 %</th><th>状态</th><th>操作</th></tr></thead><tbody>
+      <div class="table-wrap"><table class="tier-table"><thead><tr><th>分组名称</th><th>成员</th><th>自身 %</th><th>好友(上级) %</th><th>平台 %</th><th>状态</th><th>操作</th></tr></thead><tbody>
         ${d.special.groups.map((g, i) => {
           const p = 100 - (Number(g.selfRatio)||0) - (Number(g.friendRatio)||0);
           return `<tr><td><b>${esc(g.name)}</b><small>${esc(g.desc)}</small></td>
@@ -1133,13 +1623,13 @@ function renderConfigPage(pageKey) {
             <td><label class="switch"><input type="checkbox" ${g.enabled?'checked':''} data-c="special.groups.${i}.enabled"> ${g.enabled ? pill('生效中','good') : pill('停用','')}</label></td>
             <td><button class="link" data-act="edit-group-members" data-i="${i}">管理成员</button><button class="link danger" data-act="delgroup" data-i="${i}">删除</button></td></tr>`;
         }).join('')}
-      </tbody></table>`;
+      </tbody></table></div>`;
     if (sub === 'users') inner = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
         <span style="color:var(--sub)">最高优先级；针对特定用户单独配置「自身% + 好友%」。</span>
         <button class="primary" data-act="open-add-user">＋ 添加指定用户</button>
       </div>
-      <table class="tier-table"><thead><tr><th>用户（已锁定）</th><th>备注</th><th>自身 %</th><th>好友(上级) %</th><th>平台 %</th><th>状态</th><th></th></tr></thead><tbody>
+      <div class="table-wrap"><table class="tier-table"><thead><tr><th>用户（已锁定）</th><th>备注</th><th>自身 %</th><th>好友(上级) %</th><th>平台 %</th><th>状态</th><th></th></tr></thead><tbody>
         ${d.special.users.map((su, i) => {
           const p = 100 - (Number(su.selfRatio)||0) - (Number(su.friendRatio)||0);
           return `<tr><td><button class="user-link-btn" data-act="user" data-id="${su.uid}">${esc(uname(su.uid))}</button><small>${su.uid}</small></td>
@@ -1150,7 +1640,7 @@ function renderConfigPage(pageKey) {
             <td><label class="switch"><input type="checkbox" ${su.enabled?'checked':''} data-c="special.users.${i}.enabled"> ${su.enabled ? pill('生效中','good') : pill('停用','')}</label></td>
             <td><button class="link danger" data-act="deluser" data-i="${i}">删除</button></td></tr>`;
         }).join('')}
-      </tbody></table>`;
+      </tbody></table></div>`;
     body = `<div class="notice info">命中优先级：<b>指定用户 ＞ 用户分组 ＞ 指定商品 ＞ 用户等级佣金矩阵</b>（命中即停）。</div>
       <div class="subtabs">${Object.entries(ssubs).map(([k, v]) => `<button type="button" class="${sub === k ? 'on' : ''}" data-act="ssub" data-v="${k}">${v}</button>`).join('')}</div>${inner}`;
   }
@@ -1208,7 +1698,7 @@ function renderConfigPage(pageKey) {
       <div class="section-title" style="margin:0">二、风险动作与计分规则配置</div>
       <button type="button" class="primary" data-act="add-risk-rule">＋ 新增风控规则</button>
     </div>
-    <table class="tier-table"><thead><tr><th>风险动作</th><th>统计时间窗</th><th>最小样本基数 <span class="tip-badge" title="统计窗口内订单/事件总数达到此门槛才启用该条规则，避免新用户 1 单退货就 100% 退单率被误杀">?</span></th><th>触发阈值</th><th>风险分值</th><th>处理方式</th><th>状态</th><th></th></tr></thead><tbody>
+    <div class="table-wrap"><table class="tier-table"><thead><tr><th>风险动作</th><th>统计时间窗</th><th>最小样本基数 <span class="tip-badge" title="统计窗口内订单/事件总数达到此门槛才启用该条规则，避免新用户 1 单退货就 100% 退单率被误杀">?</span></th><th>触发阈值</th><th>风险分值</th><th>处理方式</th><th>状态</th><th></th></tr></thead><tbody>
       ${rk.rules.map((r, i) => `<tr>
         <td><input type="text" value="${esc(r.action)}" data-c="risk.rules.${i}.action" style="width:185px"></td>
         <td><select data-c="risk.rules.${i}.window">${['近 7 天','近 30 天','累计'].map(w => `<option ${r.window===w?'selected':''}>${w}</option>`).join('')}</select></td>
@@ -1219,7 +1709,7 @@ function renderConfigPage(pageKey) {
         <td><label class="switch"><input type="checkbox" ${r.enabled?'checked':''} data-c="risk.rules.${i}.enabled"> ${r.enabled ? pill('启用','good') : pill('停用','')}</label></td>
         <td><button class="link danger" data-act="del-risk-rule" data-i="${i}">删除</button></td>
       </tr>`).join('')}
-    </tbody></table>
+    </tbody></table></div>
     <div class="parse-box" style="margin-top:12px;margin-bottom:0;font-size:12px;color:var(--sub)">
       <b style="color:var(--ink)">什么是「最小样本基数」？</b>防新客误伤的起评门槛 -- 例如「近 7 天退款维权占比 ≥ 30%」若基数设为 <b>3</b>，则仅对近 7 天总订单 ≥ 3 单的用户生效；新用户总共只下 1 单刚好退货（占比 100%）会跳过不扣分。按次数触发的规则（如违规 ≥ 1 单）基数设 1 即立即生效。
     </div>`;
@@ -1257,7 +1747,7 @@ function renderConfigPage(pageKey) {
               <button type="button" class="link danger" data-act="del-rwd-type" data-ti="${ti}">删除类型</button>
             </div>
           </div>
-          <table class="tier-table">
+          <div class="table-wrap" style="border:0;border-radius:0"><table class="tier-table">
             <thead><tr><th style="width:76px;text-align:center">档位</th><th>提现金额（元）</th><th style="width:36px"></th><th>奖励金额（元）</th><th style="width:82px;text-align:center">操作</th></tr></thead>
             <tbody>
               ${rt.tiers.map((t, i) => `<tr>
@@ -1268,7 +1758,7 @@ function renderConfigPage(pageKey) {
                 <td style="text-align:center">${rt.tiers.length > 1 ? `<button type="button" class="link danger" data-act="del-rwd-tier" data-ti="${ti}" data-i="${i}">删除</button>` : '<span style="color:var(--sub);font-size:11.5px">保留 1 档</span>'}</td>
               </tr>`).join('')}
             </tbody>
-          </table>
+          </table></div>
         </div>`).join('')}
     </div>
 
@@ -1384,7 +1874,7 @@ function unifiedUserDrawer(u) {
           <div><span>佣金 </span><b>${yuan(o.commission)}</b></div>
           <div><span>返利 </span><b>${o.rebate == null ? '—' : yuan(o.rebate)}</b></div>
           <div><span>上级 </span><b>${o.parentRebate == null ? '—' : yuan(o.parentRebate)}</b></div>
-          <div style="grid-column:span 2"><span>平台收益 </span><b class="${platNet > 0 ? 'plus' : ''}">${yuan(platNet)}</b></div>
+          <div style="grid-column:span 2"><span>平台收益 </span><b class="${platNet > 0 ? 'plus' : platNet < 0 ? 'minus' : ''}">${yuan(platNet)}</b></div>
         </div>`;
         const timeCell = `<div class="time-stack"><div><span>下单</span>${shortT(o.created)}</div><div><span>收货</span>${shortT(o.received)}</div><div><span>结算</span>${shortT(o.settle)}</div></div>`;
         const canSettle = o.linked && (o.status === '已收货' || o.status === '已付款');
@@ -1497,7 +1987,7 @@ function unifiedUserDrawer(u) {
       </div>
     </div>
 
-    ${u.blacklisted ? `<div class="notice bad" style="margin-bottom:10px"><b>权限黑名单生效中（全部拉黑）</b>：${esc(u.blacklistReason || '人工加入权限黑名单，禁查券/认领/邀请/提现，新单不产生返利')}</div>` : ''}
+    ${u.blacklisted ? `<div class="notice bad" style="margin-bottom:10px"><b>权限黑名单生效中（不能查券 / 不能提现 / 无邀请奖励与好友返利）</b>：${esc(u.blacklistReason || '人工加入权限黑名单，不能查券、不能提现，邀请好友无邀请奖励与好友返利')}</div>` : ''}
     ${u.rewardBlacklisted ? `<div class="notice" style="margin-bottom:10px"><b>奖励黑名单生效中（禁获邀请好友奖励）</b>：${esc(u.rewardBlacklistReason || '人工加入奖励黑名单，无法获得好友下单提成与拉新奖励，本人查券提现不受影响')}</div>` : ''}
 
     <div class="section-title" style="margin-top:0">账户资金与返利概况</div>
@@ -1521,7 +2011,7 @@ function unifiedUserDrawer(u) {
         <div class="od-row"><span class="ok">邀请人</span><span class="ov">${inv ? `<button class="user-link-btn" data-act="ud-jump-user" data-id="${inv.id}">${esc(inv.name)}（${inv.id}）</button>` : '<span style="color:var(--sub)">无（直接用户）</span>'}</span></div>
         <div class="od-row"><span class="ok">所属分组</span><span class="ov">${grpObj ? pill(grpObj.name, 'info') : '<span style="color:var(--sub)">未分组</span>'}</span></div>
         <div class="od-row"><span class="ok">用户等级</span><span class="ov"><span class="lvl-badge-chip">${esc(lvName)}</span> <small style="color:var(--sub);margin-left:4px">累计 ${u.orders} 单</small></span></div>
-        <div class="od-row"><span class="ok">权限黑名单</span><span class="ov">${u.blacklisted ? pill('是 · 全部拉黑', 'dark') : '<span style="color:var(--good);font-weight:600">● 否</span>'}</span></div>
+        <div class="od-row"><span class="ok">权限黑名单</span><span class="ov">${u.blacklisted ? pill('是 · 禁查券/提现/无好友奖返', 'dark') : '<span style="color:var(--good);font-weight:600">● 否</span>'}</span></div>
         <div class="od-row"><span class="ok">奖励黑名单</span><span class="ov">${u.rewardBlacklisted ? pill('是 · 禁获好友奖励', 'warn') : '<span style="color:var(--good);font-weight:600">● 否</span>'}</span></div>
       </div>
 
@@ -1563,7 +2053,24 @@ function orderDrawer(o) {
   const st2 = o.received && o.received !== '—' ? 'done' : (o.status === '已失效' ? 'bad' : '');
   const st3 = o.status === '已结算' ? 'done' : (o.status === '已失效' ? 'bad' : (o.status === '已收货' ? 'active' : ''));
 
-  const foot = `${canSettle ? `<button class="primary" data-act="open-settle-sub" data-id="${o.id}">结算控制（等待期 / 立即结算）</button>` : ''}<button data-act="close">关闭</button>`;
+  const topBar = `
+    <div class="drawer-audit-top ${canSettle ? '' : 'done'}">
+      <div class="drawer-audit-row" style="font-size:12.5px">
+        <div>
+          <b>状态：</b>${pill(o.status, orderPill(o.status))}
+          ${o.invalidType ? ` ${pill(o.invalidType, o.invalidType === '违规订单' ? 'bad' : 'warn')}` : ''}
+          · 实付 <b>${yuan(o.pay)}</b>
+          · 佣金 <b>${yuan(o.commission)}</b>
+          · 返利 <b style="color:var(--primary)">${o.rebate == null ? '—' : yuan(o.rebate)}</b>${o.parentRebate ? `（上级 <b class="warn-txt">${yuan(o.parentRebate)}</b>）` : ''}
+          · 等待期 <b>${o.days == null ? '—' : o.days + ' 天'}</b>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;flex-wrap:wrap">
+          ${canSettle ? `<button class="primary" data-act="open-settle-sub" data-id="${o.id}">结算控制（等待期 / 立即结算）</button>` : ''}
+          ${u ? `<button data-act="user-from-order" data-id="${u.id}" data-oid="${o.id}">查看下单用户</button>` : ''}
+          <button data-act="close">关闭</button>
+        </div>
+      </div>
+    </div>`;
 
   return drawer(`抖音订单详情 · ${o.id}`, `
     <div class="od-hero">
@@ -1597,7 +2104,7 @@ function orderDrawer(o) {
     </div>
     ${o.status !== '已失效' ? `
       <div class="split" style="margin:6px 0 4px">
-        <span style="width:${selfPct}%;background:#2455a4"></span>
+        <span style="width:${selfPct}%;background:#1765e8"></span>
         <span style="width:${parentPct}%;background:#e08e26"></span>
         <span style="width:${platPct}%;background:#1f6b43"></span>
       </div>
@@ -1651,7 +2158,7 @@ function orderDrawer(o) {
     </div>
 
     <div class="section-title">手动结算 / 等待期调整日志</div>
-    ${table(['操作时间','执行动作','操作原因'], (o.manualLogs || []).map(m => [m.time, esc(m.action), esc(m.reason)]), '暂无手动调整记录（按默认规则自动流转）')}`, foot, 'wide');
+    ${table(['操作时间','执行动作','操作原因'], (o.manualLogs || []).map(m => [m.time, esc(m.action), esc(m.reason)]), '暂无手动调整记录（按默认规则自动流转）')}`, '', 'wide', topBar, true);
 }
 
 function settleModal(o, asSub = false) {
@@ -2022,7 +2529,12 @@ function validate(d) {
   return '';
 }
 
-function render() { renderNav(); $main.innerHTML = (pages[S.page] || pages.dashboard)(); renderOverlay(); }
+function render() {
+  document.body.dataset.list = LIST_PAGES.has(S.page) ? S.page : '';
+  renderNav();
+  $main.innerHTML = (pages[S.page] || pages.dashboard)();
+  renderOverlay();
+}
 function renderOverlay() {
   $ov.innerHTML = (S.overlay ? S.overlay() : '') + (S.toast ? `<div class="toast">${esc(S.toast)}</div>` : '');
   $subOv.innerHTML = S.subOverlay ? S.subOverlay() : '';
@@ -2034,6 +2546,7 @@ function route() {
   let p = rawP;
   if (p === 'config') p = 'cfg-' + (S.f.ctab || 'levels');
   S.page = (pages[p] && !HIDDEN_PAGES.has(p)) ? p : 'dashboard';
+  if (S.pg[S.page]) S.pg[S.page].page = Number(S.f.page) || 1;
   if (S.f.rsub) S.rSub = S.f.rsub;
   if (S.f.lv != null) S.activeLevelIdx = Number(S.f.lv) || 0;
   if (S.f.ssub) S.sSub = S.f.ssub;
@@ -2067,7 +2580,7 @@ window.addEventListener('hashchange', route);
 document.addEventListener('input', e => {
   const f = e.target.dataset.f, c = e.target.dataset.c, simk = e.target.dataset.sim;
   const aik = e.target.dataset.ai, agk = e.target.dataset.ag, gmk = e.target.dataset.gm, auk = e.target.dataset.au;
-  if (f && e.target.type === 'search') { S.f[f] = e.target.value; const pos = e.target.selectionStart; render(); const el = $main.querySelector(`[data-f="${f}"]`); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
+  if (f && e.target.type === 'search') { S.f[f] = e.target.value; resetPage(S.page); const pos = e.target.selectionStart; render(); const el = $main.querySelector(`[data-f="${f}"]`); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
   if (e.target.id === 'ai-raw') { S.addItem.raw = e.target.value; S.addItem.err = ''; if (S.addItem.parsed) { S.addItem.parsed = null; const pos = e.target.selectionStart; renderOverlay(); const el = document.getElementById('ai-raw'); if (el) { el.focus(); el.setSelectionRange(pos, pos); } } }
   if (aik) {
     S.addItem[aik] = e.target.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value;
@@ -2117,8 +2630,14 @@ document.addEventListener('input', e => {
 });
 
 document.addEventListener('change', e => {
-  const f = e.target.dataset.f, c = e.target.dataset.c;
-  if (f && (e.target.tagName === 'SELECT' || e.target.type === 'date')) { S.f[f] = e.target.value; render(); }
+  const f = e.target.dataset.f, c = e.target.dataset.c, pgKey = e.target.dataset.pgSize;
+  if (pgKey) {
+    if (S.pg[pgKey]) { S.pg[pgKey].size = Number(e.target.value) || 10; S.pg[pgKey].page = 1; }
+    render();
+    const tw = $main.querySelector('.list-panel > .table-wrap'); if (tw) tw.scrollTop = 0;
+    return;
+  }
+  if (f && (e.target.tagName === 'SELECT' || e.target.type === 'date')) { S.f[f] = e.target.value; resetPage(S.page); render(); }
   if (c && (e.target.type === 'checkbox' || e.target.tagName === 'SELECT' || e.target.type === 'number' || e.target.type === 'date')) render();
   if (e.target.name === 'smode') { const row = document.getElementById('sm-days-row'); if (row) row.style.display = e.target.value === 'now' ? 'none' : 'block'; }
   if (e.target.dataset.act === 'ud-penalty-toggle') { S.udPenaltyOnly = e.target.checked; renderOverlay(); }
@@ -2137,9 +2656,20 @@ document.addEventListener('click', e => {
   if (a === 'range') { S.f.range = el.dataset.v; render(); }
   if (a === 'frange') { S.f.frange = el.dataset.v; render(); }
   if (a === 'chart') { S.f.chart = el.dataset.v; render(); }
-  if (a === 'tab') { S.f.tab = el.dataset.v; render(); }
-  if (a === 'odate') { S.f.from = el.dataset.v === 'today' ? TODAY : ''; S.f.to = el.dataset.v === 'today' ? TODAY : ''; render(); }
-  if (a === 'reset-orders') { S.f = { from:TODAY, to:TODAY }; render(); }
+  if (a === 'tab') { S.f.tab = el.dataset.v; resetPage(S.page); render(); }
+  if (a === 'odate') { S.f.from = el.dataset.v === 'today' ? TODAY : ''; S.f.to = el.dataset.v === 'today' ? TODAY : ''; resetPage('orders'); render(); }
+  if (a === 'reset-orders') { S.f = { from:TODAY, to:TODAY }; resetPage('orders'); render(); }
+  if (a === 'reset-users') { S.f = {}; resetPage('users'); render(); }
+  if (a === 'reset-withdraw') { S.f = { tab: S.f.tab || '全部' }; resetPage('withdraw'); render(); }
+  if (a === 'reset-ledger') { S.f = {}; resetPage('ledger'); render(); }
+  if (a === 'pg-go') {
+    const k = el.dataset.k, p = Number(el.dataset.p);
+    if (S.pg[k] && p >= 1) {
+      S.pg[k].page = p; render();
+      const tw = $main.querySelector('.list-panel > .table-wrap'); if (tw) tw.scrollTop = 0;
+    }
+  }
+  if (a === 'toggle-filter') { const k = el.dataset.v; S.filtersOpen[k] = S.filtersOpen[k] === false; render(); }
   if (a === 'order') { S.subOverlay = null; S.udWdId = null; S.overlay = () => orderDrawer(orders.find(x => x.id === id)); renderOverlay(); }
   if (a === 'open-settle') { S.overlay = () => settleModal(orders.find(x => x.id === id), false); renderOverlay(); }
   if (a === 'open-settle-sub') { S.subOverlay = () => settleModal(orders.find(x => x.id === id), true); renderOverlay(); }
@@ -2213,8 +2743,8 @@ document.addEventListener('click', e => {
         ? '移出奖励黑名单后，恢复该用户获得好友下单提成返利与邀请拉新奖励资格。'
         : '加入<b>奖励黑名单</b>：该用户将<b>无法获得邀请好友奖励</b>（好友下单不再给其发放提成返利与拉新现金）；不影响本人正常查券、自购返利与提现。')
       : (curVal
-        ? '移出权限黑名单后，恢复该用户查券、认领、邀请与提现全部权限。'
-        : '加入<b>权限黑名单（全部拉黑）</b>：禁查券/认领/邀请/提现，新单不产生自身及上级返利（其已有好友正常拿自身返利，但不再给该黑名单上级分佣）。');
+        ? '移出权限黑名单后，恢复该用户查券、提现及邀请好友奖励与好友返利资格。'
+        : '加入<b>权限黑名单</b>：该用户<b>不能查券、不能提现，且邀请好友没有邀请奖励也没有好友返利</b>（其已有好友本人下单仍正常拿自身返利，不再给该黑名单上级分佣）。');
     const content = `<p>${desc}</p>
        <label>操作原因（必填留痕）<textarea id="bl-reason" placeholder="填写核查依据或解除原因"></textarea></label><div class="err" id="bl-err"></div>`;
     const foot = `<button data-act="${closeAct}">取消</button><button class="primary ${curVal ? '' : 'danger'}" data-act="do-toggle-bl" data-btype="${btype}" data-id="${u.id}" data-sub="${inDrawer ? '1' : ''}">确认${curVal ? '移出' : '加入'}${label}</button>`;
@@ -2443,6 +2973,14 @@ document.addEventListener('keydown', e => {
     else if (S.overlay) { S.overlay = null; S.udHistory = []; S.udBackOrderId = null; S.udWdId = null; renderOverlay(); }
   }
 });
+
+const $navToggle = document.getElementById('nav-toggle');
+if ($navToggle) {
+  $navToggle.addEventListener('click', () => {
+    const compact = document.body.classList.toggle('compact-nav');
+    $navToggle.setAttribute('aria-expanded', String(!compact));
+  });
+}
 
 route();
 </script>
