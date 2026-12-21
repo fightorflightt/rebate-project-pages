@@ -301,7 +301,7 @@ subpkg-rebate/
 | `t_blacklist_log` | 记录权限黑名单与奖励黑名单每次加黑 / 移出（`user_id`, `bl_type`, `action`, `reason`, `operator_name`, `created_at`）。 |
 | `t_config_version` | 版本化配置表（`version PRIMARY KEY`, `levels_json`, `guard_json`, `wait_tiers_json`, `risk_json`, `withdraw_json`, `reward_json`, `templates_json`, `reply_meta_json`, `changed_part`, `change_summary`, `reason`, `operator_name`, `created_at`）；当前生效配置缓存在 Redis `cfg:active`，保存新版本原子刷新。 |
 | `t_special_rule_item` / `t_special_group` / `t_special_group_member` / `t_special_rule_user` | 定向返利三类实体表；其中 `t_special_group_member` 设 `UNIQUE(user_id)`，迁入新分组时在一个事务内 `DELETE + INSERT` 确保每人最多属 1 组。 |
-| `t_daily_stat_snapshot` | 按日（北京时间）与用户类型（直接/好友）汇总查券数、有效单、GMV、有效佣金、退款维权佣金、违规佣金、双层返利、提现与奖励支出，供工作台、数据概况与用户价值秒级渲染。 |
+| `t_daily_stat_snapshot` | 按日（北京时间）与用户类型（`1=直接用户 / 2=好友用户 / 3=App用户`）汇总查券数、有效单、GMV、有效佣金、退款维权佣金、违规佣金、双层返利、提现与奖励支出，供工作台、数据概况与用户价值秒级渲染。 |
 
 ---
 
@@ -483,7 +483,7 @@ stateDiagram-v2
 |---|---|---|
 | **工作台与报表** | `GET /api/admin/dashboard` | 3 项待办计数（含高危标注）、今日核心指标、最近自动扣回速览 |
 | | `GET /api/admin/stats/overview` | 数据概况（日期区间 + 预估/结算双口径 + 退款维权与违规佣金 + 每日趋势） |
-| | `GET /api/admin/stats/user-value` | 用户价值对比（直接用户 / 好友用户 / 全量合计） |
+| | `GET /api/admin/stats/user-value` | 用户价值对比（`直接用户 / 好友用户 / App用户 / 全量合计`） |
 | **订单明细** | `GET /api/admin/orders` | 订单分页列表（默认当天，支持状态、失效专项、风险等级、归属状态与关键词） |
 | | `GET /api/admin/orders/:subOrderNo` | 订单详情抽屉（三层拆解、锁单规则、时间轴、手动日志） |
 | | `POST /api/admin/orders/:subOrderNo/settle-control` | 结算控制：`mode=WAIT_DAYS`（已付款/已收货均可）或 `mode=SETTLE_NOW`（仅已收货，上下级同步入账）；**必填原因** |
@@ -535,6 +535,6 @@ stateDiagram-v2
 | 阶段 | 核心交付物 | 验收卡点 |
 |---|---|---|
 | **W1：底座与外部联调** | MySQL 14 张核心表建表（含 App 双向打通字段）、芝麻/呆萌统一用户中心查重与回写联调、版本化配置中心、抖音双库查券/订单同步 Demo、支付宝转账沙箱与微信 4 类订阅模板申请 | App 老客查重仲裁与双向回写跑通、抖音双库并发跑通、支付宝转账三态查单跑通 |
-| **W2：核心引擎与小程序端** | 锁单分佣引擎、认领防爆破、上下级同步结算与扣回抵扣事务；小程序 7 个页面 1:1 还原与联调 | 通过 `TEST_CASES.md` 全部用户端 21 条用例 |
+| **W2：核心引擎与小程序端** | 锁单分佣引擎、认领防爆破、上下级同步结算与扣回抵扣事务；小程序 7 个页面 1:1 还原与联调 | 通过 `TEST_CASES.md` 全部用户端 25 条用例 |
 | **W3：管理后台与风控闭环** | 后台 13 页（固定上下与右侧操作栏 + 3 档自适应）、统一右侧用户抽屉、订单顶部操作条、滑动窗健康分与双黑名单 | 通过 `TEST_CASES.md` 全部后台 19 条用例 |
 | **W4：资金红线回归与灰度** | 并发扣回/提现压测、支付宝超时补偿演练、P0 资金 10 条红线全量验收、白名单代理灰度放量 | 10 条 P0 红线 100% 通过，账目日检零误差 |
