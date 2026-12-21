@@ -29,6 +29,25 @@ dialog{width:min(1150px,95vw);max-height:90vh;border:0;border-radius:15px;backgr
 @media(max-width:820px){.wrap,header>div{width:94%}.layout{grid-template-columns:315px 1fr;gap:12px}.group{gap:8px}.desc{margin-left:0}.action{grid-template-columns:39px 1fr 15px}.action span{grid-column:2/3;grid-row:2}.action i{grid-column:3;grid-row:1/3}.tools{gap:6px}.tools button{padding:6px 8px}nav{gap:20px}.tablecard{padding:16px}.row{flex-wrap:wrap}.meta{display:none}.gallery{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){header>div{height:auto;flex-wrap:wrap;gap:6px;padding:10px 0 0}.brand{font-size:16px}nav{order:3;width:100%;justify-content:space-around;height:39px}.intro{padding:17px 0 15px}.intro p{font-size:13px}.layout{display:flex;flex-direction:column;align-items:stretch}.col{display:contents}.config{order:-1;padding:0 14px 14px}.preview{padding:13px}.stage{width:min(300px,94%)}.tabs{margin-bottom:8px}.tabs button{font-size:16px;padding:11px 0}.pills button{padding:5px 10px;font-size:13px}.group{margin-top:9px}.desc{font-size:12px;margin:9px 0 0 64px}.rules{display:block}.rules>div+div{border:0;padding:14px 0 0}.filter select{max-width:46%}.filter span{margin-left:0}.hint{margin-top:12px}footer{flex-wrap:wrap}.mini{padding:14px}.gallery{padding:12px;gap:10px}.action{padding:12px}.dialogbar{padding:12px}.bar{flex-wrap:wrap}}
 @media print{@page{size:A4 landscape;margin:11mm}body{background:white;font-size:10pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}header,.noprint,#demo,#matrix,#qa,dialog,footer{display:none!important}.printonly{display:block}.wrap{width:100%}.intro{padding-top:0}h1{font-size:21px}h2{font-size:16px}td,th{padding:5px 8px;font-size:11px}td small{display:inline;font-size:10px;margin-left:6px}tr,.rules{break-inside:avoid}.pg{break-before:page}.rules{margin:9px 0 12px}.rules p{font-size:11px}.printonly h3{font-size:13px}.printonly p{font-size:11px}.printonly .check{padding:5px}.printonly input{width:13px;height:13px}}
+
+/* 榜单结果沿用红包和普通转链弹窗。 */
+.rankPair{display:flex;align-items:center;justify-content:center;gap:2.4cqw;padding:4.3cqw 3.2cqw 0}
+.rankPair button,.rankPair .copy,.gift .rankPair .copy{flex:1;min-width:0;white-space:nowrap;padding:0;margin:0;border-radius:8cqw;height:10.1cqw;line-height:1.2;font-size:3.85cqw;font-weight:600;background:#fff6f2;color:#d83124;border:1px solid #ff8679}
+.rankPair .order,.rankPair button:last-child{background:linear-gradient(110deg,#ff602d,#fc3135);color:white;border-color:transparent}
+.gift .btm.rankPair{padding:5.5cqw 3.2cqw 3.2cqw}
+.gift .btm.rankPair .copy{color:#fff;background:#d9231f55;border:1px solid #ffdeac}
+.gift .btm.rankPair .order{color:#88270e;background:linear-gradient(100deg,#fff8db,#ffc57b);border:none}
+.rankPair button:active,.backChoice:active{transform:scale(.97)}
+.rankChoice{padding:0 0 4.4cqw}
+.rankChoice h3{font-size:4.4cqw;line-height:1.4;margin:6.3cqw 2cqw 1.7cqw;color:#4d2b23}
+.rankChoice p{color:#76554e;font-size:3.5cqw;line-height:1.65;margin:0 4cqw 1.6cqw}
+.rankChoice .rankPair button{font-size:3.58cqw}
+.pop .backChoice{display:block;margin:2cqw auto 0;padding:.9cqw 4cqw;font-size:3.4cqw;color:#a53923;text-decoration:underline;text-underline-offset:.7cqw}
+.gift .backChoice{color:#fff}
+.rankSummary{display:grid;grid-template-columns:52px 1fr;gap:7px 14px;padding:12px 14px;margin-top:8px;border-radius:9px;background:#f7f8f9;font-size:13px}
+.rankSummary span{color:#656c75}.rankSummary b{font-weight:600}
+.rankTip{color:#a64b24;font-size:3.35cqw;margin:3cqw auto 0}
+@media print{td small{display:block;margin-left:0}td,th{white-space:normal;padding:4px 6px}th{font-size:10px}}
 </style></head><body>
 <header><div><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ef4032"/><path d="M7 10.5Q7 9 9 9H23Q25 9 25 11V22Q25 24 23 24H9Q7 24 7 22Z" fill="white"/><path d="M6 12Q16 21 26 12" fill="none" stroke="#ef4032" stroke-width="2"/><circle cx="16" cy="17" r="3.5" fill="#ffb83e" stroke="#ef4032" stroke-width="1.5"/></svg>芝麻知妈<small>产品说明</small></div>
 <nav aria-label="说明导航"><button data-nav="demo" class="on">场景演示</button><button data-nav="matrix">规则总表</button><button data-nav="qa">验收清单</button></nav>
@@ -59,8 +78,8 @@ function jump(label,k,to){return {label,k,type:'jump',to}}
 function rules(page,side,p,s){
  const tb=p===0,ok=s===0,bc=side===0,kind=ok?2:0;
  if(page===1){
-  const label=bc?'分享赚':'抢';
-  return [bc||tb?popup(label,kind):jump(label,kind,ok?'红包 H5 商品页':'普通 H5 商品页')];
+  if(!bc&&tb)return ok?[popup('去领隐藏券',1),popup('去领红包下单',2)]:[direct(1),direct(0)];
+  return [popup('复制口令 / 链接',kind),jump('立即下单',kind,bc?(ok?'礼金页':'普通商品页'):(ok?'红包 H5 商品页':'普通 H5 商品页'))];
  }
  if(ok)return [tb?popup('去领隐藏券',1):popup('去分享红包',2),(!bc&&tb)?popup('去领红包下单',2):jump('去领红包下单',2,bc?'礼金页':'H5 礼金页')];
  if(!bc&&tb)return [direct(1),direct(0)];
@@ -76,7 +95,22 @@ let cur=all[0],active=-1,mode=0,phase='idle',timer,lastFocus,item=0;
 const locate=(page,side,p,s)=>all.find(c=>c.page===page&&c.side===side&&c.p===p&&c.s===s);
 const formats=a=>a.ms.map(i=>modes[i]).join('、');
 function desc(c,a){return a.type==='jump'?'跳转'+platform[c.p]+a.to:a.type==='direct'?'直接复制普通商品'+formats(a):'弹窗复制'+kinds[a.k]+formats(a)}
-function brief(c){return (c.page?'点「'+c.a[0].label+'」确认创建后，':'')+c.a.map(a=>(c.page?'':'「'+a.label+'」')+desc(c,a)).join('。')+'。'}
+const rankEntry=c=>c.side?'抢':'分享赚';
+const special=c=>c.page===1&&c.side===1&&c.p===0;
+function actionDesc(c,a){
+ if(c.page&&!special(c)&&a.type==='pop')return '复制当前选中的'+kinds[a.k]+'口令或链接';
+ return desc(c,a)
+}
+function rankDetails(c){return c.a.map((a,i)=>(i?'右侧':'左侧')+'「'+a.label+'」'+actionDesc(c,a)).join('。')+'。'}
+function brief(c){return c.page?'点「'+rankEntry(c)+'」确认创建后，'+rankDetails(c):c.a.map(a=>'「'+a.label+'」'+desc(c,a)).join('。')+'。'}
+function rankActions(c){
+ const detail=c.a.map((a,i)=>'<span>'+(i?'右按钮':'左按钮')+'</span><div><b>'+a.label+'</b>　'+actionDesc(c,a)+'</div>').join('');
+ return '<button class="action" data-action="0"><em>榜单</em><b>'+rankEntry(c)+'</b><span>确认创建礼金红包<small>创建后，在同一个弹窗中选择操作</small></span><i>›</i></button><div class="rankSummary">'+detail+'</div>'
+}
+function rankTip(c){
+ if(special(c))return c.s?'左侧复制普通链接，右侧复制普通口令。均直接复制，不跳转。':'隐藏券不带礼金，红包口令和链接带礼金。两个入口均通过复制前往淘宝。';
+ return (c.s?'包失败后两种操作均使用普通商品。':'复制和下单使用同一份礼金。')+'切换口令和链接只改变左按钮，右按钮始终为「立即下单」。'
+}
 function buttons(items,key,v,cl='pills'){return '<div class="'+cl+'">'+items.map(([id,t])=>'<button data-key="'+key+'" data-v="'+id+'" class="'+(id===v?'on':'')+'" aria-pressed="'+(id===v)+'">'+t+'</button>').join('')+'</div>'}
 function group(name,opts,key,v){return '<div class="group"><span>'+name+'</span>'+buttons(opts,key,v)+'</div>'}
 const opts=arr=>arr.map((n,i)=>[i,n]);
@@ -88,7 +122,7 @@ function select(c){
  $('scene').textContent=platform[p]+' · '+(s===0?'有红包':'普通转链');
  $('caseid').textContent=id;
  $('path').innerHTML=[modules[page],roles[side],results[s]].join('　/　');
- $('actions').innerHTML=a.map((x,i)=>'<button class="action" data-action="'+i+'"><em>'+(page?'榜单':a.length===1?'单按钮':i?'右按钮':'左按钮')+'</em><b>'+x.label+'</b><span>'+(page?'<small>确认创建后</small>':'')+desc(c,x)+(x.type==='pop'&&x.ms.length===1?'<small>仅'+formats(x)+'，不显示 Tab</small>':'')+'</span><i>›</i></button>').join('');
+ $('actions').innerHTML=page?rankActions(c):a.map((x,i)=>'<button class="action" data-action="'+i+'"><em>'+(page?'榜单':a.length===1?'单按钮':i?'右按钮':'左按钮')+'</em><b>'+x.label+'</b><span>'+(page?'<small>确认创建后</small>':'')+desc(c,x)+(x.type==='pop'&&x.ms.length===1?'<small>仅'+formats(x)+'，不显示 Tab</small>':'')+'</span><i>›</i></button>').join('');
  let other=locate(page,1-side,p,s);$('compare').textContent='切换至 '+(side?'B':'C')+' 端 →';$('peer').textContent=brief(other);$('compare').onclick=()=>select(other);
  renderScreen();clearLayer();$('scroll').scrollTop=0;
 }
@@ -99,7 +133,7 @@ $('config').onclick=e=>{const b=e.target.closest('[data-key]');if(!b)return;
  select(locate(page,side,p,s))};
 const box=(x,y,w,h)=>'left:'+x/7.5+'%;top:'+y/7.5+'cqw;width:'+w/7.5+'%;height:'+h/7.5+'cqw;';
 function logo(x,y){return '<span aria-hidden="true" class="shop" style="'+box(x-1,y-1,33,33)+'background:'+colors[cur.p]+'">'+short[cur.p]+'</span>'}
-function hot(i,x,y,w,h,cl='',txt='',j=0){return '<button class="hot '+cl+'" style="'+box(x,y,w,h)+'" aria-label="'+(cur.page?'第'+(j+1)+'件商品，':'')+cur.a[i].label+'" data-action="'+i+'" data-item="'+j+'">'+txt+'</button>'}
+function hot(i,x,y,w,h,cl='',txt='',j=0){return '<button class="hot '+cl+'" style="'+box(x,y,w,h)+'" aria-label="'+(cur.page?'第'+(j+1)+'件商品，':'')+(cur.page?rankEntry(cur):cur.a[i].label)+'" data-action="'+i+'" data-item="'+j+'">'+txt+'</button>'}
 function renderScreen(){
  const {page,side,p,s,a}=cur;let num=page?8+side:s===0?0:1;
  let h='<img draggable="false" alt="'+modules[page]+'原稿底图" src="'+pics[num]+'"><button class="hit a" aria-label="礼金红包" data-page="0"></button><button class="hit b" aria-label="热销榜单" data-page="1"></button>';
@@ -112,7 +146,7 @@ function renderScreen(){
  }else if(a.length===1){h+=hot(0,81,634,588,68,'red',a[0].label)}
  else{h+=hot(0,84,635,272,66,'light',a[0].label)+hot(1,394,635,272,66,'red',a[1].label)}
  }
- $('screen').innerHTML=h;$('hint').textContent=page?'点击商品「'+a[0].label+'」，体验确认与分流':'点击商品卡上的按钮，查看复制或跳转效果';
+ $('screen').innerHTML=h;$('hint').textContent=page?'点击商品「'+rankEntry(cur)+'」，确认创建后选择操作':'点击商品卡上的按钮，查看复制或跳转效果';
 }
 function feedback(msg){clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=msg;timer=setTimeout(()=>$('toast').hidden=true,1700)}
 function explain(title,text,note){
@@ -122,7 +156,7 @@ function clearLayer(){
  active=-1;phase='idle';mode=0;item=0;$('scroll').inert=false;$('layer').innerHTML='';$('toast').hidden=true;clearTimeout(timer);$('live').textContent='页面预览';
  qa('.action').forEach(b=>b.classList.remove('sel'));
  const {page,side,p,s,a}=cur;
- if(page)explain('先确认，再分流','点「'+a[0].label+'」打开「确认创建礼金红包」。点「取消」留在榜单，点「创建」才处理结果。',side&&p?'确认后直接跳转'+platform[p]+a[0].to+'，不弹复制框。':s?'包失败只提供普通商品口令和链接，不带红包。':'包成功提供红包口令和链接，不直接打开商品页。');
+ if(page)explain('先确认创建，再选择操作','点「'+rankEntry(cur)+'」后选择「创建」，显示'+(s?'普通商品':'红包')+'结果弹窗。点「取消」保留当前榜单位置。',rankTip(cur));
  else if(!s)explain(p?'分享与下单':'隐藏券与红包分开',p?'左侧复制带红包的内容。右侧直接打开'+platform[p]+a[1].to+'。':'左侧只复制隐藏券，不带礼金。右侧'+(side?'弹窗复制红包口令或链接。':'跳转淘宝礼金页。'),!p&&side?'两个按钮都会弹窗，切换入口时不能沿用另一种内容。':'下单走礼金页，不能落到普通商品页。');
  else explain(s===2?'仅支持普通转链':'包失败后使用普通转链',a.length===1?'只展示一个「复制口令」按钮，不展示「立即下单」。':a[0].type==='direct'?'两个按钮均直接复制，不弹窗、不跳转。':'左侧打开复制弹窗，右侧直接打开'+platform[p]+a[1].to+'。',a[0].type==='pop'?(a[0].ms.length===1?'仅展示'+formats(a[0])+'内容，不显示双 Tab。':'口令与链接共用一个弹窗，内容均不含红包。'):'点击即复制对应内容，不打开中间弹窗。');
 }
@@ -133,9 +167,29 @@ function begin(i,j,el){
  if(cur.page){
   phase='confirm';$('live').textContent='确认创建';$('scroll').inert=true;
   $('layer').innerHTML='<div class="mask"><div class="confirm" role="dialog" aria-label="确认创建礼金红包。请确认是否创建礼金红包，创建成功后将生成带红包的链接或口令。" style="background-image:url('+pics[10]+')"><button style="left:3.73cqw" data-do="cancel" aria-label="取消"></button><button style="right:3.73cqw" data-do="create" aria-label="创建"></button></div></div>';
-  explain('确认创建礼金红包','B 端和 C 端都显示原稿确认框。点「取消」返回当前榜单，点「创建」继续。','当前模拟'+results[cur.s]+'。点「创建」后'+desc(cur,cur.a[0])+'。');
+  explain('确认创建礼金红包','B 端和 C 端都显示原稿确认框。点「取消」返回当前榜单，点「创建」继续。','当前模拟'+results[cur.s]+'。'+rankDetails(cur));
   $('layer').querySelector('button').focus({preventScroll:true});
  }else proceed()
+}
+function rankAmount(){return cur.side?['0.8','1.12','10.2'][item]:'3'}
+function showRankResult(keepMode=false){
+ active=0;
+ if(!keepMode)mode=0;
+ $('toast').hidden=true;
+ $('layer').innerHTML='';
+ if(!special(cur)){showPop();return}
+ phase='choice';$('scroll').inert=true;
+ const ok=cur.s===0,headline=ok?rankAmount()+'元专属红包':'普通商品',buttons=cur.a.map((a,i)=>'<button data-choice="'+i+'">'+a.label+'</button>').join('');
+ $('live').textContent='淘宝 · '+headline;
+ $('layer').innerHTML='<div class="mask"><div class="pop rankChoice" role="dialog" aria-label="'+headline+'"><div class="ribbon">'+headline+'</div><button class="x" data-do="close" aria-label="关闭">×</button><h3>'+(ok?'选择淘宝下单方式':'未能创建红包')+'</h3><p>'+(ok?'隐藏券不含红包。选择「去领红包下单」可复制带红包的口令或链接。':'可直接复制普通商品链接或口令，前往淘宝下单。')+'</p><div class="rankPair">'+buttons+'</div></div></div>';
+ explain('淘宝 C 端 · '+headline,rankDetails(cur),rankTip(cur));
+ $('layer').querySelector('[data-choice]').focus({preventScroll:true})
+}
+function rankChoice(i){
+ if(phase!=='choice'||!special(cur))return;
+ active=i;
+ if(cur.s){mode=cur.a[i].ms[0];copyText();return}
+ $('layer').innerHTML='';mode=0;showPop()
 }
 function proceed(){
  const a=cur.a[active];mode=a.ms?.[0]??0;
@@ -144,9 +198,9 @@ function proceed(){
   phase='direct';$('live').textContent='直接复制'+modes[mode];
   explain('直接复制'+modes[mode],'点击后直接将当前商品的'+modes[mode]+'写入剪贴板，不打开复制弹窗。','示例内容为 '+sample(a,mode));copyText();return;
  }
- phase='jump';$('live').textContent='跳转示意';$('scroll').inert=true;
- $('layer').innerHTML='<div class="mask"><div class="target" role="dialog" aria-label="目标页面示意"><span class="tag accent">模拟跳转</span><b>'+platform[cur.p]+a.to+'</b><p class="sub">'+(a.k?'带礼金':'普通商品 · 无礼金')+'　/　'+(cur.side?'H5':'平台页面')+'</p><button class="copy" data-do="close">返回演示</button></div></div>';
- explain('目标页面','<strong>'+platform[cur.p]+a.to+'</strong>。'+(cur.page?'确认创建后直接跳转。':'点击右侧按钮直接跳转。'),'不弹出复制框。'+(a.k?'目标页带礼金。':'目标页不含礼金。')+'演示仅标出目的地。');
+ phase='jump';$('toast').hidden=true;$('live').textContent='跳转示意';$('scroll').inert=true;
+ $('layer').innerHTML='<div class="mask"><div class="target" role="dialog" aria-label="目标页面示意"><span class="tag accent">模拟跳转</span><b>'+platform[cur.p]+a.to+'</b><p class="sub">'+(a.k?'带礼金':'普通商品 · 无礼金')+'　/　'+(cur.side?'H5':'平台页面')+'</p><button class="copy" data-do="'+(cur.page?'result':'close')+'">'+(cur.page?'返回结果':'返回演示')+'</button></div></div>';
+ explain('目标页面','<strong>'+platform[cur.p]+a.to+'</strong>。'+(cur.page?'点结果弹窗的「立即下单」后跳转。':'点击右侧按钮直接跳转。'),(cur.page?'返回结果可继续复制，无需重新创建。':'不弹出复制框。')+(a.k?'目标页带礼金。':'目标页不含礼金。')+'演示仅标出目的地。');
  $('layer').querySelector('button').focus({preventScroll:true})
 }
 function sample(a,m){
@@ -156,14 +210,15 @@ function sample(a,m){
 function showPop(){
  const a=cur.a[active],g=a.k===2,single=a.ms.length===1;
  const showTransferWarning=g && cur.side===0;
- const title=g?((cur.page?(cur.side?['0.8','1.12','10.2'][item]:'3'):'22.23')+'元专属红包'):a.k?'领取隐藏券':'复制分享';
+ const pair=cur.page&&!special(cur);
+ const title=g?((cur.page?rankAmount():'22.23')+'元专属红包'):a.k?'领取隐藏券':pair?'普通商品':'复制分享';
  const steps=['复制'+modes[mode],mode?'打开链接':'打开'+platform[cur.p]+' App',g?'领取红包下单':a.k?'领取隐藏券':'下单购买'];
  phase='popup';$('scroll').inert=true;$('live').textContent=kinds[a.k]+' · 复制'+modes[mode];$('toast').hidden=true;
  const views=single?'':'<div class="modes" aria-label="复制方式">'+a.ms.map(m=>'<button data-mode="'+m+'" class="'+(m===mode?'on':'')+'" aria-pressed="'+(m===mode)+'">'+modes[m]+'</button>').join('')+'</div>';
  let pop=$('layer').querySelector('.pop');
  const welcome=!pop;
  if(welcome){
- $('layer').innerHTML='<div class="mask"><div class="pop '+(g?'gift':'')+'" role="dialog" aria-label="'+title+'"><div class="ribbon">'+title+'</div><button class="x" data-do="close" aria-label="关闭">×</button>'+views+'<div class="icons" style="background-image:url('+pics[g?4:mode?7:6]+')"></div><div class="steps"></div><textarea readonly class="txt" spellcheck="false"></textarea>'+(showTransferWarning?'<p class="warn">红包口令/链接不支持转链，转换后的新链接没有红包。</p>':'')+'<div class="btm"><button class="copy" data-do="copy"></button></div></div></div>';
+ $('layer').innerHTML='<div class="mask"><div class="pop '+(g?'gift':'')+'" role="dialog" aria-label="'+title+'"><div class="ribbon">'+title+'</div><button class="x" data-do="close" aria-label="关闭">×</button>'+(pair&&!g?'<p class="rankTip">未能创建红包，可复制或直接下单</p>':'')+views+'<div class="icons" style="background-image:url('+pics[g?4:mode?7:6]+')"></div><div class="steps"></div><textarea readonly class="txt" spellcheck="false"></textarea>'+(showTransferWarning?'<p class="warn">红包口令/链接不支持转链，转换后的新链接没有红包。</p>':'')+'<div class="btm'+(pair?' rankPair':'')+'"><button class="copy" data-do="copy"></button>'+(pair?'<button class="order" data-do="buy">立即下单</button>':special(cur)?'<button class="backChoice" data-do="result">返回选择</button>':'')+'</div></div></div>';
  pop=$('layer').querySelector('.pop');
  }
  qa('[data-mode]',pop).forEach(b=>{const sel=+b.dataset.mode===mode;b.classList.toggle('on',sel);b.setAttribute('aria-pressed',sel)});
@@ -171,17 +226,21 @@ function showPop(){
  pop.querySelector('.txt').value=sample(a,mode);pop.querySelector('.txt').setAttribute('aria-label',kinds[a.k]+modes[mode]);
  pop.querySelector('.copy').textContent='复制'+modes[mode];
  if(welcome)(pop.querySelector('.modes .on')||pop.querySelector('.copy')).focus({preventScroll:true});
+ if(pair){
+  explain(title+' · '+modes[mode],'左侧「复制'+modes[mode]+'」只复制文本框中的'+kinds[a.k]+modes[mode]+'，复制后保留弹窗。右侧「立即下单」'+desc(cur,cur.a[1])+'。','使用同一次创建结果，不重复包礼金。'+(showTransferWarning?'红包内容不支持二次转链。':'')+'复制和跳转均为演示。');
+  return
+ }
  explain(title+' · '+modes[mode],single?'平台只支持'+modes[mode]+'。弹窗展示文本框和「复制'+modes[mode]+'」，不显示 Tab。':'口令、链接共用同一弹窗。切换后同步更新操作提示、文本框和复制按钮，重新打开默认选中口令。','只复制文本框当前的'+kinds[a.k]+modes[mode]+'。'+(showTransferWarning?'红包内容不支持二次转链。':g?'':'复制内容不含礼金。')+'口令与链接均为演示数据。')
 }
 async function copyText(){
- const a=cur.a[active],data=sample(a,mode),label=modes[mode],before=cur;
+ const a=cur.a[active],data=sample(a,mode),label=modes[mode],before=cur,initialPhase=phase,initialItem=item;
  let copied=false;
  try{await navigator.clipboard.writeText(data);copied=true}catch{
   const tmp=document.createElement('textarea');tmp.value=data;tmp.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(tmp);tmp.select();try{copied=document.execCommand('copy')}catch{}tmp.remove()
  }
- if(cur!==before||cur.a[active]!==a||label!==modes[mode])return;
+ if(cur!==before||cur.a[active]!==a||label!==modes[mode]||phase!==initialPhase||item!==initialItem)return;
  if(copied)feedback(label+'已复制');
- else{const field=$('layer').querySelector('textarea');if(field){field.focus();field.select()}feedback(field?'请手动复制已选内容':'请手动复制验收区的示例内容')}
+ else{const field=$('layer').querySelector('textarea');if(field){field.focus();field.select()}else if(special(cur)){explain('手动复制'+label,'当前浏览器未能写入剪贴板，请选中下方示例。',data)}feedback(field?'请手动复制已选内容':'请手动复制验收区的示例内容')}
 }
 for(const key of ['screen','actions'])$(key).addEventListener('click',e=>{
  let b=e.target.closest('button');if(!b)return;
@@ -190,7 +249,14 @@ for(const key of ['screen','actions'])$(key).addEventListener('click',e=>{
 });
 $('layer').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.classList.contains('mask')&&phase==='popup')closeLayer();return}
  if(b.dataset.mode!==undefined){mode=+b.dataset.mode;showPop();return}
- if(b.dataset.do==='create')proceed();else if(b.dataset.do==='copy')copyText();else closeLayer()
+ if(b.dataset.choice!==undefined){rankChoice(+b.dataset.choice);return}
+ const op=b.dataset.do;
+ if(op==='create'){if(phase==='confirm')showRankResult();return}
+ if(op==='buy'&&phase==='popup'&&cur.page&&!special(cur)){
+  const kept=mode;active=1;proceed();mode=kept;return
+ }
+ if(op==='result'&&cur.page){showRankResult(!special(cur));return}
+ if(op==='copy')copyText();else closeLayer()
 };
 $('reset').onclick=()=>{clearLayer();$('scroll').scrollTop=0};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open&&phase!=='idle')closeLayer()});
@@ -199,42 +265,44 @@ const checks=[
  ['重新打开','切到链接后关闭，再打开同一双 Tab 弹窗，默认选中口令。'],
  ['单一方式','只有一种方式的「复制分享」仍打开弹窗，只展示该方式，不显示无效 Tab。'],
  ['直接复制','C 端普通转链时，淘宝的两个复制按钮及抖音、快手的单按钮点击即复制。'],
- ['隐藏券与红包','淘宝包成功时，左侧只复制隐藏券。右侧 B 端打开礼金页，C 端复制带红包的内容，不能串用。礼金红包和热销榜单包成功后，红包弹窗底部的转链提示仅 B 端显示，C 端切换口令、链接时均不显示。'],
+ ['隐藏券与红包','礼金红包页淘宝包成功时，左侧只复制隐藏券。右侧 B 端打开礼金页，C 端复制带红包的内容，不能串用。礼金红包和热销榜单包成功后，红包弹窗底部的转链提示仅 B 端显示，C 端切换口令、链接时均不显示。'],
  ['榜单取消','B 端点「分享赚」、C 端点「抢」都先显示「确认创建礼金红包」。点「取消」保留当前列表位置，不创建、不复制、不跳转。'],
- ['榜单确认','点「创建」后，B 端三平台及 C 端淘宝弹窗复制。C 端京东、唯品会直接跳相应 H5 商品页。'],
- ['普通转链','包失败和不支持礼金都不带红包。抖音、快手、拼多多、美团不尝试包礼金，榜单不纳入这四个平台。']
+ ['榜单结果','确认创建后先显示结果弹窗。B 端三平台和 C 端京东、唯品会，左侧复制口令或链接，右侧立即下单。包成功使用红包内容，失败使用普通商品。'],
+ ['普通转链','包失败和不支持礼金都不带红包。抖音、快手、拼多多、美团不尝试包礼金，榜单不纳入这四个平台。'],
+ ['榜单下单','切换到链接后复制，弹窗保持打开。再点「立即下单」，B 端打开平台页面，C 端京东和唯品会打开 H5。返回结果仍为同一商品、同一复制方式，不重复创建。'],
+ ['榜单淘宝 C 端','包成功后，左侧去领隐藏券，右侧去领红包下单。各自支持口令和链接，返回可重选。包失败后，左侧直接复制普通链接，右侧直接复制普通口令。两种结果均不直跳。']
 ];
-const shared='<div class="rules"><div><h3>礼金红包</h3><p>淘宝、京东、唯品会按包礼金结果处理。其余四个平台直接普通转链。淘宝隐藏券不带礼金。</p></div><div><h3>热销榜单</h3><p>B 端点「分享赚」，C 端点「抢」。两端均先弹出「确认创建礼金红包」，取消留在榜单，创建后按结果分流。</p></div><div><h3>复制分享</h3><p>双方式共用一个弹窗，默认口令，切换时更新提示、文本和按钮。单方式不显示 Tab。页面上的「复制口令／复制链接」点击即复制。红包弹窗底部的转链提示仅 B 端显示。</p></div></div>';
-const key='zhimazhima-gift-rank-20261221-qa1';let marked=new Set(),local=true;
-try{marked=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{local=false}
+const shared='<div class="rules"><div><h3>礼金红包</h3><p>淘宝、京东、唯品会按包礼金结果处理。其余四个平台直接普通转链。淘宝隐藏券不带礼金。</p></div><div><h3>热销榜单</h3><p>B 端点「分享赚」，C 端点「抢」。两端均先弹出「确认创建礼金红包」，取消留在榜单。创建后弹窗提供复制和立即下单。淘宝 C 端成功时选择隐藏券或红包，失败时直接复制链接或口令。</p></div><div><h3>复制分享</h3><p>双方式共用一个弹窗，默认口令，切换时更新提示、文本和按钮。单方式不显示 Tab。页面上的「复制口令／复制链接」点击即复制。红包弹窗底部的转链提示仅 B 端显示。</p></div></div>';
+const key='zhimazhima-gift-rank-20261221-qa2';let marked=new Set(),local=true;
+try{const saved=localStorage.getItem(key);marked=new Set(saved?JSON.parse(saved):JSON.parse(localStorage.getItem('zhimazhima-gift-rank-20261221-qa1')||'[]').filter(id=>id.startsWith('G-')||/^T[0-57]$/.test(id)))}catch{local=false}
 const maps=[['page','全部页面',modules],['side','全部身份',roles],['p','全部平台',platform],['s','全部结果',results]];
 function filter(c){return maps.every(([k])=>filterSet[k]===''||+filterSet[k]===c[k])}
 const filterSet={page:'',side:'',p:'',s:''};let view='demo';
 function renderList(){
  const test=view==='qa',el=$(view);
  el.innerHTML='<div class="card tablecard"><div class="row"><h2>'+(test?'逐项验收':'按钮与去向')+'</h2>'+(test?'<div class="checks"><span id="progress"></span><button class="outline" id="clear">清空勾选</button></div>':'<button class="outline" id="csv">导出当前规则 CSV</button>')+'</div>'+
- '<p class="sub" style="margin-top:5px">'+(test?'勾选表示该项已通过。进度按全部 32 个场景和 8 项通用检查计算。<span id="saved"></span>':'礼金红包 20 个场景，热销榜单 12 个场景。点击「演示」查看对应的页面和操作。')+'</p><div class="filter">'+maps.map(([k,title,arr])=>'<select aria-label="'+title+'" data-f="'+k+'"><option value="">'+title+'</option>'+arr.map((label,i)=>'<option value="'+i+'" '+(filterSet[k]===String(i)?'selected':'')+'>'+label+'</option>').join('')+'</select>').join('')+'<button class="link" id="unfilter">重置筛选</button><span class="sub" id="count"></span></div><div class="overflow" id="rows"></div></div>'+
+ '<p class="sub" style="margin-top:5px">'+(test?'勾选表示该项已通过。进度按全部 32 个场景和 10 项通用检查计算。<span id="saved"></span>':'礼金红包 20 个场景，热销榜单 12 个场景。点击「演示」查看对应的页面和操作。')+'</p><div class="filter">'+maps.map(([k,title,arr])=>'<select aria-label="'+title+'" data-f="'+k+'"><option value="">'+title+'</option>'+arr.map((label,i)=>'<option value="'+i+'" '+(filterSet[k]===String(i)?'selected':'')+'>'+label+'</option>').join('')+'</select>').join('')+'<button class="link" id="unfilter">重置筛选</button><span class="sub" id="count"></span></div><div class="overflow" id="rows"></div></div>'+
  (test?'<div class="card tablecard"><h2>通用交互检查</h2>'+checks.map(([label,desc],i)=>'<label class="check">'+check('T'+i,label)+'<span><b>'+label+'</b>　'+desc+'</span></label>').join('')+'</div>':'<div class="card tablecard"><h2>共用规则</h2>'+shared+'</div>');
  qa('select',el).forEach(sel=>sel.onchange=()=>{filterSet[sel.dataset.f]=sel.value;rows()});
  $('unfilter').onclick=()=>{maps.forEach(([k])=>filterSet[k]='');renderList()};
- if(test){$('clear').onclick=()=>{if(marked.size&&confirm('清空全部 40 项验收记录？')){marked.clear();persist();renderList()}};progress()}
+ if(test){$('clear').onclick=()=>{if(marked.size&&confirm('清空全部 42 项验收记录？')){marked.clear();persist();renderList()}};progress()}
  else $('csv').onclick=download;
  rows();
 }
 function check(id,label){return '<input type="checkbox" data-check="'+id+'" aria-label="'+label+' 验收通过" '+(marked.has(id)?'checked':'')+'>'}
 function table(cs,print=false,test=false){
- const td=(c,i)=>{const a=c.a[i];if(c.page&&i===0)return '<b>点「'+a.label+'」</b><small>确认创建礼金红包</small>';
- if(c.page)return '<b>点「创建」</b><small>'+desc(c,c.a[0])+'</small>';
+ const td=(c,i)=>{const a=c.a[i];
+ if(c.page)return '<b>'+a.label+'</b><small>'+actionDesc(c,a)+'</small>';
  return a?'<b>'+a.label+'</b><small>'+desc(c,a)+'</small>':'<span class="sub">无其他按钮</span>'};
- return '<table><thead><tr>'+(test||print?'<th>通过</th>':'')+'<th>编号</th><th>页面</th><th>身份</th><th>平台</th><th>礼金结果</th><th>左侧 / 单按钮 / 榜单入口</th><th>右侧 / 榜单确认后</th>'+(print?'':'<th>预览</th>')+'</tr></thead><tbody>'+cs.map((c,i)=>'<tr class="'+(i&&(cs[i-1].s!==c.s||cs[i-1].page!==c.page)?'start ':'')+(test&&marked.has(c.id)?'done':'')+'">'+(test||print?'<td>'+check(c.id,c.id)+'</td>':'')+'<td class="caseid">'+c.id+'</td><td>'+modules[c.page]+'</td><td>'+roles[c.side]+'</td><td>'+platform[c.p]+'</td><td><span class="tag '+(c.s?'':'accent')+'">'+results[c.s]+'</span></td><td>'+td(c,0)+'</td><td>'+td(c,1)+'</td>'+(print?'':'<td><button class="link" data-open="'+c.id+'">演示 →</button></td>')+'</tr>').join('')+'</tbody></table>'
+ return '<table><thead><tr>'+(test||print?'<th>通过</th>':'')+'<th>编号</th><th>页面</th><th>身份</th><th>平台</th><th>礼金结果</th><th>左侧 / 单按钮</th><th>右侧按钮</th>'+(print?'':'<th>预览</th>')+'</tr></thead><tbody>'+cs.map((c,i)=>'<tr class="'+(i&&(cs[i-1].s!==c.s||cs[i-1].page!==c.page)?'start ':'')+(test&&marked.has(c.id)?'done':'')+'">'+(test||print?'<td>'+check(c.id,c.id)+'</td>':'')+'<td class="caseid">'+c.id+'</td><td>'+modules[c.page]+(c.page?'<small>'+rankEntry(c)+' · 确认创建后</small>':'')+'</td><td>'+roles[c.side]+'</td><td>'+platform[c.p]+'</td><td><span class="tag '+(c.s?'':'accent')+'">'+results[c.s]+'</span></td><td>'+td(c,0)+'</td><td>'+td(c,1)+'</td>'+(print?'':'<td><button class="link" data-open="'+c.id+'">演示 →</button></td>')+'</tr>').join('')+'</tbody></table>'
 }
 function rows(){const cs=all.filter(filter);$('count').textContent='显示 '+cs.length+' / 32 个场景';$('rows').innerHTML=cs.length?table(cs,false,view==='qa'):'<p class="note">没有匹配的场景。榜单只覆盖淘宝、京东、唯品会，其他平台仅适用礼金红包页的普通转链。请调整筛选条件。</p>'}
-function progress(){if(view!=='qa')return;$('progress').innerHTML='<b>'+marked.size+' / 40</b><progress value="'+marked.size+'" max="40"></progress>';$('saved').textContent=local?'进度保存在当前浏览器。':'当前浏览器仅保留本次进度。'}
+function progress(){if(view!=='qa')return;$('progress').innerHTML='<b>'+marked.size+' / 42</b><progress value="'+marked.size+'" max="42"></progress>';$('saved').textContent=local?'进度保存在当前浏览器。':'当前浏览器仅保留本次进度。'}
 function persist(){try{localStorage.setItem(key,JSON.stringify([...marked]))}catch{local=false}progress()}
 $('qa').onchange=e=>{const x=e.target.dataset.check;if(!x)return;if(e.target.checked)marked.add(x);else marked.delete(x);e.target.closest('tr')?.classList.toggle('done',e.target.checked);persist()};
 function download(){
  const cs=all.filter(filter);if(!cs.length){alert('当前筛选无匹配场景。');return}
- let data=[['编号','页面','身份','平台','结果','左侧或单按钮或榜单入口','点击效果','右侧或确认按钮','点击效果'],...cs.map(c=>[c.id,modules[c.page],roles[c.side],platform[c.p],results[c.s],c.a[0].label,c.page?'确认创建礼金红包，取消留在榜单':desc(c,c.a[0]),c.page?'创建':c.a[1]?.label||'无',c.page?desc(c,c.a[0]):c.a[1]?desc(c,c.a[1]):'无'])];
+ let data=[['编号','页面','身份','平台','结果','入口与前置步骤','左侧或单按钮','左侧点击效果','右按钮','右侧点击效果','验收备注'],...cs.map(c=>[c.id,modules[c.page],roles[c.side],platform[c.p],results[c.s],c.page?rankEntry(c)+' → 确认创建礼金红包 → 结果弹窗':'商品查询结果',c.a[0].label,actionDesc(c,c.a[0]),c.a[1]?.label||'无',c.a[1]?actionDesc(c,c.a[1]):'无',c.page?rankTip(c):''])];
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+data.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='礼金红包与热销榜单-规则.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)
 }
 function nav(v){
@@ -245,9 +313,9 @@ function nav(v){
  if(v!=='demo')renderList();window.scrollTo(0,0)
 }
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.nav)nav(b.dataset.nav);if(b.dataset.open){select(all.find(c=>c.id===b.dataset.open));nav('demo')}});
-window.addEventListener('beforeprint',()=>{$('print').innerHTML=[['礼金红包 · 支持礼金的平台',all.slice(0,12)],['礼金红包 · 仅支持普通转链的平台',all.slice(12,20)],['热销榜单 · 两端均先确认创建',all.slice(20)]].map(([name,cs],i)=>'<div class="'+(i?'pg':'')+'"><h2>'+name+'</h2>'+(i===0?shared:'')+table(cs,true)+'</div>').join('')+'<div class="pg"><h2>通用交互检查</h2>'+checks.map(([t,d],i)=>'<label class="check">'+check('T'+i,t)+'<span><b>'+t+'</b>　'+d+'</span></label>').join('')+'</div>'});
+window.addEventListener('beforeprint',()=>{$('print').innerHTML=[['礼金红包 · 支持礼金的平台',all.slice(0,12)],['礼金红包 · 仅支持普通转链的平台',all.slice(12,20)],['热销榜单 · 两端先确认创建，再选择结果弹窗中的操作',all.slice(20)]].map(([name,cs],i)=>'<div class="'+(i?'pg':'')+'"><h2>'+name+'</h2>'+(i===0?shared:'')+table(cs,true)+'</div>').join('')+'<div class="pg"><h2>通用交互检查</h2>'+checks.map(([t,d],i)=>'<label class="check">'+check('T'+i,t)+'<span><b>'+t+'</b>　'+d+'</span></label>').join('')+'</div>'});
 $('source').onclick=()=>{let labels=['淘宝 · 有红包','淘宝 · 无红包','京东 / 唯品会 · 有红包','京东 / 唯品会 · 无红包','红包弹窗','隐藏券弹窗','复制口令弹窗','复制链接弹窗','榜单 · B 端','榜单 · C 端','榜单 · 确认创建','榜单 · 创建成功'];
  $('gallery').className='gallery';$('gallery').innerHTML=labels.map((s,i)=>'<div><b>'+s+'</b><img src="'+pics[i]+'" alt="'+s+'"></div>').join('');$('dialog').showModal();$('dialog').scrollTop=0};
 $('gallery').onclick=e=>{if(e.target.tagName!=='IMG')return;const z=$('gallery').classList.toggle('zoom');e.target.parentNode.classList.toggle('big',z);if(z)$('dialog').scrollTop=0;else e.target.scrollIntoView({block:'center'})};
-$('close').onclick=()=>$('dialog').close();select(cur);
+$('close').onclick=()=>$('dialog').close();select(location.hash==='#ranking'?locate(1,0,0,0):cur);
 </script></body></html>
