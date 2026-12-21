@@ -71,7 +71,7 @@ function jump(label,k,to){return {label,k,type:'jump',to}}
 function rules(page,side,p,s){
  const tb=p===0,ok=s===0,bc=side===0,kind=ok?2:0;
  if(page===1){
-  if(tb&&ok)return [popup('去领隐藏券',1),popup('去领红包下单',2)];
+  if(tb&&ok)return [{label:'去领隐藏券',k:1,ms:two,type:'direct'},popup('去领红包下单',2)];
   if(!bc&&tb)return [direct(1),direct(0)];
   return [popup('复制口令 / 链接',kind),jump('立即下单',kind,bc?(ok?'礼金页':'普通商品页'):(ok?'红包 H5 商品页':'普通 H5 商品页'))];
  }
@@ -91,7 +91,9 @@ const formats=a=>a.ms.map(i=>modes[i]).join('、');
 function desc(c,a){return a.type==='jump'?'跳转'+platform[c.p]+a.to:a.type==='direct'?'直接复制普通商品'+formats(a):'弹窗复制'+kinds[a.k]+formats(a)}
 const rankEntry=c=>c.side?'抢':'分享赚';
 const special=c=>c.page===1&&c.p===0&&(c.s===0||c.side===1);
+const couponNotice=label=>label+'已复制 请打开淘宝领隐藏券下单';
 function actionDesc(c,a){
+ if(special(c)&&!c.s&&a.k===1)return '按当前 Tab 直接复制隐藏券口令或链接，不再弹窗。成功提示「口令/链接已复制 请打开淘宝领隐藏券下单」';
  if(special(c)&&!c.s&&a.k===2)return '复制当前红包口令或链接，打开淘宝领红包下单';
  if(c.page&&!special(c)&&a.type==='pop')return '复制当前选中的'+kinds[a.k]+'口令或链接';
  return desc(c,a)
@@ -103,7 +105,7 @@ function rankActions(c){
  return '<button class="action" data-action="0"><em>榜单</em><b>'+rankEntry(c)+'</b><span>确认创建礼金红包<small>创建后，在同一个弹窗中选择操作</small></span><i>›</i></button><div class="rankSummary">'+detail+'</div>'
 }
 function rankTip(c){
- if(special(c))return c.s?'左侧复制普通链接，右侧复制普通口令。均直接复制，不跳转。':'左侧打开隐藏券弹窗，右侧复制选中的红包口令或链接。两种内容不可混用。';
+ if(special(c))return c.s?'左侧复制普通链接，右侧复制普通口令。均直接复制，不跳转。':'按当前 Tab 直接复制。左侧复制隐藏券，右侧复制红包。左侧成功提示「口令/链接已复制 请打开淘宝领隐藏券下单」，不再弹窗。';
  return (c.s?'包失败后两种操作均使用普通商品。':'复制和下单使用同一份礼金。')+'切换口令和链接只改变左按钮，右按钮始终为「立即下单」。'
 }
 function buttons(items,key,v,cl='pills'){return '<div class="'+cl+'">'+items.map(([id,t])=>'<button data-key="'+key+'" data-v="'+id+'" class="'+(id===v?'on':'')+'" aria-pressed="'+(id===v)+'">'+t+'</button>').join('')+'</div>'}
@@ -155,7 +157,7 @@ function clearLayer(){
  else if(!s)explain(p?'分享与下单':'隐藏券与红包分开',p?'左侧复制带红包的内容。右侧直接打开'+platform[p]+a[1].to+'。':'左侧只复制隐藏券，不带礼金。右侧弹窗复制红包口令或链接。',!p?'两侧弹窗的按钮均随 Tab 切换为「复制口令」或「复制链接」，不直接跳转。':'下单走礼金页，不能落到普通商品页。');
  else explain(s===2?'仅支持普通转链':'包失败后使用普通转链',a.length===1?'只展示一个「复制口令」按钮，不展示「立即下单」。':a[0].type==='direct'?'两个按钮均直接复制，不弹窗、不跳转。':'左侧打开复制弹窗，右侧直接打开'+platform[p]+a[1].to+'。',a[0].type==='pop'?(a[0].ms.length===1?'仅展示'+formats(a[0])+'内容，不显示双 Tab。':'口令与链接共用一个弹窗，内容均不含红包。'):'点击即复制对应内容，不打开中间弹窗。');
 }
-function closeLayer(){if(special(cur)&&!cur.s&&active===0&&phase==='popup'){showRankResult();return}clearLayer();if(lastFocus&&lastFocus.isConnected)lastFocus.focus({preventScroll:true})}
+function closeLayer(){clearLayer();if(lastFocus&&lastFocus.isConnected)lastFocus.focus({preventScroll:true})}
 function begin(i,j,el){
  clearLayer();active=i;item=j;lastFocus=el;qa('.action')[i].classList.add('sel');
  if(innerWidth<=700&&el.closest('#actions'))$('stage').scrollIntoView({block:'center'});
@@ -179,10 +181,8 @@ function chooseTaobao(i){
  if(cur.s){
   active=i;mode=cur.a[i].ms[0];showPop();copyText();return
  }
- if(i===0){
-  active=0;mode=0;$('layer').innerHTML='';showPop();return
- }
- active=1;copyText()
+ // 结果弹窗始终展示红包，左键仅更换本次复制的内容。
+ copyText(cur.a[i])
 }
 function proceed(){
  const a=cur.a[active];mode=a.ms?.[0]??0;
@@ -205,9 +205,7 @@ function showPop(){
  const a=cur.a[active],g=a.k===2,formatsShown=directPair?two:a.ms,single=formatsShown.length===1;
  const showTransferWarning=g && cur.side===0;
  const pair=cur.page&&!tb;
- const coupon=tb&&!cur.s&&active===0;
- const tbButtons=tb&&!coupon;
- const footer=tbButtons?cur.a.map((x,i)=>'<button class="copy" data-choice="'+i+'">'+x.label+'</button>').join(''):'<button class="copy" data-do="copy"></button>'+(pair?'<button class="copy" data-do="buy">立即下单</button>':'');
+ const footer=tb?cur.a.map((x,i)=>'<button class="copy" data-choice="'+i+'">'+x.label+'</button>').join(''):'<button class="copy" data-do="copy"></button>'+(pair?'<button class="copy" data-do="buy">立即下单</button>':'');
  const title=g?((cur.page?rankAmount():'22.23')+'元专属红包'):a.k?'领取隐藏券':'复制分享';
  const steps=['复制'+modes[mode],mode?'打开链接':'打开'+platform[cur.p]+' App',g?'领取红包下单':a.k?'领取隐藏券':'下单购买'];
  phase='popup';$('scroll').inert=true;$('live').textContent=kinds[a.k]+' · 复制'+modes[mode];$('toast').hidden=true;
@@ -215,18 +213,17 @@ function showPop(){
  let pop=$('layer').querySelector('.pop');
  const welcome=!pop;
  if(welcome){
- $('layer').innerHTML='<div class="mask"><div class="pop '+(g?'gift':'')+'" role="dialog" aria-label="'+title+'"><div class="ribbon">'+title+'</div><button class="x" data-do="'+(coupon?'result':'close')+'" aria-label="关闭">×</button>'+views+'<div class="icons" style="background-image:url('+pics[g?4:mode?7:6]+')"></div><div class="steps"></div><textarea readonly class="txt" spellcheck="false"></textarea>'+(showTransferWarning?'<p class="warn">红包口令/链接不支持转链，转换后的新链接没有红包。</p>':'')+'<div class="btm'+(pair||tbButtons?' dual':'')+'">'+footer+'</div></div></div>';
+ $('layer').innerHTML='<div class="mask"><div class="pop '+(g?'gift':'')+'" role="dialog" aria-label="'+title+'"><div class="ribbon">'+title+'</div><button class="x" data-do="close" aria-label="关闭">×</button>'+views+'<div class="icons" style="background-image:url('+pics[g?4:mode?7:6]+')"></div><div class="steps"></div><textarea readonly class="txt" spellcheck="false"></textarea>'+(showTransferWarning?'<p class="warn">红包口令/链接不支持转链，转换后的新链接没有红包。</p>':'')+'<div class="btm'+(pair||tb?' dual':'')+'">'+footer+'</div></div></div>';
  pop=$('layer').querySelector('.pop');
  }
  qa('[data-mode]',pop).forEach(b=>{const sel=+b.dataset.mode===mode;b.classList.toggle('on',sel);b.setAttribute('aria-pressed',sel)});
  pop.querySelector('.steps').innerHTML=steps.map(t=>'<span>'+t+'</span>').join('');
  pop.querySelector('.txt').value=sample(a,mode);pop.querySelector('.txt').setAttribute('aria-label',kinds[a.k]+modes[mode]);
- if(!tbButtons)pop.querySelector('.copy').textContent='复制'+modes[mode];
+ if(!tb)pop.querySelector('.copy').textContent='复制'+modes[mode];
  if(welcome)(pop.querySelector('.modes .on')||pop.querySelector('.copy')).focus({preventScroll:true});
  if(tb){
-  if(coupon)explain('领取隐藏券 · '+modes[mode],'复制当前隐藏券'+modes[mode]+'，关闭后返回本次红包结果。','隐藏券不含礼金。返回时不重复创建。');
-  else if(directPair)explain('普通商品 · '+modes[mode],'包失败后，左侧直接复制普通链接，右侧直接复制普通口令。','点击任一按钮，同步切换到对应内容并复制，不跳转。');
-  else explain(title+' · '+modes[mode],'左侧打开隐藏券弹窗，右侧复制当前红包'+modes[mode]+'，打开淘宝 App 领红包下单。','隐藏券与红包内容分开。关闭隐藏券弹窗即可返回本次红包结果。'+(showTransferWarning?'红包内容不支持二次转链。':''));
+  if(directPair)explain('普通商品 · '+modes[mode],'包失败后，左侧直接复制普通链接，右侧直接复制普通口令。','点击任一按钮，同步切换到对应内容并复制，不跳转。');
+  else explain(title+' · '+modes[mode],'左侧直接复制隐藏券'+modes[mode]+'，右侧复制红包'+modes[mode]+'。','左侧复制成功提示「'+couponNotice(modes[mode])+'」。保留当前红包弹窗和 Tab，不再弹窗。'+(showTransferWarning?'红包内容不支持二次转链。':''));
   return
  }
  if(pair){
@@ -235,13 +232,22 @@ function showPop(){
  }
  explain(title+' · '+modes[mode],single?'平台只支持'+modes[mode]+'。弹窗展示文本框和「复制'+modes[mode]+'」，不显示 Tab。':'口令、链接共用同一弹窗。切换后同步更新操作提示、文本框和复制按钮，重新打开默认选中口令。','只复制文本框当前的'+kinds[a.k]+modes[mode]+'。'+(showTransferWarning?'红包内容不支持二次转链。':g?'':'复制内容不含礼金。')+'口令与链接均为演示数据。')
 }
-async function copyText(){
- const a=cur.a[active],data=sample(a,mode),label=modes[mode],before=cur,initialPhase=phase,initialItem=item;
+async function copyText(a=cur.a[active]){
+ const data=sample(a,mode),label=modes[mode],before=cur,initialPhase=phase,initialItem=item,initialAction=active;
+ const rankCoupon=special(cur)&&a.k===1;
  let copied=false;
  try{await navigator.clipboard.writeText(data);copied=true}catch{
   const tmp=document.createElement('textarea');tmp.value=data;tmp.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(tmp);tmp.select();try{copied=document.execCommand('copy')}catch{}tmp.remove()
  }
- if(cur!==before||cur.a[active]!==a||label!==modes[mode]||phase!==initialPhase||item!==initialItem)return;
+ if(cur!==before||active!==initialAction||label!==modes[mode]||phase!==initialPhase||item!==initialItem)return;
+ if(rankCoupon){
+  if(copied)feedback(couponNotice(label));
+  else{
+   explain('手动复制隐藏券'+label,'未能自动复制，请选中下方隐藏券'+label+'，复制后打开淘宝领隐藏券下单。',data);
+   feedback('复制失败，请手动复制验收区的隐藏券'+label)
+  }
+  return
+ }
  if(copied)feedback(label+'已复制'+(special(cur)&&a.k===2?'，请打开淘宝领红包下单':''));
  else{const field=$('layer').querySelector('textarea');if(field){field.focus();field.select()}else if(special(cur)){explain('手动复制'+label,'当前浏览器未能写入剪贴板，请选中下方示例。',data)}feedback(field?'请手动复制已选内容':'请手动复制验收区的示例内容')}
 }
@@ -273,9 +279,9 @@ const checks=[
  ['榜单结果','确认创建后先显示结果弹窗。榜单双按钮弹窗统一左侧描边、右侧实底，含确认框。京东、唯品会两端均为左侧复制、右侧立即下单。淘宝 B 端仅包失败时用这组按钮。包成功使用红包内容，失败使用普通商品。'],
  ['普通转链','包失败和不支持礼金都不带红包。抖音、快手、拼多多、美团不尝试包礼金，榜单不纳入这四个平台。'],
  ['榜单下单','有「立即下单」的场景，切换到链接后复制，弹窗保持打开。再点「立即下单」，B 端打开平台页面，C 端京东和唯品会打开 H5。返回结果仍为同一商品、同一复制方式，不重复创建。'],
- ['榜单淘宝','B、C 端包成功后，左侧「去领隐藏券」打开隐藏券弹窗，右侧「去领红包下单」复制所选红包口令或链接。包失败时，B 端复制分享或立即下单，C 端左侧复制链接、右侧复制口令。']
+ ['榜单淘宝','B、C 端包成功后，左侧「去领隐藏券」按当前 Tab 直接复制隐藏券内容，不含礼金。成功分别提示「口令已复制 请打开淘宝领隐藏券下单」或「链接已复制 请打开淘宝领隐藏券下单」。保留原弹窗及所选 Tab，不重复创建。右侧「去领红包下单」复制所选红包口令或链接。包失败时，B 端复制分享或立即下单，C 端左侧复制链接、右侧复制口令。']
 ];
-const shared='<div class="rules"><div><h3>礼金红包</h3><p>淘宝、京东、唯品会按包礼金结果处理。其余四个平台直接普通转链。淘宝包成功后，两端均可复制隐藏券或红包的口令、链接，隐藏券不带礼金。</p></div><div><h3>热销榜单</h3><p>B 端点「分享赚」，C 端点「抢」。两端均先弹出「确认创建礼金红包」，取消留在榜单。双按钮弹窗左侧描边、右侧实底。淘宝两端包成功时可选隐藏券或红包，C 端失败时直接复制链接或口令。其他场景可复制或立即下单。</p></div><div><h3>复制分享</h3><p>双方式共用一个弹窗，默认口令，切换时更新提示、文本和按钮。单方式不显示 Tab。页面上的「复制口令／复制链接」点击即复制。红包弹窗底部的转链提示仅 B 端显示。</p></div></div>';
+const shared='<div class="rules"><div><h3>礼金红包</h3><p>淘宝、京东、唯品会按包礼金结果处理。其余四个平台直接普通转链。淘宝包成功后，两端均可复制隐藏券或红包的口令、链接，隐藏券不带礼金。</p></div><div><h3>热销榜单</h3><p>B 端点「分享赚」，C 端点「抢」。两端均先弹出「确认创建礼金红包」，取消留在榜单。双按钮弹窗左侧描边、右侧实底。淘宝两端包成功后，按当前 Tab 左侧直接复制隐藏券，右侧复制红包，不再弹窗。C 端失败时直接复制链接或口令。其他场景可复制或立即下单。</p></div><div><h3>复制分享</h3><p>双方式共用一个弹窗，默认口令，切换时更新提示、文本和按钮。单方式不显示 Tab。页面上的「复制口令／复制链接」点击即复制。红包弹窗底部的转链提示仅 B 端显示。</p></div></div>';
 const key='zhimazhima-gift-rank-20261221-qa4';let marked=new Set(),local=true;
 try{const saved=localStorage.getItem(key);marked=new Set(saved?JSON.parse(saved):JSON.parse(localStorage.getItem('zhimazhima-gift-rank-20261221-qa2')||localStorage.getItem('zhimazhima-gift-rank-20261221-qa1')||'[]').filter(id=>(id.startsWith('G-')&&id!=='G-01')||/^T[1237]$/.test(id)))}catch{local=false}
 const maps=[['page','全部页面',modules],['side','全部身份',roles],['p','全部平台',platform],['s','全部结果',results]];
