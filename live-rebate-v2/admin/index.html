@@ -734,11 +734,13 @@ const daily = {
 const userValueData = {
   today: {
     direct: { newUsers:24, totalUsers:418, active:112, buyers:21, comm:208.00, selfReb:118.40, friendReb:0 },
-    friend: { newUsers:38, totalUsers:692, active:186, buyers:27, comm:254.00, selfReb:136.40, friendReb:54.20 }
+    friend: { newUsers:38, totalUsers:692, active:186, buyers:27, comm:254.00, selfReb:136.40, friendReb:54.20 },
+    app: { newUsers:16, totalUsers:286, active:94, buyers:19, comm:196.00, selfReb:108.50, friendReb:24.60 }
   },
   d7: {
     direct: { newUsers:164, totalUsers:418, active:296, buyers:118, comm:1485.00, selfReb:842.50, friendReb:0 },
-    friend: { newUsers:278, totalUsers:692, active:512, buyers:214, comm:1888.00, selfReb:1031.00, friendReb:388.80 }
+    friend: { newUsers:278, totalUsers:692, active:512, buyers:214, comm:1888.00, selfReb:1031.00, friendReb:388.80 },
+    app: { newUsers:112, totalUsers:286, active:248, buyers:96, comm:1320.00, selfReb:734.00, friendReb:168.40 }
   }
 };
 
@@ -1193,37 +1195,40 @@ pages.overview = () => {
   </div>`;
 };
 
-/* 2.2 用户价值（同时覆盖直接用户与好友用户） */
+/* 2.2 用户价值（覆盖直接用户、好友用户与 App用户三类对比） */
 pages.uservalue = () => {
   const r = S.f.frange || '7';
   const d = r === '今天' ? userValueData.today : userValueData.d7;
   const dirNet = +(d.direct.comm - d.direct.selfReb).toFixed(2);
   const frdNet = +(d.friend.comm - d.friend.selfReb - d.friend.friendReb).toFixed(2);
-  const totNew = d.direct.newUsers + d.friend.newUsers;
-  const totAll = d.direct.totalUsers + d.friend.totalUsers;
-  const totAct = d.direct.active + d.friend.active;
-  const totBuy = d.direct.buyers + d.friend.buyers;
-  const totComm = +(d.direct.comm + d.friend.comm).toFixed(2);
-  const totNet = +(dirNet + frdNet).toFixed(2);
+  const appNet = +(d.app.comm - d.app.selfReb - d.app.friendReb).toFixed(2);
+  const totNew = d.direct.newUsers + d.friend.newUsers + d.app.newUsers;
+  const totAll = d.direct.totalUsers + d.friend.totalUsers + d.app.totalUsers;
+  const totAct = d.direct.active + d.friend.active + d.app.active;
+  const totBuy = d.direct.buyers + d.friend.buyers + d.app.buyers;
+  const totComm = +(d.direct.comm + d.friend.comm + d.app.comm).toFixed(2);
+  const totNet = +(dirNet + frdNet + appNet).toFixed(2);
+  const dirShare = Math.round(d.direct.comm / totComm * 100);
   const frdShare = Math.round(d.friend.comm / totComm * 100);
+  const appShare = Math.max(0, 100 - dirShare - frdShare);
   return `
-  <div class="head"><div><h1>用户价值（直接用户 vs 好友用户）</h1><p>全面对比自然注册的「直接用户」与通过小程序邀请卡片注册的「好友用户」拉新、活跃、转化与净收益产出。</p></div>
+  <div class="head"><div><h1>用户价值（直接用户 / 好友用户 / App用户）</h1><p>全面对比自然注册「直接用户」、小程序邀请「好友用户」与芝麻/呆萌存量转化「App用户」的拉新、活跃、转化与净收益产出。</p></div>
     <div class="rangebar">${['今天','7','30'].map(k => `<button class="${r === k ? 'primary' : ''}" data-act="frange" data-v="${k}">${k === '今天' ? '今天' : `近 ${k} 天`}</button>`).join('')}</div></div>
-  <div class="grid g4" style="margin-bottom:14px">
-    <div class="card kpi"><div class="label">直接用户 · 预估净收益</div><div class="num plus">${yuan(dirNet)}</div><div class="hint">新增 ${d.direct.newUsers} 人（累计 ${d.direct.totalUsers}） · 活跃 ${d.direct.active} 人</div></div>
-    <div class="card kpi"><div class="label">好友用户 · 预估净收益</div><div class="num plus">${yuan(frdNet)}</div><div class="hint">新增 ${d.friend.newUsers} 人（累计 ${d.friend.totalUsers}） · 活跃 ${d.friend.active} 人</div></div>
-    <div class="card kpi"><div class="label">直接用户 · 预估佣金</div><div class="num">${yuan(d.direct.comm)}</div><div class="hint">下单 ${d.direct.buyers} 人 · 占总佣金 ${100 - frdShare}%</div></div>
-    <div class="card kpi"><div class="label">好友用户 · 预估佣金</div><div class="num">${yuan(d.friend.comm)}</div><div class="hint">下单 ${d.friend.buyers} 人 · 占总佣金 ${frdShare}%</div></div>
+  <div class="grid g3" style="margin-bottom:14px">
+    <div class="card kpi"><div class="label">直接用户 · 预估净收益</div><div class="num plus">${yuan(dirNet)}</div><div class="hint">新增 ${d.direct.newUsers} 人（累计 ${d.direct.totalUsers}） · 佣金 ${yuan(d.direct.comm)}（${dirShare}%）</div></div>
+    <div class="card kpi"><div class="label">好友用户 · 预估净收益</div><div class="num plus">${yuan(frdNet)}</div><div class="hint">新增 ${d.friend.newUsers} 人（累计 ${d.friend.totalUsers}） · 佣金 ${yuan(d.friend.comm)}（${frdShare}%）</div></div>
+    <div class="card kpi"><div class="label">App用户 · 预估净收益</div><div class="num plus">${yuan(appNet)}</div><div class="hint">新增 ${d.app.newUsers} 人（累计 ${d.app.totalUsers}） · 佣金 ${yuan(d.app.comm)}（${appShare}%）</div></div>
   </div>
   ${table(['用户类型','人数（期内新增 / 累计）','活跃（有查询行为）','下单人数','下单转化率','预估佣金','自身+上级预计返利','预估净收益','人均净收益'], [
-    [`${pill('直接用户', 'info')}<small>自然注册，无上级分佣</small>`, `<span class="num"><b>${d.direct.newUsers}</b> 人<small>累计 ${d.direct.totalUsers} 人</small></span>`, `<span class="num">${d.direct.active} 人</span>`, `<span class="num">${d.direct.buyers} 人</span>`, `<span class="num">${pct(d.direct.buyers, d.direct.active)}</span>`, `<span class="num">${yuan(d.direct.comm)}</span>`, `<span class="num">${yuan(d.direct.selfReb)}<small>上级 ¥0.00</small></span>`, `<span class="num plus"><b>${yuan(dirNet)}</b></span>`, `<span class="num">${yuan(dirNet / Math.max(1, d.direct.buyers))}</span>`],
-    [`${pill('好友用户', 'warn')}<small>经小程序邀请链接注册</small>`, `<span class="num"><b>${d.friend.newUsers}</b> 人<small>累计 ${d.friend.totalUsers} 人</small></span>`, `<span class="num">${d.friend.active} 人</span>`, `<span class="num">${d.friend.buyers} 人</span>`, `<span class="num">${pct(d.friend.buyers, d.friend.active)}</span>`, `<span class="num">${yuan(d.friend.comm)}</span>`, `<span class="num">${yuan(d.friend.selfReb + d.friend.friendReb)}<small>含上级 ${yuan(d.friend.friendReb)}</small></span>`, `<span class="num plus"><b>${yuan(frdNet)}</b></span>`, `<span class="num">${yuan(frdNet / Math.max(1, d.friend.buyers))}</span>`],
-    [`<b>全量合计</b>`, `<span class="num"><b>${totNew} 人</b><small>累计 ${totAll} 人</small></span>`, `<span class="num"><b>${totAct} 人</b></span>`, `<span class="num"><b>${totBuy} 人</b></span>`, `<span class="num"><b>${pct(totBuy, totAct)}</b></span>`, `<span class="num"><b>${yuan(totComm)}</b></span>`, `<span class="num"><b>${yuan(d.direct.selfReb + d.friend.selfReb + d.friend.friendReb)}</b></span>`, `<span class="num plus"><b>${yuan(totNet)}</b></span>`, `<span class="num"><b>${yuan(totNet / Math.max(1, totBuy))}</b></span>`]
+    [`${userTypePill('直接用户')}<small>非 App 自然注册，无上级分佣</small>`, `<span class="num"><b>${d.direct.newUsers}</b> 人<small>累计 ${d.direct.totalUsers} 人</small></span>`, `<span class="num">${d.direct.active} 人</span>`, `<span class="num">${d.direct.buyers} 人</span>`, `<span class="num">${pct(d.direct.buyers, d.direct.active)}</span>`, `<span class="num">${yuan(d.direct.comm)}</span>`, `<span class="num">${yuan(d.direct.selfReb)}<small>上级 ¥0.00</small></span>`, `<span class="num plus"><b>${yuan(dirNet)}</b></span>`, `<span class="num">${yuan(dirNet / Math.max(1, d.direct.buyers))}</span>`],
+    [`${userTypePill('好友用户')}<small>非 App 经小程序邀请卡片注册</small>`, `<span class="num"><b>${d.friend.newUsers}</b> 人<small>累计 ${d.friend.totalUsers} 人</small></span>`, `<span class="num">${d.friend.active} 人</span>`, `<span class="num">${d.friend.buyers} 人</span>`, `<span class="num">${pct(d.friend.buyers, d.friend.active)}</span>`, `<span class="num">${yuan(d.friend.comm)}</span>`, `<span class="num">${yuan(d.friend.selfReb + d.friend.friendReb)}<small>含上级 ${yuan(d.friend.friendReb)}</small></span>`, `<span class="num plus"><b>${yuan(frdNet)}</b></span>`, `<span class="num">${yuan(frdNet / Math.max(1, d.friend.buyers))}</span>`],
+    [`${userTypePill('App用户')}<small>芝麻/呆萌存量老客（未激活上级份额归平台）</small>`, `<span class="num"><b>${d.app.newUsers}</b> 人<small>累计 ${d.app.totalUsers} 人</small></span>`, `<span class="num">${d.app.active} 人</span>`, `<span class="num">${d.app.buyers} 人</span>`, `<span class="num">${pct(d.app.buyers, d.app.active)}</span>`, `<span class="num">${yuan(d.app.comm)}</span>`, `<span class="num">${yuan(d.app.selfReb + d.app.friendReb)}<small>含上级 ${yuan(d.app.friendReb)}</small></span>`, `<span class="num plus"><b>${yuan(appNet)}</b></span>`, `<span class="num">${yuan(appNet / Math.max(1, d.app.buyers))}</span>`],
+    [`<b>全量合计</b>`, `<span class="num"><b>${totNew} 人</b><small>累计 ${totAll} 人</small></span>`, `<span class="num"><b>${totAct} 人</b></span>`, `<span class="num"><b>${totBuy} 人</b></span>`, `<span class="num"><b>${pct(totBuy, totAct)}</b></span>`, `<span class="num"><b>${yuan(totComm)}</b></span>`, `<span class="num"><b>${yuan(d.direct.selfReb + d.friend.selfReb + d.friend.friendReb + d.app.selfReb + d.app.friendReb)}</b></span>`, `<span class="num plus"><b>${yuan(totNet)}</b></span>`, `<span class="num"><b>${yuan(totNet / Math.max(1, totBuy))}</b></span>`]
   ])}
   <div class="card" style="margin-top:12px">
-    <b>佣金贡献结构对比（直接用户 vs 好友用户）</b>
-    <div class="split"><span style="width:${100 - frdShare}%;background:#1765e8"></span><span style="width:${frdShare}%;background:#e08e26"></span></div>
-    <div class="legend"><span>■ 直接用户 ${100 - frdShare}%（预估佣金 ${yuan(d.direct.comm)} · 净收益 ${yuan(dirNet)}）</span><span>■ 好友用户 ${frdShare}%（预估佣金 ${yuan(d.friend.comm)} · 净收益 ${yuan(frdNet)}）</span></div>
+    <b>佣金贡献结构对比（直接用户 vs 好友用户 vs App用户）</b>
+    <div class="split"><span style="width:${dirShare}%;background:#1765e8"></span><span style="width:${frdShare}%;background:#e08e26"></span><span style="width:${appShare}%;background:#7b4ce2"></span></div>
+    <div class="legend"><span><b style="color:#1765e8">■</b> 直接用户 ${dirShare}%（预估佣金 ${yuan(d.direct.comm)} · 净收益 ${yuan(dirNet)}）</span><span><b style="color:#e08e26">■</b> 好友用户 ${frdShare}%（预估佣金 ${yuan(d.friend.comm)} · 净收益 ${yuan(frdNet)}）</span><span><b style="color:#7b4ce2">■</b> App用户 ${appShare}%（预估佣金 ${yuan(d.app.comm)} · 净收益 ${yuan(appNet)}）</span></div>
   </div>`;
 };
 pages.friends = pages.uservalue; // 兼容旧 hash
@@ -2011,6 +2016,7 @@ function unifiedUserDrawer(u) {
         <div class="od-row"><span class="ok">手机号</span><span class="ov">${u.phone}</span></div>
         <div class="od-row"><span class="ok">支付宝</span><span class="ov">${u.alipay === '未绑定' ? pill('未绑定', '') : esc(u.alipay)}</span></div>
         <div class="od-row"><span class="ok">邀请人</span><span class="ov">${inv ? `<button class="user-link-btn" data-act="ud-jump-user" data-id="${inv.id}">${esc(inv.name)}（${inv.id}）</button>` : (u.appParentUnactivated ? '<span style="color:var(--warn);font-weight:600">App上级未登录（暂归平台）</span>' : '<span style="color:var(--sub)">无（直接用户）</span>')}</span></div>
+        <div class="od-row"><span class="ok">关联 App / 来源</span><span class="ov">${u.userType === 'App用户' ? `${pill(u.appSource || '芝麻知妈', 'app')} <small style="color:var(--sub);margin-left:4px">${u.appParentUnactivated ? 'App上级未激活 · 激活前份额归平台' : (inv ? '继承App原直属上级' : 'App原无上级')}</small>` : (u.userType === '好友用户' ? '<span style="color:var(--sub)">小程序邀请注册（已双向同步统一账号）</span>' : '<span style="color:var(--sub)">小程序自然注册（已双向同步统一账号）</span>')}</span></div>
         <div class="od-row"><span class="ok">所属分组</span><span class="ov">${grpObj ? pill(grpObj.name, 'info') : '<span style="color:var(--sub)">未分组</span>'}</span></div>
         <div class="od-row"><span class="ok">用户等级</span><span class="ov"><span class="lvl-badge-chip">${esc(lvName)}</span> <small style="color:var(--sub);margin-left:4px">累计 ${u.orders} 单</small></span></div>
         <div class="od-row"><span class="ok">权限黑名单</span><span class="ov">${u.blacklisted ? pill('是 · 禁查券/提现/无好友奖返', 'dark') : '<span style="color:var(--good);font-weight:600">● 否</span>'}</span></div>
