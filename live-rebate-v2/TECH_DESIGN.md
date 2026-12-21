@@ -211,7 +211,7 @@ subpkg-rebate/
 | `inviter_source` | `VARCHAR(24)` | 归属来源枚举：`APP_ZHIMA`（芝麻继承）/ `APP_DMJ`（呆萌继承）/ `MP_INVITE`（小程序邀请）/ `DIRECT`（直接用户） |
 | `inviter_activated` | `TINYINT DEFAULT 0` | `1=直属上级已注册激活本小程序可正常分佣`，`0=无上级或继承的 App 上级尚未注册本小程序（下单期间上级份额归平台）` |
 | `app_sync_status` | `TINYINT DEFAULT 1` | 双向同步状态：`1=已同步统一账号中心`，`0=待异步重试补偿回写` |
-| `user_type` | `TINYINT` | `1=直接用户`，`2=好友用户`（`inviter_source != 'DIRECT'`） |
+| `user_type` | `TINYINT` | `1=直接用户`（非 App 且无分享人），`2=好友用户`（非 App 且经小程序分享绑定），`3=App用户`（注册时手机号命中芝麻/呆萌存量 App 账号） |
 | `paid_order_cnt` | `INT DEFAULT 0` | **本抖音返利小程序内**累计有效已付款子订单数（芝麻/呆萌老客首次进入从 0 起算，不继承 App 历史单数；**退单不回退**） |
 | `order_privacy_enabled` | `TINYINT DEFAULT 0` | `1=开启隐私保护`（上级看不到商品图与标题） |
 | `perm_blacklisted` / `perm_bl_reason` | `TINYINT / VARCHAR(255)` | **权限黑名单**（禁查券、禁提现、无邀请奖励、无好友返利） |
@@ -325,16 +325,16 @@ subpkg-rebate/
                 按 registeredAt ASC 排序取【注册时间最早】的记录 chosen（双 App 同号均有上级时严格取最早注册 App 的上级；仅一端有上级时自然取该端）；
                 → 忽略本次小程序 inviterCode！
                 → 关联 app_user_id = chosen.appUserId, app_source = chosen.appSource；
-                → 设 inviter_source = APP_ZHIMA / APP_DMJ, inviter_app_user_id = chosen.parentAppUserId, user_type = 2；
+                → 设 inviter_source = APP_ZHIMA / APP_DMJ, inviter_app_user_id = chosen.parentAppUserId, user_type = 3（App用户）；
                 → 查本地 t_user WHERE app_user_id = chosen.parentAppUserId：
                   * 已注册本小程序 → 写入 inviter_id = parent.id, inviter_activated = 1（正常分佣）；
                   * 未注册本小程序 → 写入 inviter_id = NULL, inviter_activated = 0（锁死归属不改绑，激活前下单上级份额归平台）。
              c) 若 withParent[] 为空（查到的全部 App 账号均无上级）：
                 按 registeredAt ASC 取最早注册账号 chosen；关联 app_user_id, app_source；
                 → 若本次携带有效 inviterCode（查得分享人 S 且 S.phone_hash != 当前手机号）：
-                  绑定 inviter_id = S.id, inviter_app_user_id = S.app_user_id, inviter_source = MP_INVITE, inviter_activated = 1, user_type = 2；
+                  绑定 inviter_id = S.id, inviter_app_user_id = S.app_user_id, inviter_source = MP_INVITE, inviter_activated = 1, user_type = 3（App用户）；
                   并调统一用户中心 bind-parent-if-empty(appUserId, S.app_user_id) 条件回写（仅当 App 侧上级仍为空时幂等写入，绝不覆盖并发产生的 App 上级）。
-                → 否则设 inviter_source = DIRECT, inviter_activated = 0, user_type = 1。
+                → 否则设 inviter_source = DIRECT, inviter_activated = 0, user_type = 3（App用户）。
            - 若 apps[] 为空（非芝麻/呆萌老用户，纯新客）：
              → 有有效非本人 inviterCode 分享人 S → 绑定 S（inviter_source = MP_INVITE, inviter_activated = 1, user_type = 2）；
              → 无分享人 → 直接用户（inviter_source = DIRECT, inviter_activated = 0, user_type = 1）；
@@ -487,7 +487,7 @@ stateDiagram-v2
 | **订单明细** | `GET /api/admin/orders` | 订单分页列表（默认当天，支持状态、失效专项、风险等级、归属状态与关键词） |
 | | `GET /api/admin/orders/:subOrderNo` | 订单详情抽屉（三层拆解、锁单规则、时间轴、手动日志） |
 | | `POST /api/admin/orders/:subOrderNo/settle-control` | 结算控制：`mode=WAIT_DAYS`（已付款/已收货均可）或 `mode=SETTLE_NOW`（仅已收货，上下级同步入账）；**必填原因** |
-| **用户与统一抽屉** | `GET /api/admin/users` | 用户分页列表（支持账户状态、用户类型、风险等级、双黑名单筛选） |
+| **用户与统一抽屉** | `GET /api/admin/users` | 用户分页列表（支持账户状态、用户类型 `直接用户 / 好友用户 / App用户`、风险等级、双黑名单筛选） |
 | | `GET /api/admin/users/:userId/summary` | 统一右侧用户抽屉上半区（基础归属、5 项资产、累计返利、健康分与风控命中） |
 | | `GET /api/admin/users/:userId/orders` | 抽屉「订单详情」Tab（与订单明细同口径，支持状态与处罚失效单过滤） |
 | | `GET /api/admin/users/:userId/withdraws` | 抽屉「提现详情」Tab |

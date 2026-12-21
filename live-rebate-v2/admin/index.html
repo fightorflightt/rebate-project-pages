@@ -285,6 +285,7 @@
   .pill.bad { background:#ffecef; color:#b4293a; }
   .pill.warn { background:#fff3df; color:#995414; }
   .pill.info { background:#e8f2ff; color:#1767da; }
+  .pill.app { background:#f1ecff; color:#6436c7; }
   .pill.dark { background:#253347; color:#ffffff; }
   .plat { display:inline-block; font-size:11px; padding:1px 5px; border-radius:3px; margin-right:5px; font-weight:600; vertical-align:baseline; background:#1c2434; color:#ffffff; }
   .subtabs { display:inline-flex; gap:3px; background:#eff3f8; padding:3px; border-radius:6px; margin-bottom:14px; flex-wrap:wrap; }
@@ -614,6 +615,8 @@ const users = [
     riskHits:[ { rule:'近 7 天退款维权占比偏高', window:'近 7 天', metric:'33.3%（2/6 单，阈值 30%）', score:30, mode:'累计风险分' }, { rule:'单日查券频次偏高', window:'近 7 天', metric:'86 次（仅提示）', score:0, mode:'仅提示' } ] },
   { id:'U10132', name:'直播间常客', phone:'18600180915', inviteCode:'DY3132', inviterId:'U10021', userType:'好友用户', alipay:'186****0915 · *敏', balance:0, reviewing:80.00, owed:6.00, pending:22.00, withdrawn:88.00, selfRebate:124.00, friendRebate:0, friendCount:0, orders:9, queries:356, withdrawCount:5, lastQuery:'2026-12-17 16:01:58', lastOrder:'2026-12-17 08:30:11', lastReviewer:'财务小李', rejectCount:3, lastRejectTime:'2026-12-17 16:22:40', lastRejectBy:'财务小李', restrictUntil:'', mpAllowed:true, joined:'2026-11-12', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'',
     riskHits:[ { rule:'近 30 天已结算后维权扣回超标', window:'近 30 天', metric:'2 次（阈值 2 次）', score:35, mode:'累计风险分' }, { rule:'抖音联盟违规订单超标', window:'近 30 天', metric:'1 单（阈值 1 单）', score:30, mode:'累计风险分' }, { rule:'高频订单号认领失败', window:'近 7 天', metric:'7 次（阈值 5 次）', score:15, mode:'累计风险分' } ] },
+  { id:'U10511', name:'晴天爱买买', phone:'13600136511', inviteCode:'DY5511', inviterId:'U10021', userType:'App用户', appSource:'芝麻知妈', alipay:'136****6511 · *晴', balance:32.40, reviewing:0, owed:0, pending:19.60, withdrawn:180.00, selfRebate:198.20, friendRebate:24.80, friendCount:2, orders:6, queries:125, withdrawCount:3, lastQuery:'2026-12-17 15:18:22', lastOrder:'2026-12-17 15:20:08', lastReviewer:'系统自动', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-11-18', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'', riskHits:[] },
+  { id:'U10513', name:'数码极客老陈', phone:'18900189513', inviteCode:'DY5513', inviterId:null, userType:'App用户', appSource:'呆萌价', appParentUnactivated:true, alipay:'189****9513 · *陈', balance:86.20, reviewing:0, owed:0, pending:42.00, withdrawn:460.00, selfRebate:588.20, friendRebate:64.50, friendCount:5, orders:15, queries:310, withdrawCount:5, lastQuery:'2026-12-17 13:55:10', lastOrder:'2026-12-17 14:02:19', lastReviewer:'运营小王', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-10-20', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'', riskHits:[] },
   { id:'U10208', name:'小花爱喝咖啡', phone:'13900139208', inviteCode:'DY9208', inviterId:'U10021', userType:'好友用户', alipay:'未绑定', balance:8.40, reviewing:0, owed:0, pending:12.80, withdrawn:0, selfRebate:21.20, friendRebate:0, friendCount:0, orders:0, queries:18, withdrawCount:0, lastQuery:'2026-12-17 10:40:00', lastOrder:'2026-12-17 10:42:15', lastReviewer:'—', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-12-17', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'',
     riskHits:[] },
   { id:'U10255', name:'省钱的猫', phone:'17700174402', inviteCode:'DY5255', inviterId:null, userType:'直接用户', alipay:'177****4402 · *婷', balance:46.80, reviewing:0, owed:0, pending:56.30, withdrawn:1360.00, selfRebate:1080.50, friendRebate:412.60, friendCount:28, orders:34, queries:612, withdrawCount:15, lastQuery:'2026-12-17 13:20:09', lastOrder:'2026-12-15 19:22:00', lastReviewer:'运营小王', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-09-18', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'',
@@ -622,15 +625,14 @@ const users = [
     riskHits:[ { rule:'近 7 天退款维权占比偏高', window:'近 7 天', metric:'35.0%（阈值 30%）', score:25, mode:'累计风险分' }, { rule:'同设备关联多账号', window:'累计', metric:'2 个账号', score:20, mode:'累计风险分' } ] },
   { id:'U10409', name:'羊毛测试号09', phone:'13700137409', inviteCode:'DY4409', inviterId:'U10255', userType:'好友用户', alipay:'137****7409 · *张', balance:12.00, reviewing:0, owed:0, pending:0, withdrawn:0, selfRebate:12.00, friendRebate:0, friendCount:0, orders:4, queries:420, withdrawCount:2, lastQuery:'2026-12-17 12:01:02', lastOrder:'2026-12-17 12:05:00', lastReviewer:'财务小李', rejectCount:2, lastRejectTime:'2026-12-16 17:40:10', lastRejectBy:'财务小李', restrictUntil:'2027-01-16', mpAllowed:false, joined:'2026-12-10', blacklisted:true, blacklistReason:'多次批量下单秒退刷高返，人工核实加入权限黑名单（全部拉黑）', rewardBlacklisted:true, rewardBlacklistReason:'关联异常刷单，同步禁止获得邀请好友奖励',
     riskHits:[ { rule:'抖音联盟违规订单超标', window:'近 30 天', metric:'3 单（阈值 1 单）', score:50, mode:'累计风险分' }, { rule:'近 7 天退款维权占比偏高', window:'近 7 天', metric:'75.0%（阈值 30%）', score:25, mode:'累计风险分' } ] },
-  { id:'U10511', name:'晴天爱买买', phone:'13600136511', inviteCode:'DY5511', inviterId:'U10021', userType:'好友用户', alipay:'136****6511 · *晴', balance:32.40, reviewing:0, owed:0, pending:19.60, withdrawn:180.00, selfRebate:198.20, friendRebate:24.80, friendCount:2, orders:6, queries:125, withdrawCount:3, lastQuery:'2026-12-17 15:18:22', lastOrder:'2026-12-17 15:20:08', lastReviewer:'系统自动', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-11-18', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'', riskHits:[] },
   { id:'U10512', name:'奶茶不加糖', phone:'15100151512', inviteCode:'DY5512', inviterId:'U10255', userType:'好友用户', alipay:'151****1512 · *琳', balance:15.80, reviewing:0, owed:0, pending:9.50, withdrawn:90.00, selfRebate:105.30, friendRebate:11.20, friendCount:1, orders:4, queries:88, withdrawCount:2, lastQuery:'2026-12-17 14:40:10', lastOrder:'2026-12-17 14:46:30', lastReviewer:'系统自动', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-11-24', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'', riskHits:[] },
-  { id:'U10513', name:'数码极客老陈', phone:'18900189513', inviteCode:'DY5513', inviterId:null, userType:'直接用户', alipay:'189****9513 · *陈', balance:86.20, reviewing:0, owed:0, pending:42.00, withdrawn:460.00, selfRebate:588.20, friendRebate:64.50, friendCount:5, orders:15, queries:310, withdrawCount:5, lastQuery:'2026-12-17 13:55:10', lastOrder:'2026-12-17 14:02:19', lastReviewer:'运营小王', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-10-20', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'', riskHits:[] },
   { id:'U10514', name:'橘子汽水', phone:'15800158514', inviteCode:'DY5514', inviterId:'U10021', userType:'好友用户', alipay:'158****8514 · *橘', balance:9.60, reviewing:0, owed:0, pending:7.40, withdrawn:40.00, selfRebate:57.00, friendRebate:0, friendCount:0, orders:2, queries:54, withdrawCount:1, lastQuery:'2026-12-17 12:30:00', lastOrder:'2026-12-17 12:35:40', lastReviewer:'系统自动', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-12-03', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'', riskHits:[] },
-  { id:'U10515', name:'居家好物控', phone:'13500135515', inviteCode:'DY5515', inviterId:'U10255', userType:'好友用户', alipay:'135****5515 · *雯', balance:54.30, reviewing:0, owed:0, pending:21.50, withdrawn:240.00, selfRebate:294.30, friendRebate:38.90, friendCount:4, orders:11, queries:204, withdrawCount:4, lastQuery:'2026-12-17 16:08:11', lastOrder:'2026-12-17 16:12:45', lastReviewer:'运营小王', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-10-29', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'', riskHits:[] }
+  { id:'U10515', name:'居家好物控', phone:'13500135515', inviteCode:'DY5515', inviterId:'U10255', userType:'App用户', appSource:'呆萌价', alipay:'135****5515 · *雯', balance:54.30, reviewing:0, owed:0, pending:21.50, withdrawn:240.00, selfRebate:294.30, friendRebate:38.90, friendCount:4, orders:11, queries:204, withdrawCount:4, lastQuery:'2026-12-17 16:08:11', lastOrder:'2026-12-17 16:12:45', lastReviewer:'运营小王', rejectCount:0, lastRejectTime:'', lastRejectBy:'', restrictUntil:'', mpAllowed:true, joined:'2026-10-29', blacklisted:false, blacklistReason:'', rewardBlacklisted:false, rewardBlacklistReason:'', riskHits:[] }
 ];
 
 const getUser = id => users.find(u => u.id === id) || null;
 const uname = id => (getUser(id) || {}).name || '—';
+const userTypePill = t => pill(t, t === '好友用户' ? 'warn' : t === 'App用户' ? 'app' : 'info');
 const findUserByQuery = q => {
   const s = (q || '').trim().toUpperCase();
   if (!s) return null;
@@ -661,7 +663,7 @@ const orders = [
   { id:'DY2026121700488', parent:'DY2026121700480', uid:null, plat:'抖音', source:'抖音常规计划', title:'安踏氢跑鞋 3 代 男款 抖音旗舰店', pay:299.00, commission:42.00, rebate:null, parentRebate:null, status:'已付款', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 15:46', received:'—', settle:'—', days:null, linked:false, claimed:false, ratioRule:'—', manualLogs:[] },
   { id:'DY2026121700512', parent:'DY2026121700510', uid:'U10511', plat:'抖音', source:'抖音团长高佣', title:'润百颜玻尿酸次抛精华 30 支 补水保湿', pay:199.00, commission:34.00, rebate:23.80, parentRebate:3.40, status:'已收货', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 15:20', received:'2026-12-17 16:05', settle:'预计 2027-01-06 16:05', days:20, linked:true, claimed:false, ratioRule:'钻石会员 · 佣金≥¥30（自身70%/好友10%）', manualLogs:[] },
   { id:'DY2026121700536', parent:'DY2026121700530', uid:'U10512', plat:'抖音', source:'抖音常规计划', title:'维达超韧抽纸 3 层 24 包 整箱家用', pay:49.90, commission:7.50, rebate:6.00, parentRebate:0.75, status:'已结算', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 14:46', received:'2026-12-17 15:50', settle:'2026-12-17 15:50', days:0, linked:true, claimed:false, ratioRule:'钻石会员 · 佣金≤¥10（自身80%/好友10%）', manualLogs:[] },
-  { id:'DY2026121700561', parent:'DY2026121700560', uid:'U10513', plat:'抖音', source:'抖音团长高佣', title:'小米米家高速吹风机 H501 负离子速干', pay:249.00, commission:30.00, rebate:21.00, parentRebate:0, status:'已收货', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 14:02', received:'2026-12-17 15:35', settle:'预计 2027-01-06 15:35', days:20, linked:true, claimed:false, ratioRule:'钻石会员 · 佣金≤¥30（自身70%/直接用户）', manualLogs:[] },
+  { id:'DY2026121700561', parent:'DY2026121700560', uid:'U10513', plat:'抖音', source:'抖音团长高佣', title:'小米米家高速吹风机 H501 负离子速干', pay:249.00, commission:30.00, rebate:21.00, parentRebate:0, status:'已收货', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 14:02', received:'2026-12-17 15:35', settle:'预计 2027-01-06 15:35', days:20, linked:true, claimed:false, ratioRule:'钻石会员 · 佣金≤¥30（自身70%/App上级未激活归平台）', manualLogs:[] },
   { id:'DY2026121700589', parent:'DY2026121700580', uid:'U10514', plat:'抖音', source:'抖音常规计划', title:'良品铺子手剥松子 250g 罐装 年货零食', pay:68.00, commission:12.00, rebate:11.46, parentRebate:1.20, status:'已付款', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 12:35', received:'—', settle:'收货后 7 天', days:7, linked:true, claimed:false, ratioRule:'铂金会员 · 佣金≤¥20（自身95.6%/好友10%）', manualLogs:[] },
   { id:'DY2026121700604', parent:'DY2026121700600', uid:'U10515', plat:'抖音', source:'抖音团长高佣', title:'苏泊尔远红外电饭煲 4L 球釜内胆', pay:369.00, commission:44.00, rebate:30.80, parentRebate:4.40, status:'已收货', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 16:12', received:'2026-12-17 16:28', settle:'预计 2027-01-06 16:28', days:20, linked:true, claimed:false, ratioRule:'钻石会员 · 佣金≥¥30（自身70%/好友10%）', manualLogs:[] },
   { id:'DY2026121700628', parent:'DY2026121700620', uid:'U10021', plat:'抖音', source:'抖音团长高佣', title:'欧莱雅紫熨斗眼霜 30ml 淡纹抗皱礼盒', pay:279.00, commission:48.00, rebate:33.60, parentRebate:0, status:'已付款', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 16:19', received:'—', settle:'收货后 20 天', days:20, linked:true, claimed:false, ratioRule:'用户分组（VIP 团长组 · 70%/0%，直接用户）', manualLogs:[] },
@@ -1325,7 +1327,7 @@ pages.users = () => {
     <div class="filter-grid">
       <label class="f-item wide"><span>关键词搜索</span><input type="search" placeholder="邀请码 / 手机号 / 用户 ID / 昵称 / 邀请人" value="${esc(S.f.uq || '')}" data-f="uq"></label>
       ${fSel('ufilter', ['全部','有欠款','有提现在审','未绑支付宝'], ft, '账户状态')}
-      ${fSel('utype', ['全部','直接用户','好友用户'], ut, '用户类型')}
+      ${fSel('utype', ['全部','直接用户','好友用户','App用户'], ut, '用户类型')}
       ${fSel('urisk', ['全部','低风险','中风险','高风险'], rk, '风控等级')}
       ${fSel('ubl', ['全部','正常','权限黑名单','奖励黑名单'], bl, '黑名单')}
       <div class="f-actions"><button data-act="reset-users">重置</button></div>
@@ -1346,8 +1348,8 @@ pages.users = () => {
     const grp = groupOf(u.id);
     return [
       `<button class="user-link-btn" data-act="user" data-id="${u.id}" title="点击查看用户全维详情">${esc(u.name)}</button> <small style="display:inline;color:var(--sub)">${u.id}</small><small>${u.phone} · 码 ${u.inviteCode}</small><small>${u.joined} 注册</small>`,
-      `<div>${pill(u.userType, u.userType === '好友用户' ? 'warn' : 'info')} ${grp !== '—' ? pill(grp, '') : ''}</div>`
-        + `<small>邀请人：${inv ? `<button class="link" style="padding:0;font-size:11.5px" data-act="user" data-id="${inv.id}">${esc(inv.name)}(${inv.id})</button>` : '无'}</small>`,
+      `<div>${userTypePill(u.userType)} ${grp !== '—' ? pill(grp, '') : ''}</div>`
+        + `<small>邀请人：${inv ? `<button class="link" style="padding:0;font-size:11.5px" data-act="user" data-id="${inv.id}">${esc(inv.name)}(${inv.id})</button>` : (u.appParentUnactivated ? '<span style="color:var(--warn)">App上级未登录</span>' : '无')}</small>`,
       u.alipay === '未绑定' ? pill('未绑定', '') : `<span style="font-size:12px">${esc(u.alipay)}</span>`,
       `<div class="money-stack">
         <div><span>可提 </span><b>${yuan(u.balance)}</b></div>
@@ -1971,7 +1973,7 @@ function unifiedUserDrawer(u) {
           <div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
               <span class="od-id">${esc(u.name)}</span>
-              ${pill(u.userType, u.userType === '好友用户' ? 'warn' : 'info')}
+              ${userTypePill(u.userType)}
               <span class="lvl-badge-chip">${esc(lvName)}</span>
               ${pill(h.level, h.cls)}
               ${u.blacklisted ? pill('权限黑名单', 'dark') : ''}
@@ -2008,7 +2010,7 @@ function unifiedUserDrawer(u) {
         <div class="od-panel-title">基础与归属信息</div>
         <div class="od-row"><span class="ok">手机号</span><span class="ov">${u.phone}</span></div>
         <div class="od-row"><span class="ok">支付宝</span><span class="ov">${u.alipay === '未绑定' ? pill('未绑定', '') : esc(u.alipay)}</span></div>
-        <div class="od-row"><span class="ok">邀请人</span><span class="ov">${inv ? `<button class="user-link-btn" data-act="ud-jump-user" data-id="${inv.id}">${esc(inv.name)}（${inv.id}）</button>` : '<span style="color:var(--sub)">无（直接用户）</span>'}</span></div>
+        <div class="od-row"><span class="ok">邀请人</span><span class="ov">${inv ? `<button class="user-link-btn" data-act="ud-jump-user" data-id="${inv.id}">${esc(inv.name)}（${inv.id}）</button>` : (u.appParentUnactivated ? '<span style="color:var(--warn);font-weight:600">App上级未登录（暂归平台）</span>' : '<span style="color:var(--sub)">无（直接用户）</span>')}</span></div>
         <div class="od-row"><span class="ok">所属分组</span><span class="ov">${grpObj ? pill(grpObj.name, 'info') : '<span style="color:var(--sub)">未分组</span>'}</span></div>
         <div class="od-row"><span class="ok">用户等级</span><span class="ov"><span class="lvl-badge-chip">${esc(lvName)}</span> <small style="color:var(--sub);margin-left:4px">累计 ${u.orders} 单</small></span></div>
         <div class="od-row"><span class="ok">权限黑名单</span><span class="ov">${u.blacklisted ? pill('是 · 禁查券/提现/无好友奖返', 'dark') : '<span style="color:var(--good);font-weight:600">● 否</span>'}</span></div>
@@ -2127,7 +2129,7 @@ function orderDrawer(o) {
         ${uh ? `<div class="od-row"><span class="ok">账号健康分</span><span class="ov"><b>${uh.health} 分</b> ${pill(uh.level, uh.cls)}</span></div>` : ''}
         <div class="od-row">
           <span class="ok">直属上级</span>
-          <span class="ov">${inv ? `<button class="user-link-btn" data-act="user-from-order" data-id="${inv.id}" data-oid="${o.id}">${esc(inv.name)}（${inv.id}）</button>` : '<span style="color:var(--sub)">无（直接用户）</span>'}</span>
+          <span class="ov">${inv ? `<button class="user-link-btn" data-act="user-from-order" data-id="${inv.id}" data-oid="${o.id}">${esc(inv.name)}（${inv.id}）</button>` : (u && u.appParentUnactivated ? '<span style="color:var(--warn);font-weight:600">App上级未登录（暂归平台）</span>' : '<span style="color:var(--sub)">无（直接用户）</span>')}</span>
         </div>
         <div class="od-row">
           <span class="ok">归属方式</span>
@@ -2308,7 +2310,7 @@ function groupMembersDrawer(idx) {
             <div class="pick-user-left">
               <div class="pick-av">${esc(u.name.charAt(0))}</div>
               <div>
-                <div><b>${esc(u.name)}</b> <small style="display:inline;color:var(--sub)">${u.id}</small> ${pill(u.userType, u.userType==='好友用户'?'warn':'info')}</div>
+                <div><b>${esc(u.name)}</b> <small style="display:inline;color:var(--sub)">${u.id}</small> ${userTypePill(u.userType)}</div>
                 <div style="font-size:11.5px;color:var(--sub)">${u.phone} · 邀请码 ${u.inviteCode}${og ? ` · <span class="warn-txt">当前属「${esc(og.name)}」，加入将自动迁入</span>` : ''}</div>
               </div>
             </div>
@@ -2353,7 +2355,7 @@ function groupMembersDrawer(idx) {
     ${table(['用户 / 用户 ID','手机号 / 邀请码','用户类型','累计订单','操作'], shownMembers.map(u => [
       `<button class="user-link-btn" data-act="user" data-id="${u.id}">${esc(u.name)}</button><small>${u.id}</small>`,
       `${u.phone}<small>码 ${u.inviteCode}</small>`,
-      pill(u.userType, u.userType==='好友用户'?'warn':'info'),
+      userTypePill(u.userType),
       `<span class="num">${u.orders} 单</span>`,
       `<button type="button" class="link danger" data-act="gm-remove" data-i="${idx}" data-uid="${u.id}">移出分组</button>`
     ]), memberObjs.length ? '组内没有匹配筛选条件的成员' : '当前分组暂无成员，请在上方输入昵称 / 手机号 / 邀请码查询并添加')}`,
@@ -2401,7 +2403,7 @@ function addUserModal() {
           <div class="pick-user-left">
             <div class="pick-av">${esc(u.name.charAt(0))}</div>
             <div>
-              <div><b>${esc(u.name)}</b> <small style="display:inline;color:var(--sub)">${u.id}</small> ${pill(u.userType, u.userType==='好友用户'?'warn':'info')}</div>
+              <div><b>${esc(u.name)}</b> <small style="display:inline;color:var(--sub)">${u.id}</small> ${userTypePill(u.userType)}</div>
               <div style="font-size:11.5px;color:var(--sub)">${u.phone} · 邀请码 ${u.inviteCode} · 累计 ${u.orders} 单</div>
             </div>
           </div>
