@@ -2,8 +2,8 @@
 
 | 项目 | 说明 |
 |---|---|
-| 文档版本 | v2.3（与 PRD / 高保真 UI / 管理后台 100% 对齐） |
-| 更新日期 | 2026-12-19 |
+| 文档版本 | v2.3（与 PRD 100% 对齐 · 含芝麻/呆萌 App 账号双向打通设计） |
+| 更新日期 | 2026-12-21 |
 | 适用对象 | 微信小程序前端、管理后台前端、服务端研发、测试与运维 |
 | 配套材料 | [需求文档（PRD.md）](PRD.md) · [功能列表（FEATURES.md）](FEATURES.md) · [测试用例（TEST_CASES.md）](TEST_CASES.md) · [UI 交付清单（ui/HANDOFF.md）](ui/HANDOFF.md) |
 
@@ -21,7 +21,7 @@ flowchart LR
     ADM["管理后台端<br/>13 页自适应中后台"] --> GW
 
     subgraph SVC["返利核心服务（模块化单体 · 领域清晰拆分）"]
-      U["用户与邀请域<br/>注册绑定 · 隐私 · 双黑名单"]
+      U["用户与邀请域<br/>手机号注册 · App 双向打通 · 双黑名单"]
       Q["查券与模板域<br/>抖音双库并发 · 11 套回复"]
       O["订单与计费域<br/>同步/认领 · 锁单分佣 · 结算"]
       W["账本与提现域<br/>钱包/流水 · 扣回抵扣 · 打款"]
@@ -36,8 +36,9 @@ flowchart LR
 
     SVC --> DB[("MySQL 8.0<br/>核心交易与资金账本")]
     SVC --> RDS[("Redis 7<br/>锁 · 幂等 · 热点配置 · 限次")]
-    JOB["定时调度 / 异步队列<br/>增量同步 · 到期结算 · 打款轮询"] --> SVC
+    JOB["定时调度 / 异步队列<br/>增量同步 · 到期结算 · 打款轮询 · 账号补偿"] --> SVC
 
+    U --> APPUC["芝麻/呆萌 App 统一用户中心<br/>手机号查重 · 上级继承 · 双向回写"]
     Q --> DY["抖音精选联盟 API<br/>高佣库/普通库 · 订单拉取"]
     O --> DY
     W --> ALI["支付宝单笔转账 API<br/>打款 · 查单补偿"]
@@ -116,7 +117,7 @@ subpkg-rebate/
 | **顶部单条同步提示条** | 每次 `onShow` 拉取 `GET /api/mp/orders/sync-badge`，仅当 `unreadCount > 0` 时渲染单条暖金条；点击条本体、关闭 `×` 或进入「我的订单」立即调用 `POST /api/mp/orders/sync-read` 推进服务端游标并本地隐藏。 |
 | **剪贴板自动识别浮卡** | `onShow` 检查微信隐私授权后调用 `wx.getClipboardData`；提取疑似抖音口令并计算哈希 `clipHash`，若与本地 Storage 中 `ignoredClipHash` 不同且未查询过，则调用轻量预解析接口弹出浮卡；点 `×` 记录 `ignoredClipHash` 不再重弹。 |
 | **清空记录双端同步** | 二次确认后调用 `POST /api/mp/chat/clear`，同时清空本地 Pinia 中首页聊天流与查询记录列表；切回首页进入空态（左「新手教程」、右「查一个试试」）。 |
-| **邀请分享与永久绑定** | 「立即邀请」使用 `<button open-type="share">`，`onShareAppMessage` 返回 `path: '/subpkg-rebate/pages/home/index?inviterCode=' + user.inviteCode` 与 5:4 分享图；被邀用户在 `App.onLaunch` / 页面 `onLoad` 缓存 `inviterCode`，首次 `wx.login` 注册时随请求提交服务端永久锁定。 |
+| **登录注册与邀请永久绑定** | 「立即邀请」使用 `<button open-type="share">`，`onShareAppMessage` 返回 `path: '/subpkg-rebate/pages/home/index?inviterCode=' + user.inviteCode` 与 5:4 分享图；被邀用户在 `App.onLaunch` / 页面 `onLoad` 缓存 `inviterCode`。进入小程序先调 `POST /api/mp/auth/login` 静默换态，若返回 `needPhoneRegister: true` 则引导通过 `<button open-type="getPhoneNumber">` 微信一键授权手机号，将 `jsCode + phoneCode + inviterCode` 一并提交 `POST /api/mp/auth/register` 完成芝麻/呆萌老客查重、上级仲裁与永久锁定。 |
 | **隐私保护开关** | 「我的订单」切换开关调用 `PATCH /api/mp/user/privacy`；**脱敏由后端直接完成**，前端仅根据返回 `privacyMasked: true` 渲染隐私锁占位与「好友已开启隐私保护 · 商品信息已隐藏」。 |
 | **提现动态配置与防重** | 进入提现页并行拉取钱包资产与提现配置；`feeRate === 0` 时隐藏手续费 DOM、`rewardEnabled === false` 时整块隐藏奖励横幅与弹窗奖励提示；提现按钮加防抖与前端生成 `clientRequestId` 幂等提交。 |
 | **订阅消息授权** | 仅在用户点击触发（查券 / 认领 / 查看订单 / 提现提交）时调用 `wx.requestSubscribeMessage` 申请 4 类模板（支付成功 / 订单等待 / 订单取消 / 订单结算），并将用户同意的模板列表回传后端累加可发次数。 |
@@ -202,11 +203,16 @@ subpkg-rebate/
 | `id` | `BIGINT` | 主键（业务展示为 `用户 ID`，如 `U10021` 或数字 ID） |
 | `wx_openid` / `wx_unionid` | `VARCHAR(64)` | `UNIQUE(wx_openid)`，微信登录唯一标识 |
 | `nickname` | `VARCHAR(64)` | 昵称 |
-| `phone_enc` / `phone_mask` / `phone_hash` | `VARCHAR` | 手机号 AES 加密存储 + 脱敏展示 + 哈希精确检索 |
+| `phone_enc` / `phone_mask` / `phone_hash` | `VARCHAR` | 手机号 AES 加密存储 + 脱敏展示 + `UNIQUE(phone_hash)` 精确检索与 App 账号查重主键 |
+| `app_user_id` / `app_source` | `VARCHAR(64) / VARCHAR(16)` | `INDEX(app_user_id)`，绑定的统一账号主 ID 及来源（`ZHIMA` 芝麻知妈 / `DMJ` 呆萌价 / `MP_NEW` 小程序新建双向同步） |
 | `invite_code` | `VARCHAR(16)` | `UNIQUE`，个人专属邀请码 |
-| `inviter_id` | `BIGINT NULL` | 直属上级用户 ID；**首次注册写入后代码层与触发器禁止修改** |
-| `user_type` | `TINYINT` | `1=直接用户`，`2=好友用户`（`inviter_id IS NOT NULL`） |
-| `paid_order_cnt` | `INT DEFAULT 0` | 累计有效已付款子订单数（用于双层杀熟等级判定，**退单不回退**） |
+| `inviter_id` | `BIGINT NULL` | 已注册激活本小程序的直属上级 `t_user.id`；若继承的 App 上级尚未注册本小程序则暂为 `NULL`，**非空后禁止修改**（仅允许未激活上级首次注册时从 `NULL` 原子回填一次） |
+| `inviter_app_user_id` | `VARCHAR(64) NULL` | `INDEX(inviter_app_user_id)`，直属上级在芝麻/呆萌 App 侧的主账号 ID（用于锁死归属防改绑，以及上级后续注册小程序时自动唤醒下级） |
+| `inviter_source` | `VARCHAR(24)` | 归属来源枚举：`APP_ZHIMA`（芝麻继承）/ `APP_DMJ`（呆萌继承）/ `MP_INVITE`（小程序邀请）/ `DIRECT`（直接用户） |
+| `inviter_activated` | `TINYINT DEFAULT 0` | `1=直属上级已注册激活本小程序可正常分佣`，`0=无上级或继承的 App 上级尚未注册本小程序（下单期间上级份额归平台）` |
+| `app_sync_status` | `TINYINT DEFAULT 1` | 双向同步状态：`1=已同步统一账号中心`，`0=待异步重试补偿回写` |
+| `user_type` | `TINYINT` | `1=直接用户`，`2=好友用户`（`inviter_source != 'DIRECT'`） |
+| `paid_order_cnt` | `INT DEFAULT 0` | **本抖音返利小程序内**累计有效已付款子订单数（芝麻/呆萌老客首次进入从 0 起算，不继承 App 历史单数；**退单不回退**） |
 | `order_privacy_enabled` | `TINYINT DEFAULT 0` | `1=开启隐私保护`（上级看不到商品图与标题） |
 | `perm_blacklisted` / `perm_bl_reason` | `TINYINT / VARCHAR(255)` | **权限黑名单**（禁查券、禁提现、无邀请奖励、无好友返利） |
 | `reward_blacklisted` / `reward_bl_reason` | `TINYINT / VARCHAR(255)` | **奖励黑名单**（禁获邀请奖励与好友返利，不影响本人查券提现） |
@@ -249,7 +255,7 @@ subpkg-rebate/
 | `sub_order_no` / `parent_order_no` | `VARCHAR(64)` | **`UNIQUE(platform, sub_order_no)`** |
 | `item_id` / `item_title` / `item_img` | `VARCHAR` | 商品信息 |
 | `plan_source` | `VARCHAR(32)` | `HIGH_COMM`（高佣库）/ `NORMAL`（普通库） |
-| `user_id` / `inviter_id` | `BIGINT NULL` | 下单人 ID / 锁单时的直属上级 ID（未归属时 `user_id IS NULL`） |
+| `user_id` / `inviter_id` / `inviter_app_user_id` | `BIGINT / BIGINT / VARCHAR` | 下单人 ID / 锁单时已激活的直属上级 ID（未激活 App 上级时 `inviter_id IS NULL` 且 `friend_rebate_cents = 0`，上级份额归平台）/ 上级 App 账号快照 |
 | `link_status` / `is_claimed` | `TINYINT` | `0=未归属, 1=已归属`；`1=粘贴认领入库` |
 | `order_status` | `VARCHAR(16)` | `PAID`（已付款）/ `RECEIVED`（已收货）/ `SETTLED`（已结算）/ `INVALID`（已失效） |
 | `invalid_type` / `invalid_reason` | `VARCHAR` | `REFUND`（退款维权）/ `VIOLATION`（违规订单）+ 失效原因 |
@@ -301,7 +307,56 @@ subpkg-rebate/
 
 ## 五、后端核心引擎、状态机与并发安全
 
-### 5.1 抖音查券双库并发与 11 套回复路由
+### 5.1 芝麻/呆萌 App 账号双向打通、注册仲裁与上级唤醒引擎
+
+小程序用户系统与芝麻知妈 / 呆萌价 App 用户系统采用 **「账号与 1 级上级双向打通，钱包与双层杀熟单数保持小程序独立」** 架构，全量注册流程严格执行以下 4 段防重与防撬客机制：
+
+1. **手机号为主键 + 分布式防并发锁**：
+   - 新用户通过 `POST /api/mp/auth/register` 提交 `jsCode + phoneCode + inviterCode`；后端调用微信接口换取 `openid`、`unionid` 及规范化 11 位手机号，计算 `phone_hash` 并获取 Redis 分布式锁 `lock:reg:phone:{phoneHash}`（TTL 15s），防止多设备并发注册产生双账号或竞态改绑。
+   - **严禁异常降级放行（防撬老客底线）**：调用芝麻/呆萌统一用户中心接口按手机号查重时，若接口超时或返回 5xx，**必须直接失败返回「网络开小差，请稍后重试」**，严禁静默降级按小程序 `inviterCode` 直接注册，杜绝因接口抖动导致大量 App 老客被错误绑定给陌生分享人。
+2. **双 App 查重与归属仲裁算法**：
+   ```text
+   Step 1: 调统一用户中心 lookup-by-phone(phoneHash)，同时返回芝麻知妈（ZHIMA）与呆萌价（DMJ）命中的账号列表 apps[]
+           每项包含 { appSource, appUserId, registeredAt, parentAppUserId }
+   Step 2: 判定是否为 App 老用户与直属上级裁决：
+           - 若 apps[] 非空（命中至少一个 App 账号）：
+             a) 取 apps[] 中 parentAppUserId IS NOT NULL 的子集 withParent[]；
+             b) 若 withParent[] 非空：
+                按 registeredAt ASC 排序取【注册时间最早】的记录 chosen（双 App 同号均有上级时严格取最早注册 App 的上级；仅一端有上级时自然取该端）；
+                → 忽略本次小程序 inviterCode！
+                → 关联 app_user_id = chosen.appUserId, app_source = chosen.appSource；
+                → 设 inviter_source = APP_ZHIMA / APP_DMJ, inviter_app_user_id = chosen.parentAppUserId, user_type = 2；
+                → 查本地 t_user WHERE app_user_id = chosen.parentAppUserId：
+                  * 已注册本小程序 → 写入 inviter_id = parent.id, inviter_activated = 1（正常分佣）；
+                  * 未注册本小程序 → 写入 inviter_id = NULL, inviter_activated = 0（锁死归属不改绑，激活前下单上级份额归平台）。
+             c) 若 withParent[] 为空（查到的全部 App 账号均无上级）：
+                按 registeredAt ASC 取最早注册账号 chosen；关联 app_user_id, app_source；
+                → 若本次携带有效 inviterCode（查得分享人 S 且 S.phone_hash != 当前手机号）：
+                  绑定 inviter_id = S.id, inviter_app_user_id = S.app_user_id, inviter_source = MP_INVITE, inviter_activated = 1, user_type = 2；
+                  并调统一用户中心 bind-parent-if-empty(appUserId, S.app_user_id) 条件回写（仅当 App 侧上级仍为空时幂等写入，绝不覆盖并发产生的 App 上级）。
+                → 否则设 inviter_source = DIRECT, inviter_activated = 0, user_type = 1。
+           - 若 apps[] 为空（非芝麻/呆萌老用户，纯新客）：
+             → 有有效非本人 inviterCode 分享人 S → 绑定 S（inviter_source = MP_INVITE, inviter_activated = 1, user_type = 2）；
+             → 无分享人 → 直接用户（inviter_source = DIRECT, inviter_activated = 0, user_type = 1）；
+             → 同步调统一用户中心 sync-register(phone, parentAppUserId) 幂等新建基础账号并写入直属上级，获取返回 app_user_id（若回写短暂失败置 app_sync_status = 0 入异步补偿队列，确保用户后续下载 App 时自动沿用同一账号与上级）。
+   Step 3: 写入本地 t_user（paid_order_cnt 固定从 0 起算，不继承 App 历史单数）与 t_wallet_account（独立小程序钱包）。
+   ```
+3. **未激活 App 上级后注册自动唤醒（不追溯历史单）**：
+   - 任意用户 A 完成小程序注册并落库 `t_user`（拿到 `A.id` 与 `A.app_user_id`）后，同事务或紧随原子执行批量唤醒：
+     ```sql
+     UPDATE t_user
+     SET inviter_id = :A_mp_user_id,
+         inviter_activated = 1,
+         updated_at = NOW(3)
+     WHERE inviter_app_user_id = :A_app_user_id
+       AND inviter_id IS NULL;
+     ```
+   - 唤醒完成后，此前已挂靠在 A 名下的下级 B 立即进入 A 的「好友明细」列表；**此后 B 新付款 / 新认领的子订单开始正常向 A 计算并结算 1 级好友返利**；A 激活前 B 已锁单（待结算或已结算）的历史订单保持原锁单快照不变（原上级份额已归平台），**绝不追溯补发**。
+4. **严格边界校验**：
+   - 即使 App 侧支持多级代理分润，小程序分佣引擎只读 `t_user.inviter_id` 这一层直属上级，**不做二级及以上级联分佣**；
+   - 禁止自邀循环绑定（校验 `S.id != newUser.id && S.phone_hash != newUser.phone_hash` 且校验不构成 `A → B → A` 互绑）。
+
+### 5.2 抖音查券双库并发与 11 套回复路由
 
 1. **输入识别管道**：收到用户输入文本 `rawText` → 先检查用户 `perm_blacklisted`（若命中直接返回温和拦截提示，不调用上游）→ 判断是否纯 18--20 位数字（路由订单号认领）→ 判断是否命中后台配置的推荐触发词（路由模板 5 `抖音推荐列表`）→ 提取文本中所有抖音口令/链接（最多 5 条防恶意大文本）。
 2. **双库并发查券（单商品）**：并行请求抖音精选联盟「高佣商品库（团长/活动计划）」与「普通商品库（常规计划）」：
@@ -310,7 +365,7 @@ subpkg-rebate/
    - 两库同时命中 → 分别计算两套预估返利并生成双链口令，渲染模板 4（`抖音高低佣查询成功`，默认选中高佣，可切换普通链接，不展示差额文案）。
 3. **归属追踪标识**：转链时向抖音接口传入稳定追踪参数 `external_info = "u_" + user_id`（长度与字符集严格按抖音联盟文档编码），用于订单回调自动归属。
 
-### 5.2 订单同步、认领与双层分佣锁单引擎
+### 5.3 订单同步、认领与双层分佣锁单引擎
 
 1. **增量同步与兜底**：定时任务每 1 分钟按「订单更新时间」拉取最近 10 分钟窗口（重叠 9 分钟防漏单），另设每小时补扫近 24 小时兜底；按 `(platform, sub_order_no)` 幂等 Upsert。
 2. **分佣优先级匹配器（命中即停）**：
@@ -322,9 +377,9 @@ subpkg-rebate/
            - 若启用高客单保护且 (pay_cents >= pay_threshold || comm_cents >= comm_threshold)：
              直接取最高单数老客等级（如钻石会员），并按单笔封顶 cap_cents 截断自身返利；
            - 否则按 t_user.paid_order_cnt 定位等级，再按 comm_cents <= max_comm_cents 命中首条档位。
-   Step 5: 校验权限与奖励黑名单：
+   Step 5: 校验权限、奖励黑名单与上级激活状态：
            - 下单人 perm_blacklisted = 1 → 自身与上级返利均置 0；
-           - 下单人无上级 || 上级 perm_blacklisted = 1 || 上级 reward_blacklisted = 1 → 上级返利置 0。
+           - 下单人无上级 || inviter_activated = 0（继承的 App 上级未注册激活本小程序）|| 上级 perm_blacklisted = 1 || 上级 reward_blacklisted = 1 → 上级返利置 0，原份额归平台。
    Step 6: 精确整数算佣：
            - self_cents = floor(comm_cents * self_bp / 10000)（高客单封顶时再 min(self_cents, cap_cents)）
            - friend_cents = floor(comm_cents * friend_bp / 10000)
@@ -345,7 +400,7 @@ subpkg-rebate/
      - 下单时间超过 `claimValidDays`（默认 7 天）→ 拒绝认领；
      - 满足条件 → 事务内绑定 `user_id`、`inviter_id`、标记 `is_claimed = 1`、执行上述 7 步锁单分佣并返回模板 8（`抖音订单绑定成功`）。
 
-### 5.3 上下级同生同灭结算、自动扣回与防死锁事务
+### 5.4 上下级同生同灭结算、自动扣回与防死锁事务
 
 ```mermaid
 stateDiagram-v2
@@ -374,7 +429,7 @@ stateDiagram-v2
      - 更新 `available_cents -= deduct_avail`、`debt_cents += to_debt`，写入 `t_clawback_record` 与 `t_wallet_ledger`；
    - **并发在途提现保护**：扣回若发现该用户存在 `PENDING`（待审核）提现且产生了新欠款 `to_debt > 0`，在提现审核列表标红预警；审核员驳回该提现时，退回本金自动走「先抵扣 `debt_cents`、余款回 `available_cents`」的统一退款逻辑，杜绝带欠款套现。
 
-### 5.4 健康分滑动窗风控与支付宝打款闭环
+### 5.5 健康分滑动窗风控与支付宝打款闭环
 
 1. **账号健康分实时计算**：
    - `health_score = max(0, 100 - sum(命中且处理方式为「累计风险分」的启用规则分值))`；
@@ -397,11 +452,12 @@ stateDiagram-v2
 
 > 统一返回包装：`{ code: 0, message: "ok", data: ... }`；用户端前缀 `/api/mp`，管理后台前缀 `/api/admin`；所有金额字段均返回整型分（或同时提供格式化元字符串，前后端联调约定统一即可）。
 
-### 6.1 微信小程序端接口（18 个核心接口）
+### 6.1 微信小程序端接口（19 个核心接口）
 
 | 模块 | Method & Path | 核心职责与要点 |
 |---|---|---|
-| **登录与用户** | `POST /api/mp/auth/login` | `wx.login` 换 Token；首次注册原子绑定 `inviterCode`（不可改绑） |
+| **登录与用户** | `POST /api/mp/auth/login` | `wx.login` 静默换态；已注册用户直接签发 Token，未注册新用户返回 `needPhoneRegister: true` 引导微信一键授权手机号 |
+| | `POST /api/mp/auth/register` | 提交 `jsCode + phoneCode + inviterCode`；查芝麻/呆萌老客仲裁上级、双向同步统一账号中心、唤醒名下待激活下级并签发 Token |
 | | `GET /api/mp/user/profile` | 返回用户脱敏信息、余额概况、隐私开关、支付宝绑定态（**严禁返回等级/杀熟比例/黑名单内部词**） |
 | | `PATCH /api/mp/user/privacy` | 切换「隐私保护」开关，实时作用于上级订单脱敏 |
 | | `PUT /api/mp/user/alipay` | 绑定/修改支付宝账号与真实姓名（不影响在途提现快照） |
@@ -450,6 +506,14 @@ stateDiagram-v2
 | | `GET / POST / DELETE /api/admin/special/groups/:id/members` | 分组详情与按昵称/手机/邀请码/用户 ID 检索添加/移出成员 |
 | | `GET /api/admin/users/lookup` | 轻量用户检索接口（供新建分组与添加指定用户弹窗使用） |
 
+### 6.3 芝麻/呆萌 App 统一用户中心内部对接契约（3 个内部接口）
+
+| Method & Path | 核心职责与幂等约定 |
+|---|---|
+| `POST /internal/app-uc/user/lookup-by-phone` | 入参 `phoneHash` / AES 加密手机号，并发查询芝麻知妈与呆萌价两套用户库，返回命中的账号列表（含 `appSource`、`appUserId`、`registeredAt`、`parentAppUserId`）；接口异常禁止降级放行 |
+| `POST /internal/app-uc/user/sync-register` | 小程序纯新客注册后双向建档，入参手机号、微信 `unionid` 与直属上级 `parentAppUserId`，按手机号幂等返回 `appUserId`（防止用户后续安装 App 改绑） |
+| `POST /internal/app-uc/user/bind-parent-if-empty` | App 原无上级老客在小程序绑定分享人后条件回写上级，服务端执行 `UPDATE ... SET parent_id = ? WHERE user_id = ? AND parent_id IS NULL`，绝不覆盖已有 App 上级 |
+
 ---
 
 ## 七、安全合规、对账监控与研发排期建议
@@ -470,7 +534,7 @@ stateDiagram-v2
 
 | 阶段 | 核心交付物 | 验收卡点 |
 |---|---|---|
-| **W1：底座与外部联调** | MySQL 14 张核心表建表、版本化配置中心、抖音双库查券/订单同步 Demo、支付宝转账沙箱与微信 4 类订阅模板申请 | 抖音双库并发跑通、支付宝转账三态查单跑通 |
+| **W1：底座与外部联调** | MySQL 14 张核心表建表（含 App 双向打通字段）、芝麻/呆萌统一用户中心查重与回写联调、版本化配置中心、抖音双库查券/订单同步 Demo、支付宝转账沙箱与微信 4 类订阅模板申请 | App 老客查重仲裁与双向回写跑通、抖音双库并发跑通、支付宝转账三态查单跑通 |
 | **W2：核心引擎与小程序端** | 锁单分佣引擎、认领防爆破、上下级同步结算与扣回抵扣事务；小程序 7 个页面 1:1 还原与联调 | 通过 `TEST_CASES.md` 全部用户端 21 条用例 |
 | **W3：管理后台与风控闭环** | 后台 13 页（固定上下与右侧操作栏 + 3 档自适应）、统一右侧用户抽屉、订单顶部操作条、滑动窗健康分与双黑名单 | 通过 `TEST_CASES.md` 全部后台 19 条用例 |
 | **W4：资金红线回归与灰度** | 并发扣回/提现压测、支付宝超时补偿演练、P0 资金 10 条红线全量验收、白名单代理灰度放量 | 10 条 P0 红线 100% 通过，账目日检零误差 |
