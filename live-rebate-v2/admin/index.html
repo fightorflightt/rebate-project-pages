@@ -656,7 +656,7 @@ function levelNameOf(u) {
 const orders = [
   { id:'DY2026121700181', parent:'DY2026121700180', uid:'U10087', plat:'抖音', source:'抖音团长高佣', title:'珀莱雅双抗精华 3.0 30ml 抖音专享', pay:229.00, commission:36.00, rebate:19.80, parentRebate:4.32, status:'已收货', invalidType:'', invalidReason:'', riskLevel:'中风险', date:'2026-12-17', created:'2026-12-17 09:14', received:'2026-12-17 14:20', settle:'预计 2027-01-01 14:20', days:15, linked:true, claimed:false, ratioRule:'铂金等级 · 佣金≥¥30（自身55%/好友12%）', manualLogs:[] },
   { id:'DY2026121700205', parent:'DY2026121700200', uid:'U10208', plat:'抖音', source:'抖音常规计划', title:'意式挂耳黑咖啡 20 袋 0 蔗糖醇香手冲', pay:39.90, commission:8.00, rebate:6.00, parentRebate:1.20, status:'已付款', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 10:42', received:'—', settle:'收货后 7 天', days:7, linked:true, claimed:true, ratioRule:'大众等级 · 佣金<¥10（自身75%/好友15%）', manualLogs:[] },
-  { id:'DY2026121700249', parent:'DY2026121700240', uid:'U10132', plat:'抖音', source:'抖音团长高佣', title:'戴森吹风机 HD15 礼盒款 抖音高佣', pay:2999.00, commission:120.00, rebate:54.00, parentRebate:9.60, status:'已收货', invalidType:'', invalidReason:'', riskLevel:'高风险', date:'2026-12-17', created:'2026-12-17 08:30', received:'2026-12-17 13:05', settle:'预计 2027-01-31 13:05', days:45, linked:true, claimed:false, ratioRule:'高客单保护 → 钻石默认档（自身45%/好友8%）', manualLogs:[] },
+  { id:'DY2026121700249', parent:'DY2026121700240', uid:'U10132', plat:'抖音', source:'抖音团长高佣', title:'戴森吹风机 HD15 礼盒款 抖音高佣', pay:2999.00, commission:120.00, rebate:54.00, parentRebate:9.60, status:'已收货', invalidType:'', invalidReason:'', riskLevel:'高风险', date:'2026-12-17', created:'2026-12-17 08:30', received:'2026-12-17 13:05', settle:'预计 2027-01-31 13:05', days:45, linked:true, claimed:false, ratioRule:'钻石会员 · 佣金≤¥99999（自身45%/好友8%）', manualLogs:[] },
   { id:'DY2026121700312', parent:'DY2026121700310', uid:'U10342', plat:'抖音', source:'抖音常规计划', title:'三只松鼠每日坚果 750g 30 袋 抖音特惠', pay:89.00, commission:18.00, rebate:0, parentRebate:0, lossComm:18.00, status:'已失效', invalidType:'退款维权', invalidReason:'维权退款：收货前买家全额退款', riskLevel:'中风险', date:'2026-12-17', created:'2026-12-17 11:18', received:'—', settle:'—', days:7, linked:true, claimed:false, ratioRule:'铂金等级 · 佣金¥10-30（自身60%/好友12%）', manualLogs:[] },
   { id:'DY2026121700377', parent:'DY2026121700370', uid:'U10409', plat:'抖音', source:'抖音团长高佣', title:'可复美胶原棒次抛精华 30 支 抖音专享', pay:359.00, commission:68.00, rebate:0, parentRebate:0, lossComm:68.00, status:'已失效', invalidType:'违规订单', invalidReason:'违规扣罚：联盟判定异常刷单违规', riskLevel:'高风险', date:'2026-12-17', created:'2026-12-17 12:05', received:'—', settle:'—', days:30, linked:true, claimed:false, ratioRule:'铂金等级 · 佣金≥¥30（自身55%/好友12%）', manualLogs:[] },
   { id:'DY2026121700401', parent:'DY2026121700400', uid:'U10021', plat:'抖音', source:'抖音常规计划', title:'无香型洗衣凝珠 60 颗 家庭装 深层洁净', pay:59.90, commission:6.00, rebate:4.20, parentRebate:0, status:'已结算', invalidType:'', invalidReason:'', riskLevel:'低风险', date:'2026-12-17', created:'2026-12-17 09:00', received:'2026-12-17 15:10', settle:'2026-12-17 15:10', days:0, linked:true, claimed:false, ratioRule:'用户分组（VIP 团长组 · 70%/0%，直接用户）', manualLogs:[] },
@@ -802,7 +802,6 @@ let config = {
     ]}
   ],
   rebate: {
-    guard: { enabled:true, payThreshold:500, commThreshold:80, capAmount:25 },
     tiers: [
       { minComm:100.00, days:45 },
       { minComm:50.00, days:30 },
@@ -1046,7 +1045,7 @@ const NAV = [
   { key:'cfg-logs', label:'修改记录', sub:true }
 ];
 const CFG_PAGES = {
-  'cfg-levels': { tab:'levels', title:'用户等级设置', desc:'配置双层杀熟佣金矩阵（支持自由新增与删除等级）、高客单保护与结算等待天数。' },
+  'cfg-levels': { tab:'levels', title:'用户等级设置', desc:'配置双层杀熟佣金矩阵（支持自由新增与删除等级、按佣金档位直接控本）与结算等待天数。' },
   'cfg-special': { tab:'special', title:'定向返利', desc:'按「指定用户 ＞ 用户分组 ＞ 指定商品」优先级配置双层定向分佣比例。' },
   'cfg-sim': { tab:'sim', title:'规则试算', desc:'实时模拟任意下单用户与抖音订单的三层分佣结果（自身返利 + 上级好友 + 平台净收益）。' },
   'cfg-risk': { tab:'risk', title:'提现风控规则', desc:'配置账号健康分三档区间、提现拦截策略与各风险动作滑动窗计分规则。' },
@@ -1501,7 +1500,7 @@ function renderConfigPage(pageKey) {
   let body = '';
 
   if (tab === 'levels') {
-    const rsubs = { matrix:'双层杀熟佣金矩阵', guard:'高客单保护', wait:'结算等待天数' };
+    const rsubs = { matrix:'双层杀熟佣金矩阵', wait:'结算等待天数' };
     const sub = S.rSub;
     let inner = '';
     if (sub === 'matrix') {
@@ -1560,16 +1559,6 @@ function renderConfigPage(pageKey) {
         <button type="button" data-act="paste-level" data-i="${li}" ${S.copiedBands ? '' : 'disabled'}>粘贴规则${S.copiedBands ? `（${S.copiedBands.length} 项）` : ''}</button>
       </div>`;
     }
-    if (sub === 'guard') inner = `
-      <div class="form-row"><div>高客单保护</div><div><label class="switch"><input type="checkbox" ${d.rebate.guard.enabled ? 'checked' : ''} data-c="rebate.guard.enabled"> 启用保护（避免新客首单高返直接买高价/高佣商品导致亏损）</label></div></div>
-      ${d.rebate.guard.enabled ? `
-        <div class="form-row"><div>跳过高返门槛<div class="help">满足任一条件即触发</div></div><div>
-          单笔实付满 ¥ <input type="number" min="0" value="${d.rebate.guard.payThreshold ?? ''}" data-c="rebate.guard.payThreshold" style="width:90px">
-          <b> 或 </b>
-          佣金满 ¥ <input type="number" min="0" value="${d.rebate.guard.commThreshold ?? ''}" data-c="rebate.guard.commThreshold" style="width:90px">
-          时，直接回落按最高单数默认等级（${esc(d.levels[d.levels.length-1].name)}）对应佣金档计算
-        </div></div>
-        <div class="form-row"><div>高返单笔封顶</div><div>新手高返档自身返利最多 ¥ <input type="number" min="0" value="${d.rebate.guard.capAmount ?? ''}" data-c="rebate.guard.capAmount" style="width:90px"></div></div>` : '<p style="color:var(--sub)">已关闭高客单保护。</p>'}`;
     if (sub === 'wait') inner = `
       <div class="shot-card" style="margin-bottom:0">
         <div class="shot-card-head">
@@ -2465,15 +2454,11 @@ function simulateRule(d, sim) {
   }
   if (!hitBadge) {
     const prevOrders = user ? user.orders : 0;
-    let lv = d.levels.find(l => prevOrders >= l.minOrders && (l.maxOrders == null || prevOrders <= l.maxOrders)) || d.levels[d.levels.length - 1];
-    const defLv = d.levels[d.levels.length - 1];
-    const g = d.rebate.guard;
-    const hitGuard = g.enabled && lv !== defLv && ((g.payThreshold > 0 && pay >= g.payThreshold) || (g.commThreshold > 0 && comm >= g.commThreshold));
-    if (hitGuard) { trace.push(`⚠ <b>高客单保护触发</b>：原等级「${esc(lv.name)}」回落至默认等级「${esc(defLv.name)}」`); lv = defLv; }
+    const lv = d.levels.find(l => prevOrders >= l.minOrders && (l.maxOrders == null || prevOrders <= l.maxOrders)) || d.levels[d.levels.length - 1];
     const sortedBands = [...lv.bands].sort((a, b) => Number(a.maxComm) - Number(b.maxComm));
     const band = sortedBands.find(b => comm <= Number(b.maxComm)) || sortedBands[sortedBands.length - 1];
     selfRatio = Number(band.selfRatio) || 0; friendRatio = Number(band.friendRatio) || 0;
-    hitBadge = hitGuard ? '高客单保护' : `用户等级 · ${lv.name}`;
+    hitBadge = `用户等级 · ${lv.name}`;
     hitReason = `${lv.name}（累计 ${prevOrders} 单）× 总佣金 ≤ ¥${band.maxComm} → 自身 ${selfRatio}% / 上级 ${friendRatio}%`;
     trace.push(`✓ <b>用户等级矩阵</b>：命中「${esc(lv.name)}」总佣金 ≤ ¥${band.maxComm}（自身 ${selfRatio}% / 上级 ${friendRatio}%）`);
   }
