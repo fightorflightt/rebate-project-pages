@@ -1215,7 +1215,9 @@
       <b>开发联动说明（仅标注给研发，不展示在小程序内）：</b><br/>
       • 提现满额奖励横幅与提现弹窗奖励提示受后台总开关控制，关闭后小程序整块隐藏；奖励档位实时读取后台配置。<br/>
       • 微信分享卡片按 5:4 官方比例转发；「订单支付成功 / 订单等待 / 订单取消 / 订单结算」同步下发微信订阅消息。<br/>
-      • 权限黑名单用户不能查券、不能提现，且邀请好友无邀请奖励、无好友返利；前端统一展示温和提示，不暴露「黑名单 / 风控 / 推广位」等内部术语。
+      • 权限黑名单：首页不弹剪贴板浮卡、查券/认领返回纯白喵酱温和提示卡 + 联系客服；提现页显示警示条、禁用提现按钮并隐藏满额奖励横幅；邀请页静默停发好友收益（不弹红条）。<br/>
+      • 奖励黑名单：首页查券、自购返利与提现 100% 正常无提示；邀请页采用静默停发策略（保留历史数据、不弹提示防换号，仅后续好友新单不再产生提成与拉新奖）。<br/>
+      • 全站小程序端严禁露出「黑名单 / 风控 / 推广位 / 杀熟」等内部术语。
     </div>
 
     <div class="cp-sec">
@@ -1229,7 +1231,9 @@
         <button class="cp-btn" onclick="showFriendOrdersOnly()">仅看好友订单</button>
         <button class="cp-btn" onclick="toggleDemoFriendPrivacy()">切换好友隐私脱敏</button>
         <button class="cp-btn" onclick="toggleWithdrawReward()">满额奖励开/关</button>
-        <button class="cp-btn" onclick="setWithdrawDemo('blocked')">权限黑名单态</button>
+        <button class="cp-btn" onclick="setHomeBlockedDemo()">首页查券受限(黑名单)</button>
+        <button class="cp-btn" onclick="setWithdrawDemo('blocked')">提现受限(黑名单)</button>
+        <button class="cp-btn" onclick="resetNormalDemo()">恢复正常态</button>
       </div>
     </div>
     </div>
@@ -1470,7 +1474,7 @@
 
   function renderHome() {
     renderOrderSyncStrip();
-    document.getElementById('clipDetectCard').classList.toggle('hidden', !state.showClipCard);
+    document.getElementById('clipDetectCard').classList.toggle('hidden', !state.showClipCard || state.riskBlocked);
     var box = document.getElementById('homeChat');
     var clearBtn = document.getElementById('btnClearHome');
     if (state.homeMode === 'empty' || state.homeMessages.length === 0) {
@@ -1502,6 +1506,16 @@
     renderHome();
     setTimeout(function() {
       state.homeMessages.pop();
+      if (state.riskBlocked) {
+        state.homeMessages.push({
+          kind: 'sys', time: '刚刚', userText: val,
+          pillCls: 'muted', pillTxt: '服务暂不可用', submsg: false, showCs: true,
+          title: '当前账号暂无法使用查券返利服务',
+          desc: '您当前的账号暂不支持查券、订单认领与提现功能，历史订单与余额仍可正常查看。如有疑问请点击下方联系在线客服核实。'
+        });
+        renderHome();
+        return;
+      }
       if (/^\d{16,22}$/.test(val)) {
         if (val.endsWith('9')) triggerTemplate(6, val, true);
         else if (val.endsWith('0')) triggerTemplate(7, val, true);
@@ -1515,6 +1529,7 @@
 
   /* 11 套自动回复模板（无数字前缀，疑问态均带联系客服按钮，订单取消不提联盟回传） */
   function triggerTemplate(n, customUserText, append) {
+    state.riskBlocked = false;
     goPage('home'); state.homeMode = 'normal';
     var msg = null;
     if (n === 1) msg = {
@@ -1588,7 +1603,25 @@
     renderHome();
   }
 
-  function setHomeDemo(mode) { goPage('home'); state.homeMode = mode; renderHome(); }
+  function setHomeDemo(mode) { state.riskBlocked = false; goPage('home'); state.homeMode = mode; renderHome(); }
+  function setHomeBlockedDemo() {
+    state.riskBlocked = true; state.showClipCard = false; state.homeMode = 'normal';
+    state.homeMessages = [{
+      kind: 'sys', time: '今天 16:15',
+      userText: '7.19 复制打开抖音，看看【官方旗舰店】无香型洗衣凝珠 60 颗家庭装 https://v.douyin.com/dual4/',
+      pillCls: 'muted', pillTxt: '服务暂不可用', submsg: false, showCs: true,
+      title: '当前账号暂无法使用查券返利服务',
+      desc: '您当前的账号暂不支持查券、订单认领与提现功能，历史订单与余额仍可正常查看。如有疑问请点击下方联系在线客服核实。'
+    }];
+    goPage('home'); renderHome();
+    showToast('已切换为权限黑名单态：剪贴板浮卡隐藏，查券/认领仅回温和提示卡');
+  }
+  function resetNormalDemo() {
+    state.riskBlocked = false; state.showClipCard = true; state.showRewardBanner = true;
+    if (state.page === 'withdraw') { setWithdrawDemo('normal'); }
+    else { triggerTemplate(4); }
+    showToast('已恢复正常账号体验');
+  }
   function confirmClearAllHistory() {
     closeOverlay('sheet-clear'); state.homeMessages = []; state.homeMode = 'empty'; state.historyCleared = true;
     renderHome(); showToast('已清空主页对话及最近 30 天查询记录');
@@ -1906,6 +1939,8 @@
   if (location.hash === '#tpl-rec') { triggerTemplate(5); }
   if (location.hash === '#tpl-low') { triggerTemplate(1); }
   if (location.hash === '#tpl-cancel') { triggerTemplate(9); }
+  if (location.hash === '#home-blocked') { setHomeBlockedDemo(); }
+  if (location.hash === '#withdraw-blocked') { setWithdrawDemo('blocked'); }
 </script>
 </body>
 </html>

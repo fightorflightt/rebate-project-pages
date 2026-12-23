@@ -2,8 +2,8 @@
 
 | 项目 | 说明 |
 |---|---|
-| 文档版本 | v2.3（与 PRD 100% 对齐 · 含芝麻/呆萌 App 账号双向打通设计） |
-| 更新日期 | 2026-12-21 |
+| 文档版本 | v2.3.4（与 PRD 100% 对齐 · 收口高客单保护至双层杀熟矩阵） |
+| 更新日期 | 2026-12-23 |
 | 适用对象 | 微信小程序前端、管理后台前端、服务端研发、测试与运维 |
 | 配套材料 | [需求文档（PRD.md）](PRD.md) · [功能列表（FEATURES.md）](FEATURES.md) · [测试用例（TEST_CASES.md）](TEST_CASES.md) · [UI 交付清单（ui/HANDOFF.md）](ui/HANDOFF.md) |
 
@@ -299,7 +299,7 @@ subpkg-rebate/
 | `t_claim_attempt_log` | 记录每次订单号认领校验（`user_id`, `biz_date`, `sub_order_no`, `result_code`, `created_at`），支撑每日认领上限与失败风控统计。 |
 | `t_risk_event` | 记录用户风险行为原子事件（`user_id`, `event_type`, `sub_order_no`, `occurred_at`），支撑近 7 天 / 近 30 天 / 累计滑动窗健康分重算。 |
 | `t_blacklist_log` | 记录权限黑名单与奖励黑名单每次加黑 / 移出（`user_id`, `bl_type`, `action`, `reason`, `operator_name`, `created_at`）。 |
-| `t_config_version` | 版本化配置表（`version PRIMARY KEY`, `levels_json`, `guard_json`, `wait_tiers_json`, `risk_json`, `withdraw_json`, `reward_json`, `templates_json`, `reply_meta_json`, `changed_part`, `change_summary`, `reason`, `operator_name`, `created_at`）；当前生效配置缓存在 Redis `cfg:active`，保存新版本原子刷新。 |
+| `t_config_version` | 版本化配置表（`version PRIMARY KEY`, `levels_json`, `wait_tiers_json`, `risk_json`, `withdraw_json`, `reward_json`, `templates_json`, `reply_meta_json`, `changed_part`, `change_summary`, `reason`, `operator_name`, `created_at`）；当前生效配置缓存在 Redis `cfg:active`，保存新版本原子刷新。 |
 | `t_special_rule_item` / `t_special_group` / `t_special_group_member` / `t_special_rule_user` | 定向返利三类实体表；其中 `t_special_group_member` 设 `UNIQUE(user_id)`，迁入新分组时在一个事务内 `DELETE + INSERT` 确保每人最多属 1 组。 |
 | `t_daily_stat_snapshot` | 按日（北京时间）与用户类型（`1=直接用户 / 2=好友用户 / 3=App用户`）汇总查券数、有效单、GMV、有效佣金、退款维权佣金、违规佣金、双层返利、提现与奖励支出，供工作台、数据概况与用户价值秒级渲染。 |
 
@@ -374,14 +374,12 @@ subpkg-rebate/
    Step 2: 查 t_special_group_member JOIN t_special_group（生效中分组）→ 命中则取 (self_bp, friend_bp)
    Step 3: 查 t_special_rule_item（生效中且在有效期内指定商品）→ 命中则取 (self_bp, friend_bp)
    Step 4: 走用户等级 × 佣金上限矩阵：
-           - 若启用高客单保护且 (pay_cents >= pay_threshold || comm_cents >= comm_threshold)：
-             直接取最高单数老客等级（如钻石会员），并按单笔封顶 cap_cents 截断自身返利；
-           - 否则按 t_user.paid_order_cnt 定位等级，再按 comm_cents <= max_comm_cents 命中首条档位。
+           - 按 t_user.paid_order_cnt 定位用户等级，再按 comm_cents <= max_comm_cents 从小到大命中首条佣金档位，取出 (self_bp, friend_bp)。
    Step 5: 校验权限、奖励黑名单与上级激活状态：
            - 下单人 perm_blacklisted = 1 → 自身与上级返利均置 0；
            - 下单人无上级 || inviter_activated = 0（继承的 App 上级未注册激活本小程序）|| 上级 perm_blacklisted = 1 || 上级 reward_blacklisted = 1 → 上级返利置 0，原份额归平台。
    Step 6: 精确整数算佣：
-           - self_cents = floor(comm_cents * self_bp / 10000)（高客单封顶时再 min(self_cents, cap_cents)）
+           - self_cents = floor(comm_cents * self_bp / 10000)
            - friend_cents = floor(comm_cents * friend_bp / 10000)
            - platform_net_cents = comm_cents - self_cents - friend_cents
    Step 7: 锁定结算等待天数：
