@@ -1138,7 +1138,7 @@ pages.overview = () => {
   const series = chart === 'gmv' ? daily.gmv.map(v => Math.round(v)) : chart === 'comm' ? daily.comm : chart === 'loss' ? daily.refundComm.map((v, i) => +(v + daily.violationComm[i]).toFixed(1)) : chart === 'net' ? daily.comm.map((v, i) => +(v - daily.selfReb[i] - daily.friendReb[i]).toFixed(1)) : daily.orders;
   const max = Math.max(...series, 1);
   return `
-  <div class="head"><div><h1>数据概况（纯抖音）</h1><p>有效预估佣金已剔除失效单；退款维权佣金与违规佣金独立核算损耗；净收益扣减下单人返利与上级好友返利。</p></div>
+  <div class="head"><div><h1>数据概况（纯抖音）</h1><p>有效预估佣金已剔除失效单；退款维权佣金与违规佣金独立核算损耗；净收益扣减自身返利与上级好友返利。</p></div>
     <div class="rangebar">${['今天','7','30'].map(k => `<button class="${r === k ? 'primary' : ''}" data-act="range" data-v="${k}">${k === '今天' ? '今天' : `近 ${k} 天`}</button>`).join('')}</div></div>
   <div class="grid g4">
     <div class="card kpi"><div class="label">GMV（实付款）</div><div class="num">${yuan(allG)}</div><div class="hint">有效订单 ${allO} 笔 · 下单率 ${pct(allO, allQ)}</div></div>
@@ -1280,7 +1280,7 @@ pages.orders = () => {
         <button type="button" class="filter-toggle" aria-expanded="${fOpen}" data-act="toggle-filter" data-v="orders">${fOpen ? '收起筛选' : '展开筛选'}</button>
       </div>
     </div>
-    ${table(['订单号','商品','用户 / 风险等级','状态 / 失效原因','返利拆解（实付/佣金/返利/上级/平台）','时间（下单/收货/结算）','操作'], pg.items.map(o => {
+    ${table(['订单号','商品','用户 / 风险等级','状态 / 失效原因','返利拆解（实付/佣金/自身/上级/平台）','时间（下单/收货/结算）','操作'], pg.items.map(o => {
     const u = getUser(o.uid);
     const shortT = t => (t || '—').replace(/^202[67]-/, '').replace(/^预计 202[67]-/, '预计 ');
     const platNet = o.status === '已失效' ? 0 : (o.linked ? +(o.commission - (o.rebate || 0) - (o.parentRebate || 0)).toFixed(2) : o.commission);
@@ -1290,7 +1290,7 @@ pages.orders = () => {
     const moneyCell = `<div class="money-stack">
       <div><span>实付 </span><b>${yuan(o.pay)}</b></div>
       <div><span>佣金 </span><b>${yuan(o.commission)}</b></div>
-      <div><span>返利 </span><b>${o.rebate == null ? '—' : yuan(o.rebate)}</b></div>
+      <div><span>自身 </span><b>${o.rebate == null ? '—' : yuan(o.rebate)}</b></div>
       <div><span>上级 </span><b>${o.parentRebate == null ? '—' : yuan(o.parentRebate)}</b></div>
       <div style="grid-column:span 2"><span>平台收益 </span><b class="${platNet > 0 ? 'plus' : platNet < 0 ? 'minus' : ''}">${yuan(platNet)}</b></div>
     </div>`;
@@ -1852,14 +1852,14 @@ function unifiedUserDrawer(u) {
       </div>
       <div class="stat-chips">
         <span class="stat-chip orange">总佣金：${yuan(sumComm)}</span>
-        <span class="stat-chip rose">返利总金额：${yuan(sumReb)}</span>
+        <span class="stat-chip rose">自身返利总额：${yuan(sumReb)}</span>
         <span class="stat-chip green">总利润：${yuan(sumProfit)}</span>
         <span class="stat-chip amber">待结算余额：${yuan(u.pending)}</span>
         <span class="stat-chip purple">待结算订单：${pendingOrdCnt}</span>
         <span class="stat-chip blue">等待中金额：${yuan(waitingAmt)}</span>
         <span class="stat-chip purple">累计提现：${yuan(u.withdrawn)}</span>
       </div>
-      ${table(['订单号','商品','状态 / 失效原因','返利拆解（实付/佣金/返利/上级/平台）','时间（下单/收货/结算）','操作'], showOrders.map(o => {
+      ${table(['订单号','商品','状态 / 失效原因','返利拆解（实付/佣金/自身/上级/平台）','时间（下单/收货/结算）','操作'], showOrders.map(o => {
         const shortT = t => (t || '—').replace(/^202[67]-/, '').replace(/^预计 202[67]-/, '预计 ');
         const platNet = o.status === '已失效' ? 0 : (o.linked ? +(o.commission - (o.rebate || 0) - (o.parentRebate || 0)).toFixed(2) : o.commission);
         const statusCell = pill(o.status, orderPill(o.status))
@@ -1868,7 +1868,7 @@ function unifiedUserDrawer(u) {
         const moneyCell = `<div class="money-stack">
           <div><span>实付 </span><b>${yuan(o.pay)}</b></div>
           <div><span>佣金 </span><b>${yuan(o.commission)}</b></div>
-          <div><span>返利 </span><b>${o.rebate == null ? '—' : yuan(o.rebate)}</b></div>
+          <div><span>自身 </span><b>${o.rebate == null ? '—' : yuan(o.rebate)}</b></div>
           <div><span>上级 </span><b>${o.parentRebate == null ? '—' : yuan(o.parentRebate)}</b></div>
           <div style="grid-column:span 2"><span>平台收益 </span><b class="${platNet > 0 ? 'plus' : platNet < 0 ? 'minus' : ''}">${yuan(platNet)}</b></div>
         </div>`;
@@ -2058,7 +2058,7 @@ function orderDrawer(o) {
           ${o.invalidType ? ` ${pill(o.invalidType, o.invalidType === '违规订单' ? 'bad' : 'warn')}` : ''}
           · 实付 <b>${yuan(o.pay)}</b>
           · 佣金 <b>${yuan(o.commission)}</b>
-          · 返利 <b style="color:var(--primary)">${o.rebate == null ? '—' : yuan(o.rebate)}</b>${o.parentRebate ? `（上级 <b class="warn-txt">${yuan(o.parentRebate)}</b>）` : ''}
+          · 自身 <b style="color:var(--primary)">${o.rebate == null ? '—' : yuan(o.rebate)}</b>${o.parentRebate ? `（上级 <b class="warn-txt">${yuan(o.parentRebate)}</b>）` : ''}
           · 等待期 <b>${o.days == null ? '—' : o.days + ' 天'}</b>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;flex-wrap:wrap">
@@ -2095,7 +2095,7 @@ function orderDrawer(o) {
     <div class="od-money-grid">
       <div class="od-mcard"><div class="k">实付金额</div><div class="v">${yuan(o.pay)}</div><div class="s">抖音实付</div></div>
       <div class="od-mcard"><div class="k">联盟总佣金</div><div class="v">${yuan(o.commission)}</div><div class="s">佣金率 ${pct(o.commission, o.pay)}</div></div>
-      <div class="od-mcard"><div class="k">下单人返利</div><div class="v" style="color:var(--primary)">${o.rebate == null ? '—' : yuan(o.rebate)}</div><div class="s">占佣金 ${selfPct}%</div></div>
+      <div class="od-mcard"><div class="k">自身返利</div><div class="v" style="color:var(--primary)">${o.rebate == null ? '—' : yuan(o.rebate)}</div><div class="s">占佣金 ${selfPct}%</div></div>
       <div class="od-mcard"><div class="k">上级好友返利</div><div class="v warn-txt">${o.parentRebate == null ? '—' : yuan(o.parentRebate)}</div><div class="s">占佣金 ${parentPct}%</div></div>
       <div class="od-mcard"><div class="k">平台净收益</div><div class="v ${platNet > 0 ? 'plus' : ''}">${yuan(platNet)}</div><div class="s">留存 ${platPct}%</div></div>
     </div>
@@ -2169,7 +2169,7 @@ function settleModal(o, asSub = false) {
       <div><b>${esc(o.title)}</b></div>
       <div style="font-size:12px;color:var(--sub);margin-top:4px">
         当前状态：${pill(o.status, orderPill(o.status))} · 原等待天数：<b>${o.days} 天</b><br>
-        下单人返利：<b>${yuan(o.rebate)}</b>${inv ? ` · 上级（${esc(inv.name)}）返利：<b>${yuan(o.parentRebate)}</b>` : ' · 无上级'}
+        自身返利：<b>${yuan(o.rebate)}</b>${inv ? ` · 上级（${esc(inv.name)}）返利：<b>${yuan(o.parentRebate)}</b>` : ' · 无上级'}
       </div>
     </div>
     ${!isReceived ? '<div class="notice">当前订单尚未确认收货，禁止「立即结算」以防退款坏账；仅支持提前预设/延长收货后的等待天数。</div>' : ''}
