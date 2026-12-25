@@ -25,7 +25,7 @@
   .wb-header {
     position: sticky; top: 0; z-index: 30;
     background: var(--surface); border-bottom: 1px solid var(--line);
-    padding: 0 20px; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    padding: 8px 20px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   }
   .wb-brand { display: flex; align-items: center; gap: 10px; }
   .wb-brand-title { font-size: 16px; font-weight: 800; color: var(--ink); }
@@ -37,7 +37,7 @@
   .wb-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   .wb-tab {
     border: 0; background: transparent; color: var(--sub); font: inherit; font-size: 13.5px; font-weight: 600;
-    padding: 7px 13px; border-radius: 8px; cursor: pointer; transition: all .15s;
+    padding: 7px 11px; border-radius: 8px; cursor: pointer; transition: all .15s;
   }
   .wb-tab:hover { background: #f2f4f7; color: var(--ink); }
   .wb-tab[aria-pressed="true"] { background: var(--brand-soft); color: var(--brand); }
@@ -102,24 +102,33 @@
     background: #ffffff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 18px;
   }
   .arch-card-title { font-size: 13.5px; font-weight: 800; color: var(--ink); margin-bottom: 10px; }
-  .changelog-box {
-    background: #ffffff; border: 1px solid #f1d4da; border-radius: 10px; padding: 14px 16px 12px; margin-bottom: 18px;
-    box-shadow: 0 1px 2px rgba(226, 61, 89, .04);
+  .changelog-page {
+    max-width: 1180px; margin: 0 auto;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 24px 28px 30px;
   }
-  .changelog-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 6px; }
-  .changelog-head > h2 {
+  .changelog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .changelog-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .changelog-head-left > h1 {
     margin: 0 !important; padding-bottom: 0 !important; border-bottom: 0 !important;
-    font-size: 15.5px !important; color: #161823;
+    font-size: 20px !important; color: #161823;
   }
-  .changelog-sub { font-size: 12.5px; color: var(--sub); margin: 0 0 10px; }
-  .changelog-box .doc-table-wrap { margin: 0; }
-  .changelog-box table tr:first-child td { background: #fffafb; }
+  .changelog-quick { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .changelog-quick-btn {
+    border: 1px solid var(--line); background: #f8fafc; color: #334155; font: inherit;
+    font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+    transition: all .15s;
+  }
+  .changelog-quick-btn:hover { background: var(--brand-soft); color: var(--brand); border-color: #f3c4cf; }
+  .changelog-sub { font-size: 13px; color: var(--sub); margin: 0 0 14px; }
+  .changelog-page .doc-table-wrap { margin: 0; }
+  .changelog-page table tr:first-child td { background: #fffafb; }
   .ver-pill {
     display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px;
     font-size: 11.5px; font-weight: 700; background: #f1f5f9; color: #334155; white-space: nowrap;
   }
   .ver-pill.latest { background: #fdf0f3; color: #c72947; border: 1px solid #f3c4cf; }
-  .scope-cell { min-width: 112px; color: #475569; font-size: 12.5px; }
+  .scope-cell { min-width: 162px; width: 162px; color: #475569; font-size: 12.5px; }
 
   .doc-toc {
     order: -1; position: sticky; top: 72px; max-height: calc(100vh - 90px); overflow-y: auto;
@@ -141,6 +150,7 @@
     <span class="wb-badge neutral">离线单页 · 演示数据</span>
   </div>
   <nav class="wb-nav" aria-label="评审模块切换">
+    <button class="wb-tab" type="button" data-tab="changelog" aria-pressed="false">版本修订记录</button>
     <button class="wb-tab" type="button" data-tab="prd" aria-pressed="false">一、PRD</button>
     <button class="wb-tab" type="button" data-tab="features" aria-pressed="false">二、功能列表</button>
     <button class="wb-tab" type="button" data-tab="ui" aria-pressed="true">三、高保真 UI</button>
@@ -151,21 +161,35 @@
 </header>
 
 <main class="wb-main">
+  <section class="wb-panel" id="panel-changelog" hidden>
+    <article class="doc-article changelog-page" id="doc-changelog">
+      <div class="changelog-head">
+        <div class="changelog-head-left">
+          <h1>版本修订记录（变更说明）</h1>
+          <span class="ver-pill latest">当前最新 v2.3.5</span>
+        </div>
+        <div class="changelog-quick">
+          <button class="changelog-quick-btn" type="button" data-tab="prd">查看 PRD →</button>
+          <button class="changelog-quick-btn" type="button" data-tab="ui">查看高保真 UI →</button>
+          <button class="changelog-quick-btn" type="button" data-tab="admin">查看管理后台 →</button>
+          <button class="changelog-quick-btn" type="button" data-tab="tech">查看技术方案 →</button>
+        </div>
+      </div>
+      <p class="changelog-sub">每次方案、高保真原型、管理后台或技术规格调整均按时间倒序置顶登记，研发与测试同学打开本页即可第一时间核对最新变更范围。</p>
+      <div class="doc-table-wrap"><table><thead><tr><th>日期</th><th>版本</th><th>涉及端 / 模块</th><th>本版调整内容</th></tr></thead><tbody>
+        <tr><td class="nowrap-cell"><code>2026-12-24</code></td><td class="nowrap-cell"><span class="ver-pill latest">v2.3.5 最新</span></td><td class="scope-cell">管理后台 / PRD</td><td><strong>统一后台「自身返利」文案口径</strong>：将后台订单明细列表（表头与拆解单元格）、用户详情抽屉「订单详情」Tab（表头、单元格与汇总标签）、订单详情抽屉（置顶摘要与 5 列金额卡）、结算控制弹窗及数据概况副标中实指自身返利的「返利 / 下单人返利」统一改写为 <strong>「自身 / 自身返利」</strong>，避免与总返利或好友返利混淆。</td></tr>
+        <tr><td class="nowrap-cell"><code>2026-12-23</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.4</span></td><td class="scope-cell">管理后台 / PRD / 技术方案 / 测试用例</td><td><strong>移除「高客单保护」，全部收口至「双层杀熟佣金矩阵」</strong>：因矩阵已按商品总佣金细分至 <code>≤30 / ≤50 / ≤100 / ≤999999</code> 档位，去掉独立「高客单保护」子切卡及单笔封顶配置（避免两套规则互相覆盖或误伤正常高佣大单），后续大单控本统一直接在各等级高佣档位调整比例即可；同步精简 <code>t_config_version</code>（去除 <code>guard_json</code>）、锁单引擎 Step 4/6 及 <code>TC-U17</code> 用例。</td></tr>
+        <tr><td class="nowrap-cell"><code>2026-12-23</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.3</span></td><td class="scope-cell">小程序 PRD / 高保真原型</td><td>1. <strong>补齐双黑名单小程序端交互与 UI 细则</strong>：明确权限黑名单在首页（不弹剪贴板浮卡，查券/认领不返商品卡，仅回纯白喵酱温和提示卡 + 联系客服）与提现页（顶部警示条 + 提现按钮置灰 + 隐藏满额奖励）的直观 UI；明确邀请页对两类黑名单均采用<strong>静默停发策略</strong>（保留历史数据、不弹红条与黑名单词，防刷子察觉换号）；奖励黑名单本人查券/自购/提现 100% 正常无提示。<br>2. <strong>高保真原型补全交互态</strong>：右侧「边界态切换」新增 <code>首页查券受限(黑名单)</code>、<code>提现受限(黑名单)</code> 与 <code>恢复正常态</code> 一键预览，并在受限态下真实拦截首页「一键搜索」输入。</td></tr>
+        <tr><td class="nowrap-cell"><code>2026-12-21</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.2</span></td><td class="scope-cell">小程序 / 管理后台 / 技术方案 / 测试用例</td><td>1. <strong>芝麻/呆萌 App 账号双向打通</strong>：新用户注册须微信一键授权手机号，先查芝麻知妈 / 呆萌价老客（双 App 冲突按最早注册 App 上级为准，查重接口异常严禁降级放行）；命中 App 有上级则永久继承（上级未登录小程序前份额归平台，后续登录自动唤醒且历史单不追溯补发）；App 原无上级允许绑小程序分享人并条件回写 App；纯新客双向新建统一账号；钱包余额与双层杀熟单数保持小程序独立（0 单起算）。<br>2. <strong>后台新增 <code>App用户</code> 类型</strong>：用户管理筛选/标签、用户价值报表（扩为 直接用户 / 好友用户 / App用户 三类对比）及统一右侧用户抽屉新增 <code>App用户</code>、<code>关联 App / 来源</code> 与 <code>App上级未登录</code> 标识。<br>3. <strong>技术方案与用例同步</strong>：<code>t_user</code> 补齐打通字段，新增 <code>5.1</code> 账号仲裁唤醒引擎与 <code>6.3</code> 统一用户中心 3 个内部接口；测试用例新增 <code>TC-U22</code>--<code>TC-U25</code>（共 44 条）及 P0 红线第 11 条。</td></tr>
+        <tr><td class="nowrap-cell"><code>2026-12-19</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.1</span></td><td class="scope-cell">高保真 UI / 管理后台 / 技术方案 / 交付包</td><td>1. <strong>高保真与管理后台交互升级</strong>：高保真右侧说明锁定同高内部滚动、快捷链接置顶；管理后台升级深蓝自适应三端布局，4 大列表页上线定高视口（固定上方筛选/表头、固定底部分页、固定右侧操作栏），订单详情重要操作置顶，工作台与数据概况指标卡固定一行 4 个。<br>2. <strong>补齐前后端技术方案与切图包</strong>：工作台新增「六、技术方案」Tab（14 张 MySQL 表、防死锁事务、支付宝三态打款补偿、API 契约与 4 周排期），并打包上线纯净前端切图交付包（zip 直链）。</td></tr>
+        <tr><td class="nowrap-cell"><code>2026-12-19</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.0</span></td><td class="scope-cell">小程序 / 管理后台 / 评审工作台</td><td>1. <strong>后台首版范围与参数定型</strong>：首版开放左侧 13 页（隐藏扣回记录、每日对账、规则试算）；黑名单拆分为「权限黑名单」与「奖励黑名单」；用户等级矩阵、5 档佣金等待天数与可开关多类型满额提现奖励对齐截图规则。<br>2. <strong>小程序视觉与文案精修</strong>：首页白色卡片统一无描边、空态左「新手教程」右「查一个试试」、全站入账金额改主红、订单状态红/橙/黄暖色系、更新定稿邀请头图与 5:4 分享卡片、剔除小程序页面内所有后台配置词；工作台文档目录移至左侧。</td></tr>
+        <tr><td class="nowrap-cell"><code>2026-12-18</code></td><td class="nowrap-cell"><span class="ver-pill">v2.2.0</span></td><td class="scope-cell">全端基线</td><td>发布纯抖音两层分佣独立方案（<code>live-rebate-v2/</code>，保留历史 <code>live-rebate/</code>）：首页纯抖音化与 11 套后台可配自动回复（商品卡置顶）、邀请好友单主标题与轮播播报、好友订单隐私保护开关、后台统一右侧卡片化用户抽屉与单按钮顶部置顶提现审核。</td></tr>
+      </tbody></table></div>
+    </article>
+  </section>
   <section class="wb-panel" id="panel-prd" hidden>
     <div class="doc-layout">
-      <article class="doc-article" id="doc-prd"><div class="changelog-box">
-  <div class="changelog-head"><h2>版本修订记录（变更说明）</h2><span class="ver-pill latest">当前最新 v2.3.5</span></div>
-  <p class="changelog-sub">每次调整均按时间倒序置顶登记，研发与测试同学打开 PRD 首屏即可核对最新变更范围。</p>
-  <div class="doc-table-wrap"><table><thead><tr><th>日期</th><th>版本</th><th>涉及端 / 模块</th><th>本版调整内容</th></tr></thead><tbody>
-    <tr><td class="nowrap-cell"><code>2026-12-24</code></td><td class="nowrap-cell"><span class="ver-pill latest">v2.3.5 最新</span></td><td class="scope-cell">管理后台 / PRD</td><td><strong>统一后台「自身返利」文案口径</strong>：将后台订单明细列表（表头与拆解单元格）、用户详情抽屉「订单详情」Tab（表头、单元格与汇总标签）、订单详情抽屉（置顶摘要与 5 列金额卡）、结算控制弹窗及数据概况副标中实指自身返利的「返利 / 下单人返利」统一改写为 <strong>「自身 / 自身返利」</strong>，避免与总返利或好友返利混淆。</td></tr>
-    <tr><td class="nowrap-cell"><code>2026-12-23</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.4</span></td><td class="scope-cell">管理后台 / PRD / 技术方案 / 测试用例</td><td><strong>移除「高客单保护」，全部收口至「双层杀熟佣金矩阵」</strong>：因矩阵已按商品总佣金细分至 <code>≤30 / ≤50 / ≤100 / ≤999999</code> 档位，去掉独立「高客单保护」子切卡及单笔封顶配置（避免两套规则互相覆盖或误伤正常高佣大单），后续大单控本统一直接在各等级高佣档位调整比例即可；同步精简 <code>t_config_version</code>（去除 <code>guard_json</code>）、锁单引擎 Step 4/6 及 <code>TC-U17</code> 用例。</td></tr>
-    <tr><td class="nowrap-cell"><code>2026-12-23</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.3</span></td><td class="scope-cell">小程序 PRD / 高保真原型</td><td>1. <strong>补齐双黑名单小程序端交互与 UI 细则</strong>：明确权限黑名单在首页（不弹剪贴板浮卡，查券/认领不返商品卡，仅回纯白喵酱温和提示卡 + 联系客服）与提现页（顶部警示条 + 提现按钮置灰 + 隐藏满额奖励）的直观 UI；明确邀请页对两类黑名单均采用<strong>静默停发策略</strong>（保留历史数据、不弹红条与黑名单词，防刷子察觉换号）；奖励黑名单本人查券/自购/提现 100% 正常无提示。<br>2. <strong>高保真原型补全交互态</strong>：右侧「边界态切换」新增 <code>首页查券受限(黑名单)</code>、<code>提现受限(黑名单)</code> 与 <code>恢复正常态</code> 一键预览，并在受限态下真实拦截首页「一键搜索」输入。</td></tr>
-    <tr><td class="nowrap-cell"><code>2026-12-21</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.2</span></td><td class="scope-cell">小程序 / 管理后台 / 技术方案 / 测试用例</td><td>1. <strong>芝麻/呆萌 App 账号双向打通</strong>：新用户注册须微信一键授权手机号，先查芝麻知妈 / 呆萌价老客（双 App 冲突按最早注册 App 上级为准，查重接口异常严禁降级放行）；命中 App 有上级则永久继承（上级未登录小程序前份额归平台，后续登录自动唤醒且历史单不追溯补发）；App 原无上级允许绑小程序分享人并条件回写 App；纯新客双向新建统一账号；钱包余额与双层杀熟单数保持小程序独立（0 单起算）。<br>2. <strong>后台新增 <code>App用户</code> 类型</strong>：用户管理筛选/标签、用户价值报表（扩为 直接用户 / 好友用户 / App用户 三类对比）及统一右侧用户抽屉新增 <code>App用户</code>、<code>关联 App / 来源</code> 与 <code>App上级未登录</code> 标识。<br>3. <strong>技术方案与用例同步</strong>：<code>t_user</code> 补齐打通字段，新增 <code>5.1</code> 账号仲裁唤醒引擎与 <code>6.3</code> 统一用户中心 3 个内部接口；测试用例新增 <code>TC-U22</code>--<code>TC-U25</code>（共 44 条）及 P0 红线第 11 条。</td></tr>
-    <tr><td class="nowrap-cell"><code>2026-12-19</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.1</span></td><td class="scope-cell">高保真 UI / 管理后台 / 技术方案 / 交付包</td><td>1. <strong>高保真与管理后台交互升级</strong>：高保真右侧说明锁定同高内部滚动、快捷链接置顶；管理后台升级深蓝自适应三端布局，4 大列表页上线定高视口（固定上方筛选/表头、固定底部分页、固定右侧操作栏），订单详情重要操作置顶，工作台与数据概况指标卡固定一行 4 个。<br>2. <strong>补齐前后端技术方案与切图包</strong>：工作台新增「六、技术方案」Tab（14 张 MySQL 表、防死锁事务、支付宝三态打款补偿、API 契约与 4 周排期），并打包上线纯净前端切图交付包（zip 直链）。</td></tr>
-    <tr><td class="nowrap-cell"><code>2026-12-19</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.0</span></td><td class="scope-cell">小程序 / 管理后台 / 评审工作台</td><td>1. <strong>后台首版范围与参数定型</strong>：首版开放左侧 13 页（隐藏扣回记录、每日对账、规则试算）；黑名单拆分为「权限黑名单」与「奖励黑名单」；用户等级矩阵、5 档佣金等待天数与可开关多类型满额提现奖励对齐截图规则。<br>2. <strong>小程序视觉与文案精修</strong>：首页白色卡片统一无描边、空态左「新手教程」右「查一个试试」、全站入账金额改主红、订单状态红/橙/黄暖色系、更新定稿邀请头图与 5:4 分享卡片、剔除小程序页面内所有后台配置词；工作台文档目录移至左侧。</td></tr>
-    <tr><td class="nowrap-cell"><code>2026-12-18</code></td><td class="nowrap-cell"><span class="ver-pill">v2.2.0</span></td><td class="scope-cell">全端基线</td><td>发布纯抖音两层分佣独立方案（<code>live-rebate-v2/</code>，保留历史 <code>live-rebate/</code>）：首页纯抖音化与 11 套后台可配自动回复（商品卡置顶）、邀请好友单主标题与轮播播报、好友订单隐私保护开关、后台统一右侧卡片化用户抽屉与单按钮顶部置顶提现审核。</td></tr>
-  </tbody></table></div>
-</div><div class="arch-card">
+      <article class="doc-article" id="doc-prd"><div class="arch-card">
   <div class="arch-card-title">核心业务闭环：好友两层分佣 · 双层杀熟矩阵 · 提现健康分风控</div>
   <svg viewBox="0 0 860 220" width="100%" style="display:block;max-width:860px;margin:0 auto" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -201,7 +225,7 @@
   </svg>
 </div>
 <h1>抖音返利微信小程序与管理后台产品需求文档（PRD）</h1>
-<div class="doc-table-wrap"><table><thead><tr><th>项目</th><th>说明</th></tr></thead><tbody><tr><td class="nowrap-cell">文档版本</td><td>v2.3.5（完整独立交付版 · 统一后台自身返利文案口径）</td></tr><tr><td class="nowrap-cell">更新日期</td><td>2026-12-24</td></tr><tr><td class="nowrap-cell">适用范围</td><td>微信小程序用户端 + 管理后台（4 大模块 · 首版 13 个左侧页面）</td></tr><tr><td class="nowrap-cell">配套材料</td><td><a href="FEATURES.md">功能列表</a> · <a href="TEST_CASES.md">测试用例</a> · <a href="ui/HANDOFF.md">UI 开发交付清单</a></td></tr></tbody></table></div>
+<div class="doc-table-wrap"><table><thead><tr><th>项目</th><th>说明</th></tr></thead><tbody><tr><td class="nowrap-cell">文档版本</td><td>v2.3.5（完整独立交付版 · 统一后台自身返利文案口径）</td></tr><tr><td class="nowrap-cell">更新日期</td><td>2026-12-24</td></tr><tr><td class="nowrap-cell">适用范围</td><td>微信小程序用户端 + 管理后台（4 大模块 · 首版 13 个左侧页面）</td></tr><tr><td class="nowrap-cell">配套材料</td><td><a href="CHANGELOG.md">版本修订记录</a> · <a href="FEATURES.md">功能列表</a> · <a href="TEST_CASES.md">测试用例</a> · <a href="ui/HANDOFF.md">UI 开发交付清单</a></td></tr></tbody></table></div>
 <blockquote><strong>阅读说明</strong>：本文档为<strong>完全独立、零前置依赖</strong>的完整需求规格书，未接触过历史版本的研发与测试同学仅需阅读本文档及配套原型即可完成全量研发与测试。原型中展示的均为演示数据，实际联调需接入抖音精选联盟、微信订阅消息及支付宝单笔转账接口；数据结构中保留 <code>平台 = 抖音</code> 枚举字段，为后续扩展多平台预留扩展位。</blockquote>
 <hr>
 <h2>0. 核心设计要点</h2>
@@ -965,7 +989,7 @@ Step 3: 写入本地 t_user（paid_order_cnt 固定从 0 起算，不继承 App 
 
 <script>
 (function() {
-  const tabs = ['prd', 'features', 'ui', 'admin', 'tests', 'tech'];
+  const tabs = ['changelog', 'prd', 'features', 'ui', 'admin', 'tests', 'tech'];
   function buildToc(key) {
     const art = document.getElementById('doc-' + key);
     const toc = document.getElementById('toc-' + key);
@@ -1008,10 +1032,10 @@ Step 3: 写入本地 t_user（paid_order_cnt 固定从 0 起算，不继承 App 
     const docLink = e.target.closest('.doc-article a[href]');
     if (docLink) {
       const href = docLink.getAttribute('href');
-      const m = href.match(/^(PRD|FEATURES|TEST_CASES|TECH_DESIGN)\.md(?:#(.*))?$/);
+      const m = href.match(/^(CHANGELOG|PRD|FEATURES|TEST_CASES|TECH_DESIGN)\.md(?:#(.*))?$/);
       if (m) {
         e.preventDefault();
-        const map = { PRD: 'prd', FEATURES: 'features', TEST_CASES: 'tests', TECH_DESIGN: 'tech' };
+        const map = { CHANGELOG: 'changelog', PRD: 'prd', FEATURES: 'features', TEST_CASES: 'tests', TECH_DESIGN: 'tech' };
         showTab(map[m[1]], m[2] || '');
       }
     }
