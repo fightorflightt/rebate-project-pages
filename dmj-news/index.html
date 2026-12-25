@@ -8,6 +8,7 @@
   <link rel="icon" href="assets/app-icon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="material-views.css">
+  <link rel="stylesheet" href="consumer.css">
   <script src="materials.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -42,6 +43,23 @@
         立即分享
       </button>
     </footer>
+  </div>
+
+  <div class="page consumer-page" id="consumer-page" hidden>
+    <header class="consumer-hero">
+      <img class="consumer-banner" src="assets/consumer-community-banner-type.webp" width="1200" height="480" alt="">
+      <div class="visually-hidden">
+        <h1>社群爆料</h1>
+        <p>优质内容·独家爆料</p>
+      </div>
+      <button class="search consumer-search" id="open-consumer-search" type="button" aria-label="搜索素材库">
+        <span class="icon icon-search" aria-hidden="true"></span>
+        请输入搜索关键词
+      </button>
+    </header>
+    <main class="consumer-content">
+      <ul class="groups consumer-groups" aria-label="爆料群"></ul>
+    </main>
   </div>
 
   <div class="page secondary-page" id="results-page" hidden>

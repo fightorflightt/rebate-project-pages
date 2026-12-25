@@ -1,0 +1,63 @@
+.consumer-page {
+  background: #fff1dd;
+  padding-bottom: 0;
+}
+.consumer-hero {
+  position: relative;
+  min-height: calc(clamp(173px, 44.36vw, 213px) + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  overflow: hidden;
+  background: #ffe8cc;
+}
+.consumer-banner {
+  position: absolute;
+  inset: env(safe-area-inset-top, 0px) 0 auto;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.consumer-search {
+  position: absolute;
+  inset: auto 16px 12px;
+  width: auto;
+  margin: 0;
+}
+.consumer-content {
+  position: relative;
+  min-height: calc(100dvh - clamp(173px, 44.36vw, 213px));
+  padding: 13px max(16px, env(safe-area-inset-right, 0px)) calc(20px + var(--bottom-safe)) max(16px, env(safe-area-inset-left, 0px));
+  border-radius: 16px 16px 0 0;
+  background: var(--page);
+}
+.consumer-groups { gap: 8px; }
+.consumer-groups .group-row {
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  min-height: 55px;
+  gap: 9px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  box-shadow: none;
+}
+.consumer-groups .group-icon {
+  width: 30px;
+  height: 30px;
+  background: var(--primary-action);
+  color: #fff;
+}
+.consumer-groups .group-icon .icon { width: 20px; height: 20px; }
+.consumer-groups .group-name { font-size: 16px; font-weight: 700; line-height: 1.35; }
+.consumer-groups .group-action {
+  padding: 5px 9px;
+  border: 1px solid #fadbd8;
+  border-radius: 8px;
+  background: #fff3ee;
+  color: #bd3f37;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+@media (max-width: 350px) {
+  .consumer-groups .group-row { gap: 7px; padding-inline: 10px; }
+  .consumer-groups .group-name { font-size: 14px; }
+  .consumer-groups .group-action { padding-inline: 7px; font-size: 12px; }
+}
