@@ -151,91 +151,59 @@
     display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
   }
 
-  /* ================= 首页白底大圆角聊天容器（参考附图 1 排版 + 我们的设计系统） ================= */
-  .chat-stage { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; padding: 8px 10px 7px; }
-  .chat-sheet {
-    flex: 1; min-height: 0; background: #FFFFFF; border-radius: 16px;
-    display: flex; flex-direction: column; overflow: hidden; position: relative;
-    box-shadow: 0 2px 10px rgba(31,26,28,0.035);
-  }
-  .chat-guide-bar {
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 9px 10px 8px; flex-shrink: 0;
-    background: linear-gradient(180deg, #FDF0F3 0%, rgba(253,240,243,0.18) 100%);
-    border-bottom: 0.5px solid #F6EBEE;
-  }
-  .cg-step { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #3D3236; white-space: nowrap; }
-  .cg-ico {
-    width: 16px; height: 16px; border-radius: 5px; background: var(--brand-primary); color: #FFFFFF;
-    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-  }
-  .cg-arr { color: #D98B9A; font-size: 11px; font-weight: 700; flex-shrink: 0; }
-
-  .chat-scroll { flex: 1; overflow-y: auto; padding: 10px 10px 38px; display: flex; flex-direction: column; }
+  /* ================= 聊天区（100% 沿用 UI 1 查询 UI，零改动） ================= */
+  .chat-stage { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+  .chat-scroll { flex: 1; overflow-y: auto; padding: 10px 12px 6px; display: flex; flex-direction: column; }
   .chat-scroll::-webkit-scrollbar { width: 0; }
-  .seven-bar { align-self: center; margin-bottom: 9px; padding: 4px 10px; border-radius: 999px; background: #F5F1F3; color: #8A8185; font-size: 10.5px; font-weight: 500; cursor: pointer; }
+  .seven-bar { align-self: center; margin-bottom: 9px; padding: 4px 10px; border-radius: 999px; background: #EFEBEC; color: #8A8185; font-size: 10.5px; font-weight: 500; cursor: pointer; }
   .chat-time { text-align: center; font-size: 11px; color: var(--text-4); margin: 2px 0 9px; }
-  .msg-right { display: flex; justify-content: flex-end; align-items: flex-start; gap: 7px; margin-bottom: 10px; }
-  .user-avatar-mini {
-    width: 28px; height: 28px; border-radius: 50%; background: #FFF2F5; border: 1px solid #F4D2DA;
-    display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;
-    font-size: 11.5px; font-weight: 800; color: var(--brand-primary);
-  }
+  .msg-right { display: flex; justify-content: flex-end; margin-bottom: 9px; }
   .user-bubble {
-    max-width: 254px; padding: 8px 11px; border-radius: 13px 4px 13px 13px;
-    background: #FDF0F3; border: 0.5px solid #F4D2DA; color: #2C1D20;
-    font-size: 12.2px; line-height: 1.5; font-weight: 500; cursor: pointer; word-break: break-all;
+    max-width: 274px; padding: 8px 11px; border-radius: 13px 4px 13px 13px;
+    background: #F9ECEE; border: 0.5px solid #F0DCE0; color: #2C1D20;
+    font-size: 12.5px; line-height: 1.5; font-weight: 500; cursor: pointer; word-break: break-all;
   }
   .user-bubble.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-  .msg-left { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 10px; }
+  .msg-left { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
   .bot-avatar {
-    width: 28px; height: 28px; border-radius: 8.5px; background: #FFF6EC; border: 0.5px solid #F4D8C8;
+    width: 30px; height: 30px; border-radius: 9px; background: #FFF6EC; border: 0.5px solid #F4D8C8;
     display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; overflow: hidden;
   }
-  .bot-avatar img { width: 26px; height: 26px; object-fit: contain; display: block; transform: translateY(1px); }
+  .bot-avatar img { width: 28px; height: 28px; object-fit: contain; display: block; transform: translateY(1px); }
   .bot-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 
-  /* 聊天区右下角浮动垃圾桶清空按钮（参考附图 1） */
-  .float-clear-btn {
-    position: absolute; right: 10px; bottom: 10px; z-index: 6;
-    width: 32px; height: 32px; border-radius: 50%;
-    background: #FFFFFF; border: 0.5px solid #EFE5E8; color: var(--brand-primary);
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
-    box-shadow: 0 3px 10px rgba(31,26,28,0.09); transition: opacity .15s;
-  }
-  .float-clear-btn.disabled { opacity: 0.35; pointer-events: none; }
-
   .reply-note {
-    background: #F8F6F7; border: none; border-radius: 12px;
+    background: #FFFFFF; border: 0.5px solid var(--border-card); border-radius: 12px;
     padding: 8px 11px; font-size: 12px; color: var(--text-2); line-height: 1.55;
   }
+  .reply-note.high { background: #FFFFFF; }
   .reply-note .rn-tag {
     display: inline-flex; align-items: center; height: 17px; padding: 0 6px; border-radius: 4px;
     font-size: 10px; font-weight: 700; margin-right: 5px; vertical-align: 1px;
   }
-  .rn-tag.low { background: #EDEAEF; color: #6E656A; }
+  .rn-tag.low { background: #F4F2F4; color: #6E656A; }
   .rn-tag.high { background: var(--brand-tint-strong); color: #D42C4A; }
   .rn-tag.dual { background: #FFF3E0; color: #B26815; }
   .rn-tag.rec { background: var(--brand-tint-strong); color: #D42C4A; }
 
-  /* 商品卡片（白底聊天区内置浅暖灰卡 #F8F6F7 形成柔和层级） */
-  .prod-card { background: #F8F6F7; border: none; border-radius: 14px; padding: 10px 10px; }
+  /* 商品卡片（与 UI 1 完全一致） */
+  .prod-card { background: #FFFFFF; border: 0.5px solid var(--border-card); border-radius: 14px; padding: 10px 11px; }
   .bot-col > .prod-card:first-child, .bot-col > .rec-card:first-child { border-radius: 4px 14px 14px 14px; }
-  #page-history .prod-card { background: #FFFFFF; }
-  .prod-top { display: flex; gap: 9px; margin-bottom: 9px; }
-  .prod-thumb { position: relative; width: 72px; height: 72px; border-radius: 9px; overflow: hidden; flex-shrink: 0; background: #EFECEE; }
+  .prod-card.high-glow { border-color: #F2C4CE; }
+  .prod-top { display: flex; gap: 10px; margin-bottom: 9px; }
+  .prod-thumb { position: relative; width: 74px; height: 74px; border-radius: 9px; overflow: hidden; flex-shrink: 0; background: #F4F5F7; border: 0.5px solid #EFEAEF; }
   .prod-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .coupon-tag { position: absolute; left: 0; bottom: 0; background: var(--brand-primary); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-top-right-radius: 7px; line-height: 1.3; }
   .prod-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
-  .prod-title { font-size: 12.6px; font-weight: 600; line-height: 1.38; color: var(--text-1); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .prod-title { font-size: 12.8px; font-weight: 600; line-height: 1.38; color: var(--text-1); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .plat-badge { display: inline-flex; align-items: center; gap: 3px; height: 17px; padding: 0 5px; border-radius: 4px; font-size: 10px; font-weight: 700; vertical-align: -2px; margin-right: 4px; }
   .plat-badge img { width: 11px; height: 11px; border-radius: 2.5px; }
-  .plat-badge.dy { background: #ECEEF2; border: 0.5px solid #DCDDE4; color: #161823; }
+  .plat-badge.dy { background: #F2F3F6; border: 0.5px solid #DCDDE4; color: #161823; }
   .price-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 4px; }
   .price-left { display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; }
   .price-lbl { font-size: 10.5px; color: #8D8588; }
-  .price-num { font-size: 16px; font-weight: 800; color: var(--text-1); letter-spacing: -0.02em; }
+  .price-num { font-size: 16.5px; font-weight: 800; color: var(--text-1); letter-spacing: -0.02em; }
   .price-num small { font-size: 11px; font-weight: 700; }
 
   .rebate-tag { display: inline-flex; align-items: stretch; height: 22px; border-radius: 6px; border: 0.5px solid var(--brand-tint-border); overflow: hidden; background: #FFFFFF; font-variant-numeric: tabular-nums; flex-shrink: 0; }
@@ -248,17 +216,17 @@
   .rebate-tag.friend .rebate-tag-k { background: #FFF6E8; color: #A66010; }
   .rebate-tag.friend .rebate-tag-v { color: #B86B14; }
 
-  .card-btns { display: grid; grid-template-columns: 1fr 1.15fr; gap: 7px; }
-  .card-btn { height: 34px; border-radius: 999px; font-size: 12.2px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; }
-  .card-btn.sec { background: #FFFFFF; color: var(--brand-primary); border: 1px solid #F0BAC7; }
-  .card-btn.pri { background: linear-gradient(180deg, var(--brand-top), var(--brand-bot)); color: #FFFFFF; }
+  .card-btns { display: grid; grid-template-columns: 1fr 1.15fr; gap: 8px; }
+  .card-btn { height: 34px; border-radius: 8.5px; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; }
+  .card-btn.sec { background: #FFFFFF; color: #2F272A; border: 0.5px solid #E5DDE0; }
+  .card-btn.pri { background: var(--brand-primary); color: #FFFFFF; }
 
   .dual-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 9px; }
   .dual-box {
-    border-radius: 9px; padding: 7px 8px; border: 1px solid #E9E1E4; background: #FFFFFF;
+    border-radius: 9px; padding: 8px 9px; border: 1px solid #EAE2E5; background: #FAF8F9;
     position: relative; cursor: pointer; transition: all .15s;
   }
-  .dual-box.selected { background: #FFF5F7; border: 1.5px solid var(--brand-primary); box-shadow: 0 2px 8px rgba(226,61,89,0.09); }
+  .dual-box.selected { background: #FFF5F7; border: 1.5px solid var(--brand-primary); box-shadow: 0 2px 8px rgba(226,61,89,0.1); }
   .dual-best-pill {
     position: absolute; top: -1px; right: -1px; background: var(--brand-primary); color: #FFF;
     font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 0 8px 0 6px;
@@ -268,72 +236,83 @@
   .dual-radio { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #C8C0C3; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .dual-box.selected .dual-radio { border-color: var(--brand-primary); background: var(--brand-primary); }
   .dual-box.selected .dual-radio::after { content: ""; width: 4.5px; height: 4.5px; border-radius: 50%; background: #FFF; }
-  .dual-v { font-size: 15px; font-weight: 800; color: var(--text-1); }
+  .dual-v { font-size: 15.5px; font-weight: 800; color: var(--text-1); }
   .dual-box.selected .dual-v { color: var(--brand-primary); }
   .dual-sub { font-size: 10px; color: #9A9194; margin-top: 1px; }
 
-  .rec-card { background: #F8F6F7; border: none; border-radius: 14px; padding: 10px 10px; }
-  .rec-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 7px; border-bottom: 0.5px solid #ECE4E7; margin-bottom: 6px; }
+  .rec-card { background: #FFFFFF; border: 0.5px solid var(--border-card); border-radius: 14px; padding: 10px 11px; }
+  .rec-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 7px; border-bottom: 0.5px solid var(--border-div); margin-bottom: 6px; }
   .rec-title { font-size: 12.5px; font-weight: 800; color: var(--text-1); }
   .rec-sub { font-size: 10.5px; color: var(--brand-primary); font-weight: 600; }
-  .rec-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 0.5px solid #EFE8EB; }
+  .rec-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 0.5px solid #F5EFF1; }
   .rec-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .rec-thumb { width: 42px; height: 42px; border-radius: 7px; overflow: hidden; flex-shrink: 0; }
+  .rec-thumb { width: 44px; height: 44px; border-radius: 7px; overflow: hidden; flex-shrink: 0; border: 0.5px solid #EFEAEF; }
   .rec-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .rec-info { flex: 1; min-width: 0; }
-  .rec-name { font-size: 11.8px; font-weight: 600; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
+  .rec-name { font-size: 12px; font-weight: 600; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
   .rec-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; }
   .rec-price { font-weight: 800; color: var(--text-1); }
   .rec-reb { color: var(--brand-primary); font-weight: 700; background: var(--brand-tint); padding: 1px 5px; border-radius: 4px; font-size: 10.5px; }
-  .rec-go { height: 26px; padding: 0 9px; border-radius: 999px; border: none; background: var(--brand-primary); color: #FFF; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+  .rec-go { height: 26px; padding: 0 9px; border-radius: 7px; border: none; background: var(--brand-primary); color: #FFF; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
 
-  .sys-card { background: #F8F6F7; border: none; border-radius: 4px 14px 14px 14px; padding: 10px 11px; }
+  .sys-card { background: #FFFFFF; border: 0.5px solid var(--border-card); border-radius: 4px 14px 14px 14px; padding: 10px 12px; }
   .sys-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
   .sys-pill { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700; }
   .sys-pill.ok { background: #EFF8F2; border: 0.5px solid #CBE7D5; color: #1E7F4B; }
   .sys-pill.wait { background: #FFF6EB; border: 0.5px solid #F3DCB8; color: #B26815; }
   .sys-pill.pay { background: #FDF0F3; border: 0.5px solid #F1C5CF; color: #D42C4A; }
-  .sys-pill.muted { background: #EFECEE; border: 0.5px solid #E2DCE0; color: #7C757A; }
+  .sys-pill.muted { background: #F3F2F4; border: 0.5px solid #E2DFE4; color: #7C757A; }
   .sys-title { font-size: 13px; font-weight: 700; color: var(--text-1); line-height: 1.4; margin-bottom: 4px; }
   .sys-desc { font-size: 11.8px; color: #6E6569; line-height: 1.55; margin-bottom: 8px; }
-  .sys-kv { background: #FFFFFF; border-radius: 9px; padding: 6px 9px; margin-bottom: 8px; font-size: 11.5px; }
+  .sys-kv { background: #FAF8F9; border: 0.5px solid #F1EAEC; border-radius: 9px; padding: 6px 9px; margin-bottom: 8px; font-size: 11.5px; }
   .sys-kv-row { display: flex; justify-content: space-between; padding: 2px 0; gap: 8px; }
   .sys-kv-k { color: #8A8185; flex-shrink: 0; }
   .sys-kv-v { color: var(--text-1); font-weight: 600; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sys-kv-v.em, .sys-kv-v.ok { color: var(--brand-primary); font-weight: 800; }
   .sys-act-row { display: flex; gap: 7px; }
   .sys-btn {
-    flex: 1; height: 31px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    flex: 1; height: 31px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
     display: flex; align-items: center; justify-content: center; border: 0.5px solid #E5DDE0; background: #FFFFFF; color: var(--text-2);
   }
   .sys-btn.pri { background: var(--brand-tint); border-color: var(--brand-tint-border); color: #D42C4A; font-weight: 700; }
 
-  .emo-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 4px 4px 6px; }
+  .emo-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 2px 4px; }
   .emo-hero { text-align: center; margin-bottom: 2px; }
-  .emo-title { font-size: 16.5px; font-weight: 800; color: #1A1517; margin-bottom: 2px; }
+  .emo-title { font-size: 17px; font-weight: 800; color: #1A1517; margin-bottom: 2px; }
   .emo-sub { font-size: 11.5px; color: #7C7377; }
   .emo-peek-row { display: flex; justify-content: center; position: relative; z-index: 3; margin: 2px 0 -7px; pointer-events: none; }
-  .emo-peek-img { height: 68px; width: auto; object-fit: contain; display: block; }
-  .emo-card { position: relative; z-index: 2; background: #F8F6F7; border-radius: 15px; padding: 11px 12px 9px; margin-bottom: 10px; }
+  .emo-peek-img { height: 70px; width: auto; object-fit: contain; display: block; }
+  .emo-card { position: relative; z-index: 2; background: #FFFFFF; border: 0.5px solid var(--border-card); border-radius: 15px; padding: 11px 12px 9px; margin-bottom: 9px; }
   .emo-step { display: flex; align-items: center; gap: 9px; padding: 6px 0; }
-  .emo-step + .emo-step { border-top: 0.5px solid #EFE8EB; }
+  .emo-step + .emo-step { border-top: 0.5px solid #F6F0F2; }
   .emo-step-ico { width: 24px; height: 24px; border-radius: 7px; background: #FDF2F4; border: 0.5px solid #F5D5DD; color: var(--brand-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .emo-step-t { font-size: 12.2px; font-weight: 700; color: var(--text-1); }
-  .emo-step-d { font-size: 10.6px; color: #8A8185; margin-top: 1.5px; }
+  .emo-step-t { font-size: 12.5px; font-weight: 700; color: var(--text-1); }
+  .emo-step-d { font-size: 10.8px; color: #8A8185; margin-top: 1.5px; }
   .emo-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .emo-btn { height: 34px; border-radius: 999px; font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-  .emo-btn.sec { background: #FFFFFF; color: var(--text-2); border: 1px solid #E5DDE0; }
-  .emo-btn.pri { background: linear-gradient(180deg, var(--brand-top), var(--brand-bot)); color: #FFFFFF; }
+  .emo-btn { height: 34px; border-radius: 9px; font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .emo-btn.sec { background: #FFFFFF; color: var(--text-2); border: 0.5px solid #E5DDE0; }
+  .emo-btn.pri { background: var(--brand-primary); color: #FFFFFF; }
 
-  .loading-bubble { background: #F8F6F7; border-radius: 14px; padding: 8px 12px 8px 9px; display: inline-flex; align-items: center; gap: 8px; }
-  .loading-bubble img { height: 28px; width: auto; object-fit: contain; }
+  .loading-bubble { background: #FFFFFF; border: 0.5px solid var(--border-card); border-radius: 14px; padding: 8px 12px 8px 9px; display: inline-flex; align-items: center; gap: 8px; }
+  .loading-bubble img { height: 30px; width: auto; object-fit: contain; }
   .loading-bubble span { font-size: 12px; font-weight: 600; color: var(--text-2); }
 
+  /* 聊天区右下方：与 UI 1 一致的「清空记录」胶囊 */
+  .chat-foot-bar {
+    padding: 3px 12px 6px; display: flex; align-items: center; justify-content: flex-end; flex-shrink: 0;
+  }
+  .util-chip {
+    display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px; border-radius: 999px;
+    background: #FFFFFF; border: 0.5px solid #E8E0E3; color: #8A8185; font-size: 11.5px; font-weight: 500; cursor: pointer;
+    box-shadow: 0 2px 6px rgba(31,26,28,0.04);
+  }
+  .util-chip.disabled { opacity: 0.4; pointer-events: none; }
+
   .clip-detect-card {
-    margin: 0 10px 7px; padding: 8px 9px; border-radius: 12px;
+    margin: 0 12px 6px; padding: 8px 9px; border-radius: 12px;
     background: #FFFFFF; border: none;
     display: flex; align-items: center; gap: 8px; flex-shrink: 0;
-    box-shadow: 0 2px 10px rgba(31,26,28,0.05);
+    box-shadow: 0 2px 10px rgba(31,26,28,0.04);
   }
   .clip-detect-card.hidden { display: none; }
   .clip-thumb { width: 38px; height: 38px; border-radius: 7px; overflow: hidden; flex-shrink: 0; }
@@ -342,21 +321,29 @@
   .clip-kicker { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 1.5px; font-size: 10px; font-weight: 700; color: #D42C4A; }
   .clip-kicker img { width: 11px; height: 11px; border-radius: 2.5px; }
   .clip-title { font-size: 11.8px; font-weight: 600; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .clip-act { height: 28px; padding: 0 10px; border-radius: 999px; border: none; background: var(--brand-primary); color: #FFFFFF; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+  .clip-act { height: 28px; padding: 0 10px; border-radius: 8px; border: none; background: var(--brand-primary); color: #FFFFFF; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
   .clip-close { width: 18px; height: 18px; border-radius: 50%; color: #A69EA1; font-size: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
 
-  /* ================= 底部大卡片粘贴框（坐落在 TabBar 正上方） ================= */
+  /* ================= 底部大卡片粘贴框（与 UI 1 完全一致，坐落在 TabBar 上方） ================= */
   .paste-card-dock {
-    margin: 0 10px 8px; padding: 9px 10px 10px;
+    margin: 0 10px 8px; padding: 10px 10px 10px;
     background: #FFFFFF; border-radius: 16px; border: none;
-    box-shadow: 0 2px 12px rgba(31, 26, 28, 0.04); flex-shrink: 0;
+    box-shadow: 0 -2px 14px rgba(31, 26, 28, 0.04); flex-shrink: 0;
   }
+  #page-home .prod-card,
+  #page-home .prod-card.high-glow,
+  #page-home .reply-note,
+  #page-home .reply-note.high,
+  #page-home .rec-card,
+  #page-home .sys-card,
+  #page-home .emo-card,
+  #page-home .loading-bubble { border: none; }
   .paste-box-shell { border-radius: 11px; overflow: hidden; border: 0.5px solid #EDE5E8; margin-bottom: 9px; }
   .paste-box-shell.has-val { border-color: #F0B6C4; }
-  .paste-area-wrap { position: relative; background: #F2F0F1; padding: 8px 28px 7px 11px; }
+  .paste-area-wrap { position: relative; background: #F2F0F1; padding: 9px 28px 8px 11px; }
   .paste-box-shell.has-val .paste-area-wrap { background: #FFFFFF; }
   .paste-textarea {
-    width: 100%; height: 42px; border: none; background: transparent; outline: none; resize: none;
+    width: 100%; height: 44px; border: none; background: transparent; outline: none; resize: none;
     font-family: inherit; font-size: 12.5px; line-height: 1.45; color: var(--text-1); display: block;
   }
   .paste-textarea::placeholder { color: #9A9194; }
@@ -366,20 +353,20 @@
     font-size: 12px; font-weight: 700; display: none; align-items: center; justify-content: center;
     cursor: pointer; line-height: 1;
   }
-  .inp-clear.show { display: flex; }
+  .inp-clear.show { display: inline-flex; }
   .paste-helper-strip {
-    height: 30px; padding: 0 11px; background: #FDF3F5; border-top: 0.5px solid #F6E4E8;
-    display: flex; align-items: center; justify-content: space-between; font-size: 11.5px;
+    height: 31px; padding: 0 11px; background: #FDF2F4; border-top: 0.5px solid #F6E2E7;
+    display: flex; align-items: center; justify-content: space-between;
   }
-  .paste-helper-link { display: inline-flex; align-items: center; gap: 4px; color: #C93A56; font-weight: 600; cursor: pointer; }
-  .paste-helper-link.guide { color: #B5475E; font-weight: 500; }
-  .paste-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .paste-helper-link { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: #C73A54; cursor: pointer; }
+  .paste-helper-link.guide { color: #8A515E; font-weight: 500; }
+  .paste-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
   .p-pill-btn {
-    height: 36px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+    height: 37px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
     display: flex; align-items: center; justify-content: center; cursor: pointer;
   }
-  .p-pill-btn.sec { background: #FFFFFF; color: var(--brand-primary); border: 1.2px solid #EA8FA2; }
-  .p-pill-btn.pri { background: linear-gradient(180deg, var(--brand-top), var(--brand-bot)); color: #FFFFFF; border: none; box-shadow: 0 4px 12px rgba(226,61,89,0.22); }
+  .p-pill-btn.sec { background: #FFFFFF; color: var(--brand-primary); border: 1px solid #EC778D; }
+  .p-pill-btn.pri { background: linear-gradient(180deg, var(--brand-top) 0%, var(--brand-bot) 100%); color: #FFFFFF; border: none; }
 
   /* ================= 我的页面（参考附图 2 排版 + 品牌红/黑曜石暗金体系） ================= */
   .mine-scroll { flex: 1; overflow-y: auto; background: var(--bg-page); padding-bottom: 16px; }
@@ -839,7 +826,7 @@
                   <span class="hb-wordmark">查券<em>返利</em></span>
                   <span class="live-pill"><span class="live-dot"></span>LIVE</span>
                 </div>
-                <div class="hb-sub">复制抖音口令 · 查隐藏券与返利</div>
+                <div class="hb-sub">复制直播口令 · 查隐藏券与返利</div>
               </div>
               <div class="capsule">
                 <div class="capsule-half"><svg width="19" height="6" viewBox="0 0 20 6"><circle cx="3" cy="3" r="1.9" fill="#111"/><circle cx="10" cy="3" r="2.5" fill="#111"/><circle cx="17" cy="3" r="1.9" fill="#111"/></svg></div>
@@ -853,29 +840,23 @@
         <div class="order-sync-strip" id="orderSyncStrip"></div>
 
         <div class="chat-stage">
-          <div class="chat-sheet">
-            <div class="chat-guide-bar">
-              <span class="cg-step"><span class="cg-ico"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>复制商品链接</span>
-              <span class="cg-arr">→</span>
-              <span class="cg-step"><span class="cg-ico"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></span>粘贴至搜索框</span>
-              <span class="cg-arr">→</span>
-              <span class="cg-step"><span class="cg-ico"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>一键搜索</span>
-            </div>
-            <div class="chat-scroll" id="homeChat"></div>
-            <div class="float-clear-btn" id="btnClearHome" onclick="openOverlay('sheet-clear')" title="清空记录">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-            </div>
-          </div>
-        </div>
+          <div class="chat-scroll" id="homeChat"></div>
 
-        <div class="clip-detect-card" id="clipDetectCard">
-          <div class="clip-thumb"><img src="../ui/assets/drip-coffee.jpg" alt="剪贴板商品" /></div>
-          <div class="clip-info">
-            <div class="clip-kicker"><img src="../ui/assets/logo-douyin.png" />识别到剪贴板抖音商品</div>
-            <div class="clip-title">【抖音】意式挂耳黑咖啡 20 袋 0 蔗糖手冲</div>
+          <div class="clip-detect-card" id="clipDetectCard">
+            <div class="clip-thumb"><img src="../ui/assets/drip-coffee.jpg" alt="剪贴板商品" /></div>
+            <div class="clip-info">
+              <div class="clip-kicker"><img src="../ui/assets/logo-douyin.png" />识别到剪贴板抖音商品</div>
+              <div class="clip-title">【抖音】意式挂耳黑咖啡 20 袋 0 蔗糖手冲</div>
+            </div>
+            <button class="clip-act" onclick="queryClipboardCard()">立即查询</button>
+            <span class="clip-close" onclick="dismissClipCard()" title="暂不查询">×</span>
           </div>
-          <button class="clip-act" onclick="queryClipboardCard()">立即查询</button>
-          <span class="clip-close" onclick="dismissClipCard()" title="暂不查询">×</span>
+
+          <div class="chat-foot-bar">
+            <span class="util-chip" id="btnClearHome" onclick="openOverlay('sheet-clear')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>清空记录
+            </span>
+          </div>
         </div>
 
         <div class="paste-card-dock">
@@ -1347,7 +1328,7 @@
       </div>
       <div class="boss-list">
         <div class="boss-item"><span class="boss-num">1</span><div><b>新增底部双 TabBar（首页 / 我的）</b>：适合作为<em>独立微信小程序</em>发布，一级导航清晰直观，二级页（订单、提现、邀请等）自动隐藏 TabBar 并按来源页返回。</div></div>
-        <div class="boss-item"><span class="boss-num">2</span><div><b>首页释放顶部 4 入口，查券对话更聚焦</b>：移除原顶栏 4 按钮，聊天区升级为白底大圆角容器 + 顶部 3 步轻指引 + 右下角快捷清空图标，首屏展示面积更大。</div></div>
+        <div class="boss-item"><span class="boss-num">2</span><div><b>首页 100% 保留原有查询 UI，仅移除顶栏 4 入口</b>：聊天查询流、高低佣卡片、11 套自动回复、清空记录、剪贴板浮卡与粘贴大卡片与 UI 1 完全一致，原顶部 4 入口全部迁入「我的」。</div></div>
         <div class="boss-item"><span class="boss-num">3</span><div><b>全新「我的」个人中心承接全部资产与入口</b>：品牌红弧形头图 + 重叠黑曜石暗金资产卡（可提现余额 + 2×2 待结算/审核中/待结单/累计提现）+ 核心 4 宫格（<em>我的订单 / 余额明细 / 提现记录 / 邀请好友</em>）+ 常用功能（<em>查询记录 / 订单认领 / 新手教程 / 联系客服</em>）。</div></div>
         <div class="boss-item"><span class="boss-num">4</span><div><b>规则与术语 100% 统一</b>：沿用 <code>用户ID</code>（不用 UID）、订单认领、好友隐私保护、11 套自动回复、4 档可开关满额奖励与双黑名单体验，后端接口与管理后台完全复用。</div></div>
       </div>
@@ -1421,7 +1402,7 @@
     alipayFrom: 'withdraw',
     homeMode: 'normal',
     showSevenBar: false,
-    orderSyncMode: 'none',
+    orderSyncMode: 'multi',
     showClipCard: false,
     pastedCycle: 0,
     inviteRewardVisible: false,
@@ -1648,7 +1629,7 @@
     var html = '';
     if (m.time) html += '<div class="chat-time num">' + m.time + '</div>';
     if (m.userText) {
-      html += '<div class="msg-right"><div class="' + (m.long ? 'user-bubble clamp' : 'user-bubble') + '" onclick="this.classList.toggle(\'clamp\')">' + m.userText + '</div><div class="user-avatar-mini">雨</div></div>';
+      html += '<div class="msg-right"><div class="' + (m.long ? 'user-bubble clamp' : 'user-bubble') + '" onclick="this.classList.toggle(\'clamp\')">' + m.userText + '</div></div>';
     }
     var av = '<div class="bot-avatar"><img src="../ui/assets/miaoj/01-avatar.png" /></div>';
     if (m.kind === 'loading') {
@@ -2149,7 +2130,7 @@
       { time: '今天 16:12', q: '【抖音】无香型洗衣凝珠 60 颗家庭装 高低佣对比', it: { img: '../ui/assets/laundry-pods.jpg', coupon: '券 ¥30', title: '无香型洗衣凝珠 60 颗家庭装 4 倍洁净留香', priceLbl: '券后价', price: '59.90', rebate: '¥12.60' } },
       { time: '12 月 14 日 19:08', q: '抖音运动防汗挂耳式蓝牙耳机商品口令', it: { img: '../ui/assets/earbuds.jpg', coupon: '', title: '挂耳式蓝牙耳机 轻量佩戴 运动防汗款', priceLbl: '参考价', price: '89.00', rebate: '¥3.00' } }
     ].filter(function(x){ return !kw || x.q.toLowerCase().indexOf(kw) > -1 || x.it.title.toLowerCase().indexOf(kw) > -1; });
-    box.innerHTML = items.length ? items.map(function(x){ return '<div class="chat-time num">' + x.time + '</div><div class="msg-right"><div class="user-bubble">' + x.q + '</div><div class="user-avatar-mini">雨</div></div><div class="msg-left"><div class="bot-avatar"><img src="../ui/assets/miaoj/01-avatar.png" /></div><div class="bot-col">' + prodCardHtml(x.it, false) + '</div></div>'; }).join('') : '<div class="empty-stage"><img src="../ui/assets/miaoj/06-loading-search.png" style="height:112px" /><div class="empty-title">没有找到相关查询记录</div><button class="empty-btn sec" onclick="clearHistSearch()">清空搜索</button></div>';
+    box.innerHTML = items.length ? items.map(function(x){ return '<div class="chat-time num">' + x.time + '</div><div class="msg-right"><div class="user-bubble">' + x.q + '</div></div><div class="msg-left"><div class="bot-avatar"><img src="../ui/assets/miaoj/01-avatar.png" /></div><div class="bot-col">' + prodCardHtml(x.it, false) + '</div></div>'; }).join('') : '<div class="empty-stage"><img src="../ui/assets/miaoj/06-loading-search.png" style="height:112px" /><div class="empty-title">没有找到相关查询记录</div><button class="empty-btn sec" onclick="clearHistSearch()">清空搜索</button></div>';
   }
 
   renderHome();

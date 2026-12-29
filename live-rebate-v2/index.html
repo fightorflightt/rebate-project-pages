@@ -179,7 +179,7 @@
       </div>
       <p class="changelog-sub">每次方案、高保真原型、管理后台或技术规格调整均按时间倒序置顶登记，研发与测试同学打开本页即可第一时间核对最新变更范围。</p>
       <div class="doc-table-wrap"><table><thead><tr><th>日期</th><th>版本</th><th>涉及端 / 模块</th><th>本版调整内容</th></tr></thead><tbody>
-        <tr><td class="nowrap-cell"><code>2026-12-29</code></td><td class="nowrap-cell"><span class="ver-pill latest">v2.3.6 最新</span></td><td class="scope-cell">高保真 UI 2 / 评审工作台</td><td><strong>新增「高保真 UI 2（独立小程序版）」并与 UI 1 并排对比</strong>：100% 沿用既有品牌红 <code>#E23D59</code> / 黑曜石暗金 / 喵酱 IP 设计系统，重构为独立小程序「首页 + 我的」底部双 Tab 架构 -- 首页去掉顶部 4 入口、升级为白底大圆角聊天容器（含顶部 3 步轻指引与右下角快捷清空）；新增「我的」个人中心（品牌红弧形头图 + 重叠暗金资产卡 + 核心 4 宫格「我的订单 / 余额明细 / 提现记录 / 邀请好友」+ 常用功能「查询记录 / 订单认领 / 新手教程 / 联系客服」）；工作台顶栏拆为 <code>高保真 UI 1</code>（嵌入版）与 <code>高保真 UI 2</code>（独立版）两个并排 Tab。</td></tr>
+        <tr><td class="nowrap-cell"><code>2026-12-29</code></td><td class="nowrap-cell"><span class="ver-pill latest">v2.3.6 最新</span></td><td class="scope-cell">高保真 UI 2 / 评审工作台</td><td><strong>新增「高保真 UI 2（独立小程序版）」并与 UI 1 并排对比</strong>：100% 沿用既有品牌红 <code>#E23D59</code> / 黑曜石暗金 / 喵酱 IP 设计系统，重构为独立小程序「首页 + 我的」底部双 Tab 架构 -- 首页完整保留既有查询 UI 不变，仅移除顶部 4 入口；新增「我的」个人中心（品牌红弧形头图 + 重叠暗金资产卡 + 核心 4 宫格「我的订单 / 余额明细 / 提现记录 / 邀请好友」+ 常用功能「查询记录 / 订单认领 / 新手教程 / 联系客服」）；工作台顶栏拆为 <code>高保真 UI 1</code>（嵌入版）与 <code>高保真 UI 2</code>（独立版）两个并排 Tab。</td></tr>
         <tr><td class="nowrap-cell"><code>2026-12-24</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.5</span></td><td class="scope-cell">管理后台 / PRD</td><td><strong>统一后台「自身返利」文案口径</strong>：将后台订单明细列表（表头与拆解单元格）、用户详情抽屉「订单详情」Tab（表头、单元格与汇总标签）、订单详情抽屉（置顶摘要与 5 列金额卡）、结算控制弹窗及数据概况副标中实指自身返利的「返利 / 下单人返利」统一改写为 <strong>「自身 / 自身返利」</strong>，避免与总返利或好友返利混淆。</td></tr>
         <tr><td class="nowrap-cell"><code>2026-12-23</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.4</span></td><td class="scope-cell">管理后台 / PRD / 技术方案 / 测试用例</td><td><strong>移除「高客单保护」，全部收口至「双层杀熟佣金矩阵」</strong>：因矩阵已按商品总佣金细分至 <code>≤30 / ≤50 / ≤100 / ≤999999</code> 档位，去掉独立「高客单保护」子切卡及单笔封顶配置（避免两套规则互相覆盖或误伤正常高佣大单），后续大单控本统一直接在各等级高佣档位调整比例即可；同步精简 <code>t_config_version</code>（去除 <code>guard_json</code>）、锁单引擎 Step 4/6 及 <code>TC-U17</code> 用例。</td></tr>
         <tr><td class="nowrap-cell"><code>2026-12-23</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.3</span></td><td class="scope-cell">小程序 PRD / 高保真原型</td><td>1. <strong>补齐双黑名单小程序端交互与 UI 细则</strong>：明确权限黑名单在首页（不弹剪贴板浮卡，查券/认领不返商品卡，仅回纯白喵酱温和提示卡 + 联系客服）与提现页（顶部警示条 + 提现按钮置灰 + 隐藏满额奖励）的直观 UI；明确邀请页对两类黑名单均采用<strong>静默停发策略</strong>（保留历史数据、不弹红条与黑名单词，防刷子察觉换号）；奖励黑名单本人查券/自购/提现 100% 正常无提示。<br>2. <strong>高保真原型补全交互态</strong>：右侧「边界态切换」新增 <code>首页查券受限(黑名单)</code>、<code>提现受限(黑名单)</code> 与 <code>恢复正常态</code> 一键预览，并在受限态下真实拦截首页「一键搜索」输入。</td></tr>
@@ -476,7 +476,7 @@
     <div class="frame-bar">
       <div>
         <span class="frame-bar-title">高保真 UI 2 · 独立小程序版（首页 / 我的）</span>
-        <span class="frame-bar-sub">沿用同一套品牌红/暗金/喵酱设计系统 · 首页白底大圆角聊天区 + 全新「我的」个人中心</span>
+        <span class="frame-bar-sub">首页 100% 保留既有查询 UI，去顶栏 4 入口换底部双 Tab + 全新「我的」个人中心</span>
       </div>
       <div class="frame-links">
         <a class="frame-btn sec" href="./ui/design-system/design-system.html" target="_blank">设计规范 ↗</a>
@@ -484,7 +484,7 @@
         <a class="frame-btn" href="./ui-v2/index.html" target="_blank">独立全屏预览 ↗</a>
       </div>
     </div>
-    <iframe class="frame-box" id="ui2-frame" src="./ui-v2/index.html?v=20261229a" title="抖音返利微信小程序 高保真 UI 2（独立小程序版）"></iframe>
+    <iframe class="frame-box" id="ui2-frame" src="./ui-v2/index.html?v=20261229b" title="抖音返利微信小程序 高保真 UI 2（独立小程序版）"></iframe>
   </section>
 
   <section class="wb-panel" id="panel-admin" hidden>
