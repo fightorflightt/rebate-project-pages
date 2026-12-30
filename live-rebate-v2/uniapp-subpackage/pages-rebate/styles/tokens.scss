@@ -1,0 +1,353 @@
+/* ==========================================================================
+ * 抖音返利小程序分包 · 设计 Token 与通用样式（Vue 2 + HBuilderX SCSS）
+ * 基准：375px 设计稿，1px = 2rpx；零第三方 UI 库依赖
+ * ========================================================================== */
+
+$brand-primary: #E23D59;
+$brand-top: #EB4966;
+$brand-bot: #DB3250;
+$brand-dis: #F1DFE3;
+$brand-tint: #FDF0F3;
+$brand-tint-strong: #FDE7EC;
+$brand-tint-border: #F1C5CF;
+
+$bg-page: #F7F6F7;
+$bg-surface: #FFFFFF;
+
+$border-card: #EAE2E5;
+$border-ctrl: #E7DEE1;
+$border-div: #F2ECEE;
+
+$text-1: #1F1A1C;
+$text-2: #2E2629;
+$text-3: #5C5357;
+$text-4: #9A9194;
+
+$st-paid: #D9861C;
+$st-received: #EA580C;
+$st-settled: #E23D59;
+$st-invalid: #9A9194;
+
+.rb-page {
+  min-height: 100vh;
+  background-color: $bg-page;
+  color: $text-1;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  box-sizing: border-box;
+}
+
+.rb-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 通用二级页顶栏 */
+.rb-sub-top {
+  background-color: #FFFFFF;
+  border-bottom: 1rpx solid #EFE8EA;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.rb-nav-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 24rpx;
+}
+
+.rb-nav-back {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  z-index: 2;
+}
+
+.rb-nav-back-ico {
+  width: 22rpx;
+  height: 36rpx;
+}
+
+.rb-nav-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 32rpx;
+  font-weight: 700;
+  color: $text-1;
+  white-space: nowrap;
+}
+
+/* 通用平台标与返利胶囊 */
+.rb-plat-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 34rpx;
+  padding: 0 10rpx;
+  border-radius: 8rpx;
+  background-color: #F2F3F6;
+  border: 1rpx solid #DCDDE4;
+  color: #161823;
+  font-size: 20rpx;
+  font-weight: 700;
+  margin-right: 8rpx;
+  vertical-align: middle;
+}
+
+.rb-plat-ico {
+  width: 22rpx;
+  height: 22rpx;
+  border-radius: 5rpx;
+  margin-right: 6rpx;
+}
+
+.rb-rebate-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 44rpx;
+  border-radius: 12rpx;
+  border: 1rpx solid $brand-tint-border;
+  overflow: hidden;
+  background-color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.rb-rebate-tag.is-friend {
+  border-color: #F3D9B5;
+}
+
+.rb-rebate-k {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 12rpx;
+  background-color: $brand-tint-strong;
+  color: #C72947;
+  font-size: 20rpx;
+  font-weight: 700;
+}
+
+.rb-rebate-tag.is-friend .rb-rebate-k {
+  background-color: #FFF6E8;
+  color: #A66010;
+}
+
+.rb-rebate-v {
+  padding: 0 12rpx 0 8rpx;
+  color: $brand-primary;
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
+.rb-rebate-tag.is-friend .rb-rebate-v {
+  color: #B86B14;
+}
+
+/* 通用空态 */
+.rb-empty-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 84rpx 48rpx 48rpx;
+}
+
+.rb-empty-img {
+  width: 240rpx;
+  height: 240rpx;
+  margin-bottom: 24rpx;
+}
+
+.rb-empty-title {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: $text-1;
+  margin-bottom: 10rpx;
+}
+
+.rb-empty-desc {
+  font-size: 24rpx;
+  color: #8A8185;
+  line-height: 1.55;
+  margin-bottom: 32rpx;
+  max-width: 488rpx;
+}
+
+.rb-btn-pri {
+  height: 84rpx;
+  line-height: 84rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(180deg, $brand-top 0%, $brand-bot 100%);
+  color: #FFFFFF;
+  font-size: 29rpx;
+  font-weight: 700;
+  text-align: center;
+  border: none;
+  padding: 0 44rpx;
+}
+
+.rb-btn-pri::after {
+  border: none;
+}
+
+.rb-btn-pri.is-disabled {
+  background: $brand-dis;
+  color: #A6959A;
+}
+
+.rb-btn-sec {
+  height: 80rpx;
+  line-height: 80rpx;
+  border-radius: 999rpx;
+  background-color: #F4F1F3;
+  color: $text-3;
+  font-size: 27rpx;
+  font-weight: 700;
+  text-align: center;
+  border: none;
+  padding: 0 36rpx;
+}
+
+.rb-btn-sec::after {
+  border: none;
+}
+
+/* 通用底部抽屉与居中弹窗 */
+.rb-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background-color: rgba(20, 16, 18, 0.5);
+  z-index: 90;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.rb-mask.is-center {
+  align-items: center;
+  padding: 36rpx;
+}
+
+.rb-sheet {
+  width: 100%;
+  background-color: #FFFFFF;
+  border-radius: 40rpx 40rpx 0 0;
+  padding: 32rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
+  max-height: 82vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.rb-modal {
+  width: 100%;
+  background-color: #FFFFFF;
+  border-radius: 40rpx;
+  padding: 36rpx 32rpx 32rpx;
+  box-sizing: border-box;
+}
+
+.rb-sh-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.rb-sh-title {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: $text-1;
+}
+
+.rb-sh-close {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  background-color: #F4F1F3;
+  color: #7C7377;
+  font-size: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rb-kv-box {
+  background-color: #FAF8F9;
+  border: 1rpx solid #F0E8EB;
+  border-radius: 24rpx;
+  padding: 8rpx 24rpx;
+  margin-bottom: 26rpx;
+}
+
+.rb-kv {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #F3ECEF;
+  font-size: 25rpx;
+}
+
+.rb-kv:last-child {
+  border-bottom: none;
+}
+
+.rb-kv-k {
+  color: #8A8185;
+  flex-shrink: 0;
+  margin-right: 20rpx;
+}
+
+.rb-kv-v {
+  color: $text-1;
+  font-weight: 700;
+  text-align: right;
+}
+
+.rb-kv-v.is-em {
+  color: $brand-primary;
+}
+
+.rb-kv-v.is-warn {
+  color: #B86B14;
+}
+
+.rb-sh-btns {
+  display: flex;
+  gap: 18rpx;
+}
+
+.rb-sh-btns > .rb-sh-btn {
+  flex: 1;
+}
+
+.rb-sh-btn {
+  height: 80rpx;
+  line-height: 80rpx;
+  border-radius: 999rpx;
+  font-size: 27rpx;
+  font-weight: 700;
+  text-align: center;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rb-sh-btn::after {
+  border: none;
+}
+
+.rb-sh-btn.sec {
+  background-color: #F4F1F3;
+  color: $text-3;
+}
+
+.rb-sh-btn.pri {
+  background: linear-gradient(180deg, $brand-top 0%, $brand-bot 100%);
+  color: #FFFFFF;
+}
