@@ -28,6 +28,7 @@ const selected = new Set();
 const defaultTitle = '好价笔记';
 let activeGroup;
 let currentView = 'home';
+let consumerMode = false;
 let focusedMaterial;
 let noteTitle = defaultTitle;
 let toastTimer;
@@ -91,6 +92,7 @@ function routeHash(view, params) {
 }
 
 function navigate(view, params) {
+  if (consumerMode) params = { ...params, c: '1' };
   const currentState = { ...history.state, scrollY: window.scrollY };
   history.replaceState(currentState, '');
   history.pushState({ materialBack: true }, '', routeHash(view, params));
@@ -100,8 +102,10 @@ function navigate(view, params) {
 function goBack() {
   if (history.state?.materialBack || (currentView === 'home' && history.length > 1)) {
     history.back();
-  } else if (currentView !== 'home') {
-    history.replaceState(null, '', pageUrl());
+  } else if (currentView !== 'home' && currentView !== 'consumer') {
+    const homeUrl = pageUrl();
+    if (consumerMode) homeUrl.hash = 'consumer';
+    history.replaceState(null, '', homeUrl);
     renderRoute();
   } else {
     notify('当前已在素材库首页');
@@ -114,7 +118,7 @@ function openGroup(group, materialId) {
   navigate('group', params);
 }
 
-function buildGroupRow(group) {
+function buildGroupRow(group, consumer = false) {
   const row = document.createElement('li');
   const button = element('button', 'group-row');
   button.type = 'button';
@@ -122,8 +126,9 @@ function buildGroupRow(group) {
   badge.setAttribute('aria-hidden', 'true');
   badge.append(makeIcon('icon-group'));
   const name = element('span', 'group-name', group.name);
-  const action = element('span', 'group-action', '查看素材');
-  button.append(badge, name, action, makeIcon('icon-forward'));
+  const action = element('span', 'group-action', consumer ? '查看更多' : '查看素材');
+  button.append(badge, name, action);
+  if (!consumer) button.append(makeIcon('icon-forward'));
   button.addEventListener('click', () => openGroup(group));
   row.append(button);
   return row;
@@ -151,11 +156,12 @@ async function copyLibrary() {
     notify('通过网页打开后可复制链接');
     return;
   }
-  const url = pageUrl().href;
-  if (await copyText(url)) {
+  const url = pageUrl();
+  url.hash = 'consumer';
+  if (await copyText(url.href)) {
     notify('素材库链接已复制');
   } else {
-    showManualCopy(url, '复制链接');
+    showManualCopy(url.href, '复制链接');
   }
 }
 
@@ -328,7 +334,9 @@ function openProductSheet() {
 function updateNotePreview() {
   const items = groupTimeline().filter((item) => selected.has(item.id)).map((item) => item.id);
   const url = pageUrl();
-  url.hash = routeHash('note', { g: activeGroup.id, items: items.join(','), title: noteTitle });
+  const params = { g: activeGroup.id, items: items.join(','), title: noteTitle };
+  if (consumerMode) params.c = '1';
+  url.hash = routeHash('note', params);
   titleLabel.textContent = noteTitle;
   noteLink.value = url.href;
   noteCopyHelp.hidden = true;
@@ -403,11 +411,14 @@ function renderRoute({ restoreScroll = false } = {}) {
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   const [view, query] = location.hash.slice(1).split('?');
   const params = new URLSearchParams(query);
+  consumerMode = view === 'consumer' || params.get('c') === '1';
+  document.title = consumerMode ? '优质素材库实时播报' : '云发单素材库 · 呆萌价';
   activeGroup = groups.find((group) => group.id === params.get('g'));
   currentView = 'home';
-  if (view === 'search' || view === 'note' || (view === 'group' && activeGroup)) currentView = view;
+  if (view === 'consumer' || view === 'search' || view === 'note' || (view === 'group' && activeGroup)) currentView = view;
 
   document.querySelector('#home-page').hidden = currentView !== 'home';
+  document.querySelector('#consumer-page').hidden = currentView !== 'consumer';
   document.querySelector('#results-page').hidden = currentView !== 'search';
   groupPage.hidden = !['group', 'note'].includes(currentView);
   focusedMaterial = currentView === 'group' ? params.get('m') : null;
@@ -445,10 +456,12 @@ function renderRoute({ restoreScroll = false } = {}) {
   updateLatestButton();
 }
 
-document.querySelector('#open-search').addEventListener('click', () => {
-  navigate('search', { q: '' });
-  resultsKeywords.focus({ preventScroll: true });
-});
+for (const openSearch of document.querySelectorAll('#open-search, #open-consumer-search')) {
+  openSearch.addEventListener('click', () => {
+    navigate('search', { q: '' });
+    resultsKeywords.focus({ preventScroll: true });
+  });
+}
 for (const back of document.querySelectorAll('#back, [data-back]')) {
   back.addEventListener('click', goBack);
 }
@@ -456,7 +469,9 @@ document.querySelector('#home-page .copy-button').addEventListener('click', copy
 
 function updateResults() {
   const query = resultsKeywords.value.trim();
-  history.replaceState(history.state, '', routeHash('search', { q: query }));
+  const params = { q: query };
+  if (consumerMode) params.c = '1';
+  history.replaceState(history.state, '', routeHash('search', params));
   renderResults(query);
   window.scrollTo(0, 0);
 }
@@ -533,5 +548,6 @@ for (const sheet of [shareSheet, productSheet, linkSheet]) {
 }
 
 window.addEventListener('popstate', () => renderRoute({ restoreScroll: true }));
-groupList.replaceChildren(...groups.map(buildGroupRow));
+groupList.replaceChildren(...groups.map((group) => buildGroupRow(group)));
+document.querySelector('.consumer-groups').replaceChildren(...groups.map((group) => buildGroupRow(group, true)));
 renderRoute();

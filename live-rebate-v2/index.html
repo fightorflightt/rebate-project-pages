@@ -36,8 +36,8 @@
   .wb-badge.neutral { background: #eef1f5; color: #475569; border-color: #dce2ea; }
   .wb-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   .wb-tab {
-    border: 0; background: transparent; color: var(--sub); font: inherit; font-size: 13.5px; font-weight: 600;
-    padding: 7px 11px; border-radius: 8px; cursor: pointer; transition: all .15s;
+    border: 0; background: transparent; color: var(--sub); font: inherit; font-size: 13px; font-weight: 600;
+    padding: 6px 10px; border-radius: 8px; cursor: pointer; transition: all .15s; white-space: nowrap;
   }
   .wb-tab:hover { background: #f2f4f7; color: var(--ink); }
   .wb-tab[aria-pressed="true"] { background: var(--brand-soft); color: var(--brand); }
@@ -146,14 +146,15 @@
 <header class="wb-header">
   <div class="wb-brand">
     <span class="wb-brand-title">抖音返利方案 · 在线评审工作台</span>
-    <span class="wb-badge">v2.3.5 纯抖音两层分佣</span>
+    <span class="wb-badge">v2.3.8 纯抖音两层分佣</span>
     <span class="wb-badge neutral">离线单页 · 演示数据</span>
   </div>
   <nav class="wb-nav" aria-label="评审模块切换">
     <button class="wb-tab" type="button" data-tab="changelog" aria-pressed="false">版本修订记录</button>
     <button class="wb-tab" type="button" data-tab="prd" aria-pressed="false">一、PRD</button>
     <button class="wb-tab" type="button" data-tab="features" aria-pressed="false">二、功能列表</button>
-    <button class="wb-tab" type="button" data-tab="ui" aria-pressed="true">三、高保真 UI</button>
+    <button class="wb-tab" type="button" data-tab="ui" aria-pressed="true">三、高保真 UI 1</button>
+    <button class="wb-tab" type="button" data-tab="ui2" aria-pressed="false">高保真 UI 2</button>
     <button class="wb-tab" type="button" data-tab="admin" aria-pressed="false">四、管理后台</button>
     <button class="wb-tab" type="button" data-tab="tests" aria-pressed="false">五、测试用例</button>
     <button class="wb-tab" type="button" data-tab="tech" aria-pressed="false">六、技术方案</button>
@@ -166,18 +167,22 @@
       <div class="changelog-head">
         <div class="changelog-head-left">
           <h1>版本修订记录（变更说明）</h1>
-          <span class="ver-pill latest">当前最新 v2.3.5</span>
+          <span class="ver-pill latest">当前最新 v2.3.8</span>
         </div>
         <div class="changelog-quick">
           <button class="changelog-quick-btn" type="button" data-tab="prd">查看 PRD →</button>
-          <button class="changelog-quick-btn" type="button" data-tab="ui">查看高保真 UI →</button>
-          <button class="changelog-quick-btn" type="button" data-tab="admin">查看管理后台 →</button>
-          <button class="changelog-quick-btn" type="button" data-tab="tech">查看技术方案 →</button>
+          <button class="changelog-quick-btn" type="button" data-tab="ui">高保真 UI 1 →</button>
+          <button class="changelog-quick-btn" type="button" data-tab="ui2">高保真 UI 2 →</button>
+          <button class="changelog-quick-btn" type="button" data-tab="admin">管理后台 →</button>
+          <button class="changelog-quick-btn" type="button" data-tab="tech">技术方案 →</button>
         </div>
       </div>
       <p class="changelog-sub">每次方案、高保真原型、管理后台或技术规格调整均按时间倒序置顶登记，研发与测试同学打开本页即可第一时间核对最新变更范围。</p>
       <div class="doc-table-wrap"><table><thead><tr><th>日期</th><th>版本</th><th>涉及端 / 模块</th><th>本版调整内容</th></tr></thead><tbody>
-        <tr><td class="nowrap-cell"><code>2026-12-24</code></td><td class="nowrap-cell"><span class="ver-pill latest">v2.3.5 最新</span></td><td class="scope-cell">管理后台 / PRD</td><td><strong>统一后台「自身返利」文案口径</strong>：将后台订单明细列表（表头与拆解单元格）、用户详情抽屉「订单详情」Tab（表头、单元格与汇总标签）、订单详情抽屉（置顶摘要与 5 列金额卡）、结算控制弹窗及数据概况副标中实指自身返利的「返利 / 下单人返利」统一改写为 <strong>「自身 / 自身返利」</strong>，避免与总返利或好友返利混淆。</td></tr>
+        <tr><td class="nowrap-cell"><code>2026-12-30</code></td><td class="nowrap-cell"><span class="ver-pill latest">v2.3.8 最新</span></td><td class="scope-cell">uni-app 前端分包 / 交付下载</td><td><strong>新增「开箱即跑 uni-app（Vue 2 + HBuilderX）独立分包代码包」</strong>：按高保真 UI 1 完整生成 <code>pages-rebate/</code> 7 个 <code>.vue</code> 页面（Vue 2 Options API + SCSS + <code>rpx</code>、零第三方 UI 库、零内联 <code>&lt;svg&gt;</code>、动态胶囊安全区适配与二级页返回）、19 个 <code>/api/mp/*</code> 接口与 <code>USE_MOCK</code> 开关、单一 <code>request.js</code> 适配文件、总计约 540 KB 瘦身切图（含 71 KB 5:4 微信分享图）及 1 页 <code>INTEGRATION.md</code> 接入指南，并在高保真 UI 1 顶栏提供直链下载。</td></tr>
+        <tr><td class="nowrap-cell"><code>2026-12-30</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.7</span></td><td class="scope-cell">高保真 UI 1（嵌入版）</td><td><strong>首页顶部新增二级页返回按钮</strong>：因高保真 UI 1 定位为嵌入现有宿主小程序的二级页面，在首页顶栏最左侧新增微信小程序标准返回箭头（点击调用 <code>wx.navigateBack</code> 返回上一页），图标样式与各子页返回键完全一致。</td></tr>
+        <tr><td class="nowrap-cell"><code>2026-12-29</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.6</span></td><td class="scope-cell">高保真 UI 2 / 评审工作台</td><td><strong>新增「高保真 UI 2（独立小程序版）」并与 UI 1 并排对比</strong>：100% 沿用既有品牌红 <code>#E23D59</code> / 黑曜石暗金 / 喵酱 IP 设计系统，重构为独立小程序「首页 + 我的」底部双 Tab 架构 -- 首页完整保留既有查询 UI 不变，仅移除顶部 4 入口；新增「我的」个人中心（品牌红弧形头图 + 重叠暗金资产卡 + 核心 4 宫格「我的订单 / 余额明细 / 提现记录 / 邀请好友」+ 常用功能「查询记录 / 订单认领 / 新手教程 / 联系客服」）；工作台顶栏拆为 <code>高保真 UI 1</code>（嵌入版）与 <code>高保真 UI 2</code>（独立版）两个并排 Tab。</td></tr>
+        <tr><td class="nowrap-cell"><code>2026-12-24</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.5</span></td><td class="scope-cell">管理后台 / PRD</td><td><strong>统一后台「自身返利」文案口径</strong>：将后台订单明细列表（表头与拆解单元格）、用户详情抽屉「订单详情」Tab（表头、单元格与汇总标签）、订单详情抽屉（置顶摘要与 5 列金额卡）、结算控制弹窗及数据概况副标中实指自身返利的「返利 / 下单人返利」统一改写为 <strong>「自身 / 自身返利」</strong>，避免与总返利或好友返利混淆。</td></tr>
         <tr><td class="nowrap-cell"><code>2026-12-23</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.4</span></td><td class="scope-cell">管理后台 / PRD / 技术方案 / 测试用例</td><td><strong>移除「高客单保护」，全部收口至「双层杀熟佣金矩阵」</strong>：因矩阵已按商品总佣金细分至 <code>≤30 / ≤50 / ≤100 / ≤999999</code> 档位，去掉独立「高客单保护」子切卡及单笔封顶配置（避免两套规则互相覆盖或误伤正常高佣大单），后续大单控本统一直接在各等级高佣档位调整比例即可；同步精简 <code>t_config_version</code>（去除 <code>guard_json</code>）、锁单引擎 Step 4/6 及 <code>TC-U17</code> 用例。</td></tr>
         <tr><td class="nowrap-cell"><code>2026-12-23</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.3</span></td><td class="scope-cell">小程序 PRD / 高保真原型</td><td>1. <strong>补齐双黑名单小程序端交互与 UI 细则</strong>：明确权限黑名单在首页（不弹剪贴板浮卡，查券/认领不返商品卡，仅回纯白喵酱温和提示卡 + 联系客服）与提现页（顶部警示条 + 提现按钮置灰 + 隐藏满额奖励）的直观 UI；明确邀请页对两类黑名单均采用<strong>静默停发策略</strong>（保留历史数据、不弹红条与黑名单词，防刷子察觉换号）；奖励黑名单本人查券/自购/提现 100% 正常无提示。<br>2. <strong>高保真原型补全交互态</strong>：右侧「边界态切换」新增 <code>首页查券受限(黑名单)</code>、<code>提现受限(黑名单)</code> 与 <code>恢复正常态</code> 一键预览，并在受限态下真实拦截首页「一键搜索」输入。</td></tr>
         <tr><td class="nowrap-cell"><code>2026-12-21</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.2</span></td><td class="scope-cell">小程序 / 管理后台 / 技术方案 / 测试用例</td><td>1. <strong>芝麻/呆萌 App 账号双向打通</strong>：新用户注册须微信一键授权手机号，先查芝麻知妈 / 呆萌价老客（双 App 冲突按最早注册 App 上级为准，查重接口异常严禁降级放行）；命中 App 有上级则永久继承（上级未登录小程序前份额归平台，后续登录自动唤醒且历史单不追溯补发）；App 原无上级允许绑小程序分享人并条件回写 App；纯新客双向新建统一账号；钱包余额与双层杀熟单数保持小程序独立（0 单起算）。<br>2. <strong>后台新增 <code>App用户</code> 类型</strong>：用户管理筛选/标签、用户价值报表（扩为 直接用户 / 好友用户 / App用户 三类对比）及统一右侧用户抽屉新增 <code>App用户</code>、<code>关联 App / 来源</code> 与 <code>App上级未登录</code> 标识。<br>3. <strong>技术方案与用例同步</strong>：<code>t_user</code> 补齐打通字段，新增 <code>5.1</code> 账号仲裁唤醒引擎与 <code>6.3</code> 统一用户中心 3 个内部接口；测试用例新增 <code>TC-U22</code>--<code>TC-U25</code>（共 44 条）及 P0 红线第 11 条。</td></tr>
@@ -457,16 +462,32 @@
   <section class="wb-panel" id="panel-ui">
     <div class="frame-bar">
       <div>
-        <span class="frame-bar-title">小程序高保真 UI 交互原型（v2.3）</span>
-        <span class="frame-bar-sub">内置核心设计要点 · 原版首页顶栏与商品卡置顶 · 普惠体粗体邀请页 & 同背景 5:4 分享卡 · 可开关 4 档满额提现奖励</span>
+        <span class="frame-bar-title">高保真 UI 1 · 嵌入现有小程序版（无底部 Tab）</span>
+        <span class="frame-bar-sub">首页顶栏 4 入口（我的订单 / 查询记录 / 邀请 / 提现） · 商品卡置顶 · 普惠体粗体邀请页 & 5:4 分享卡 · 可开关 4 档满额提现奖励</span>
       </div>
       <div class="frame-links">
+        <a class="frame-btn sec" href="./downloads/pages-rebate-uniapp-vue2.zip" download>uni-app 分包代码 ⬇</a>
         <a class="frame-btn sec" href="./ui/design-system/design-system.html" target="_blank">设计规范 ↗</a>
         <a class="frame-btn sec" href="./ui/HANDOFF.md" target="_blank">开发交付清单 ↗</a>
         <a class="frame-btn" href="./ui/index.html" target="_blank">独立全屏预览 ↗</a>
       </div>
     </div>
-    <iframe class="frame-box" id="ui-frame" src="./ui/index.html?v=20261223a" title="抖音返利微信小程序 v2 高保真交互原型"></iframe>
+    <iframe class="frame-box" id="ui-frame" src="./ui/index.html?v=20261230a" title="抖音返利微信小程序 高保真 UI 1（嵌入版）"></iframe>
+  </section>
+
+  <section class="wb-panel" id="panel-ui2" hidden>
+    <div class="frame-bar">
+      <div>
+        <span class="frame-bar-title">高保真 UI 2 · 独立小程序版（首页 / 我的）</span>
+        <span class="frame-bar-sub">首页 100% 保留既有查询 UI，去顶栏 4 入口换底部双 Tab + 全新「我的」个人中心</span>
+      </div>
+      <div class="frame-links">
+        <a class="frame-btn sec" href="./ui/design-system/design-system.html" target="_blank">设计规范 ↗</a>
+        <a class="frame-btn sec" href="./ui-v2/index.html#mine" target="_blank">直达「我的」页 ↗</a>
+        <a class="frame-btn" href="./ui-v2/index.html" target="_blank">独立全屏预览 ↗</a>
+      </div>
+    </div>
+    <iframe class="frame-box" id="ui2-frame" src="./ui-v2/index.html?v=20261229b" title="抖音返利微信小程序 高保真 UI 2（独立小程序版）"></iframe>
   </section>
 
   <section class="wb-panel" id="panel-admin" hidden>
@@ -989,7 +1010,7 @@ Step 3: 写入本地 t_user（paid_order_cnt 固定从 0 起算，不继承 App 
 
 <script>
 (function() {
-  const tabs = ['changelog', 'prd', 'features', 'ui', 'admin', 'tests', 'tech'];
+  const tabs = ['changelog', 'prd', 'features', 'ui', 'ui2', 'admin', 'tests', 'tech'];
   function buildToc(key) {
     const art = document.getElementById('doc-' + key);
     const toc = document.getElementById('toc-' + key);
