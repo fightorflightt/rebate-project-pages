@@ -98,7 +98,11 @@
   }
   .top-arc-svg { position: absolute; right: 0; top: 0; width: 210px; height: 144px; pointer-events: none; z-index: 1; }
   .top-inner { position: relative; z-index: 2; }
-  .hb-nav { display: flex; align-items: center; padding: 3px 12px 9px 14px; gap: 9px; }
+  .hb-nav { display: flex; align-items: center; padding: 3px 12px 9px 10px; gap: 8px; }
+  .hb-back {
+    width: 22px; height: 32px; display: flex; align-items: center; justify-content: flex-start;
+    cursor: pointer; flex-shrink: 0; border-radius: 6px;
+  }
   .hb-emblem-dy {
     width: 29px; height: 29px; border-radius: 8px; overflow: hidden; flex-shrink: 0;
     border: 1.5px solid #FFFFFF; box-shadow: 0 3px 8px rgba(22, 24, 35, 0.16);
@@ -829,6 +833,7 @@
           <div class="top-inner">
             <div class="status-bar"><span>16:15</span><svg width="66" height="12" viewBox="0 0 66 12" fill="#1F1A1C"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><text x="23" y="10.5" font-size="10" font-weight="700" font-family="-apple-system,sans-serif">5G</text><rect x="41" y="0.75" width="22" height="10.5" rx="3" fill="none" stroke="#1F1A1C" stroke-opacity="0.45" stroke-width="1"/><rect x="43" y="2.75" width="16" height="6.5" rx="1.5"/></svg></div>
             <div class="hb-nav">
+              <div class="hb-back" onclick="showToast('返回宿主小程序上一页')" title="返回上一页"><svg width="10" height="18" viewBox="0 0 12 20"><path d="M10 2L2 10l8 8" fill="none" stroke="#1F1A1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
               <div class="hb-emblem-dy"><img src="assets/logo-douyin.png" alt="抖音" /></div>
               <div class="hb-text-col">
                 <div class="hb-title-row">
