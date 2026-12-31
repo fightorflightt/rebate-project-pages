@@ -145,6 +145,31 @@
           </view>
         </view>
 
+        <!-- 订单时间线（下单 / 收货 / 预估结算 / 实际到账 / 失效） -->
+        <view class="ord-timeline-box">
+          <view class="ord-tl-head">
+            <text>订单时间线</text>
+            <text class="ord-tl-sub">北京时间</text>
+          </view>
+          <view class="ord-tl-list">
+            <view
+              v-for="(node, nIdx) in detailTimeline"
+              :key="nIdx"
+              class="ord-tl-item"
+              :class="[node.cls, { 'is-last': nIdx === detailTimeline.length - 1 }]"
+            >
+              <view class="ord-tl-axis">
+                <view class="ord-tl-dot"></view>
+                <view v-if="nIdx !== detailTimeline.length - 1" class="ord-tl-line"></view>
+              </view>
+              <view class="ord-tl-body">
+                <text class="ord-tl-k">{{ node.k }}</text>
+                <text class="ord-tl-v rb-num">{{ node.v }}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
         <view class="rb-kv-box rb-num">
           <view class="rb-kv">
             <text class="rb-kv-k">订单归属</text>
@@ -215,6 +240,40 @@ export default {
         { key: 'invalid', label: '已失效' }
       ]
     };
+  },
+  computed: {
+    detailTimeline() {
+      var o = this.detailOrder;
+      if (!o) return [];
+      var nodes = [];
+      var isInvalid = o.st === 'invalid';
+      var isSettled = o.st === 'settled';
+      var hasRecv = !!o.receivedAt;
+      nodes.push({ k: '下单时间', v: o.time || '--', cls: 'done' });
+      if (isInvalid) {
+        if (hasRecv) nodes.push({ k: '收货时间', v: o.receivedAt, cls: 'done' });
+        if (o.estSettleAt) nodes.push({ k: '预估结算时间', v: o.estSettleAt, cls: 'pending' });
+        if (o.settledAt) nodes.push({ k: '实际到账时间', v: o.settledAt, cls: 'done' });
+        nodes.push({ k: '失效时间', v: o.invalidAt || '--', cls: 'invalid' });
+      } else {
+        nodes.push({
+          k: '收货时间',
+          v: hasRecv ? o.receivedAt : '待确认收货',
+          cls: hasRecv ? 'done' : 'curr'
+        });
+        nodes.push({
+          k: '预估结算时间',
+          v: o.estSettleAt ? (isSettled ? o.estSettleAt : '预计 ' + o.estSettleAt) : '确认收货后更新',
+          cls: isSettled ? 'done' : (hasRecv ? 'curr' : 'pending')
+        });
+        nodes.push({
+          k: '实际到账时间',
+          v: o.settledAt ? o.settledAt : '待结算入账',
+          cls: isSettled ? 'settled-end' : 'pending'
+        });
+      }
+      return nodes;
+    }
   },
   onLoad(query) {
     if (query && query.source) this.source = query.source;
@@ -611,4 +670,119 @@ export default {
   color: #8A8185;
   margin-top: 8rpx;
 }
+
+.ord-timeline-box {
+  background-color: #FAF8F9;
+  border: 1rpx solid #F0E8EB;
+  border-radius: 24rpx;
+  padding: 22rpx 24rpx 18rpx;
+  margin-bottom: 22rpx;
+}
+
+.ord-tl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 24rpx;
+  font-weight: 800;
+  color: $text-1;
+  margin-bottom: 18rpx;
+}
+
+.ord-tl-sub {
+  font-size: 21rpx;
+  font-weight: 500;
+  color: #9A9194;
+}
+
+.ord-tl-item {
+  display: flex;
+  align-items: stretch;
+  padding-bottom: 22rpx;
+}
+
+.ord-tl-item.is-last {
+  padding-bottom: 0;
+}
+
+.ord-tl-axis {
+  width: 28rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-right: 18rpx;
+  flex-shrink: 0;
+  padding-top: 6rpx;
+}
+
+.ord-tl-dot {
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+  background-color: #D7CFD2;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.ord-tl-item.done .ord-tl-dot { background-color: $brand-primary; }
+.ord-tl-item.curr .ord-tl-dot {
+  width: 22rpx;
+  height: 22rpx;
+  background-color: #FFFFFF;
+  border: 5rpx solid #EA580C;
+}
+.ord-tl-item.settled-end .ord-tl-dot {
+  width: 22rpx;
+  height: 22rpx;
+  background-color: $brand-primary;
+}
+.ord-tl-item.invalid .ord-tl-dot {
+  width: 22rpx;
+  height: 22rpx;
+  background-color: #8A8185;
+}
+
+.ord-tl-line {
+  width: 3rpx;
+  flex: 1;
+  min-height: 26rpx;
+  background-color: #EAE2E5;
+  margin-top: 4rpx;
+  margin-bottom: -24rpx;
+}
+
+.ord-tl-item.done .ord-tl-line { background-color: #F1BCC7; }
+
+.ord-tl-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.ord-tl-k {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #8A8185;
+  margin-right: 16rpx;
+  white-space: nowrap;
+}
+
+.ord-tl-item.done .ord-tl-k,
+.ord-tl-item.settled-end .ord-tl-k { color: $text-1; }
+.ord-tl-item.curr .ord-tl-k { color: #C2410C; }
+.ord-tl-item.invalid .ord-tl-k { color: $text-3; }
+
+.ord-tl-v {
+  font-size: 23rpx;
+  color: #9A9194;
+  text-align: right;
+  font-weight: 500;
+}
+
+.ord-tl-item.done .ord-tl-v { color: #4E464A; font-weight: 600; }
+.ord-tl-item.curr .ord-tl-v { color: #EA580C; font-weight: 700; }
+.ord-tl-item.settled-end .ord-tl-v { color: $brand-primary; font-weight: 800; }
+.ord-tl-item.invalid .ord-tl-v { color: #6E6569; font-weight: 700; }
 </style>

@@ -146,7 +146,7 @@
 <header class="wb-header">
   <div class="wb-brand">
     <span class="wb-brand-title">抖音返利方案 · 在线评审工作台</span>
-    <span class="wb-badge">v2.3.8 纯抖音两层分佣</span>
+    <span class="wb-badge">v2.3.9 纯抖音两层分佣</span>
     <span class="wb-badge neutral">离线单页 · 演示数据</span>
   </div>
   <nav class="wb-nav" aria-label="评审模块切换">
@@ -167,7 +167,7 @@
       <div class="changelog-head">
         <div class="changelog-head-left">
           <h1>版本修订记录（变更说明）</h1>
-          <span class="ver-pill latest">当前最新 v2.3.8</span>
+          <span class="ver-pill latest">当前最新 v2.3.9</span>
         </div>
         <div class="changelog-quick">
           <button class="changelog-quick-btn" type="button" data-tab="prd">查看 PRD →</button>
@@ -179,7 +179,8 @@
       </div>
       <p class="changelog-sub">每次方案、高保真原型、管理后台或技术规格调整均按时间倒序置顶登记，研发与测试同学打开本页即可第一时间核对最新变更范围。</p>
       <div class="doc-table-wrap"><table><thead><tr><th>日期</th><th>版本</th><th>涉及端 / 模块</th><th>本版调整内容</th></tr></thead><tbody>
-        <tr><td class="nowrap-cell"><code>2026-12-30</code></td><td class="nowrap-cell"><span class="ver-pill latest">v2.3.8 最新</span></td><td class="scope-cell">uni-app 前端分包 / 交付下载</td><td><strong>新增「开箱即跑 uni-app（Vue 2 + HBuilderX）独立分包代码包」</strong>：按高保真 UI 1 完整生成 <code>pages-rebate/</code> 7 个 <code>.vue</code> 页面（Vue 2 Options API + SCSS + <code>rpx</code>、零第三方 UI 库、零内联 <code>&lt;svg&gt;</code>、动态胶囊安全区适配与二级页返回）、19 个 <code>/api/mp/*</code> 接口与 <code>USE_MOCK</code> 开关、单一 <code>request.js</code> 适配文件、总计约 540 KB 瘦身切图（含 71 KB 5:4 微信分享图）及 1 页 <code>INTEGRATION.md</code> 接入指南，并在高保真 UI 1 顶栏提供直链下载。</td></tr>
+        <tr><td class="nowrap-cell"><code>2026-12-31</code></td><td class="nowrap-cell"><span class="ver-pill latest">v2.3.9 最新</span></td><td class="scope-cell">高保真 UI 1 / uni-app 分包 / PRD</td><td><strong>「我的订单」详情抽屉新增完整订单时间线</strong>：在订单与结算明细抽屉中新增竖向「订单时间线（北京时间）」，完整支持展示 <strong>下单时间、收货时间、预估结算时间、实际到账时间、失效时间</strong>（有效单按已付款 / 已收货等待 / 已结算进度区分节点高亮，已失效单按实际发生节点衔接失效时间）；同步更新 <code>uni-app</code> 分包 <code>orders/index.vue</code>、<code>api/mock.js</code> 及下载 zip 包。</td></tr>
+        <tr><td class="nowrap-cell"><code>2026-12-30</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.8</span></td><td class="scope-cell">uni-app 前端分包 / 交付下载</td><td><strong>新增「开箱即跑 uni-app（Vue 2 + HBuilderX）独立分包代码包」</strong>：按高保真 UI 1 完整生成 <code>pages-rebate/</code> 7 个 <code>.vue</code> 页面（Vue 2 Options API + SCSS + <code>rpx</code>、零第三方 UI 库、零内联 <code>&lt;svg&gt;</code>、动态胶囊安全区适配与二级页返回）、19 个 <code>/api/mp/*</code> 接口与 <code>USE_MOCK</code> 开关、单一 <code>request.js</code> 适配文件、总计约 540 KB 瘦身切图（含 71 KB 5:4 微信分享图）及 1 页 <code>INTEGRATION.md</code> 接入指南，并在高保真 UI 1 顶栏提供直链下载。</td></tr>
         <tr><td class="nowrap-cell"><code>2026-12-30</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.7</span></td><td class="scope-cell">高保真 UI 1（嵌入版）</td><td><strong>首页顶部新增二级页返回按钮</strong>：因高保真 UI 1 定位为嵌入现有宿主小程序的二级页面，在首页顶栏最左侧新增微信小程序标准返回箭头（点击调用 <code>wx.navigateBack</code> 返回上一页），图标样式与各子页返回键完全一致。</td></tr>
         <tr><td class="nowrap-cell"><code>2026-12-29</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.6</span></td><td class="scope-cell">高保真 UI 2 / 评审工作台</td><td><strong>新增「高保真 UI 2（独立小程序版）」并与 UI 1 并排对比</strong>：100% 沿用既有品牌红 <code>#E23D59</code> / 黑曜石暗金 / 喵酱 IP 设计系统，重构为独立小程序「首页 + 我的」底部双 Tab 架构 -- 首页完整保留既有查询 UI 不变，仅移除顶部 4 入口；新增「我的」个人中心（品牌红弧形头图 + 重叠暗金资产卡 + 核心 4 宫格「我的订单 / 余额明细 / 提现记录 / 邀请好友」+ 常用功能「查询记录 / 订单认领 / 新手教程 / 联系客服」）；工作台顶栏拆为 <code>高保真 UI 1</code>（嵌入版）与 <code>高保真 UI 2</code>（独立版）两个并排 Tab。</td></tr>
         <tr><td class="nowrap-cell"><code>2026-12-24</code></td><td class="nowrap-cell"><span class="ver-pill">v2.3.5</span></td><td class="scope-cell">管理后台 / PRD</td><td><strong>统一后台「自身返利」文案口径</strong>：将后台订单明细列表（表头与拆解单元格）、用户详情抽屉「订单详情」Tab（表头、单元格与汇总标签）、订单详情抽屉（置顶摘要与 5 列金额卡）、结算控制弹窗及数据概况副标中实指自身返利的「返利 / 下单人返利」统一改写为 <strong>「自身 / 自身返利」</strong>，避免与总返利或好友返利混淆。</td></tr>
@@ -287,7 +288,7 @@
 <hr>
 <a id="orders"></a>
 <h3>3.6 我的订单列表与状态映射</h3>
-<ul><li>顶部提供搜索框（按订单号或未隐藏的商品名搜索）、来源筛选胶囊（<code>全部来源 / 我的订单 / 好友订单</code>）、右侧「隐私保护」开关以及 4 态 Tab（<code>全部 / 待结算 / 已到账 / 已失效</code>）。</li><li>列表默认按 <strong>下单时间倒序</strong> 展示，金额前缀统一为 <strong>实付款</strong>；好友下单产生的提成订单卡片<strong>不叠加多余的「好友订单」标签</strong>，底部标明 <code>下单好友 小*花</code>，返利胶囊简洁展示 <strong><code>返利 ¥X.XX</code></strong>。</li></ul>
+<ul><li>顶部提供搜索框（按订单号或未隐藏的商品名搜索）、来源筛选胶囊（<code>全部来源 / 我的订单 / 好友订单</code>）、右侧「隐私保护」开关以及 4 态 Tab（<code>全部 / 待结算 / 已到账 / 已失效</code>）。</li><li>列表默认按 <strong>下单时间倒序</strong> 展示，金额前缀统一为 <strong>实付款</strong>；好友下单产生的提成订单卡片<strong>不叠加多余的「好友订单」标签</strong>，底部标明 <code>下单好友 小*花</code>，返利胶囊简洁展示 <strong><code>返利 ¥X.XX</code></strong>。</li><li><strong>订单与结算明细抽屉（含完整时间线）</strong>：点击任意订单卡片右下角「详情 ›」打开详情抽屉，内嵌竖向「订单时间线（北京时间）」清晰展示 <strong>下单时间、收货时间、预估结算时间、实际到账时间</strong>（有效单按当前节点高亮进度；已失效单展示实际已发生的节点 + <strong>失效时间</strong>），下方展示订单归属、状态、实付款、本单返利及抵扣/结算说明。</li></ul>
 <div class="doc-table-wrap"><table><thead><tr><th>抖音联盟原始状态</th><th>小程序展示状态</th><th>展示与业务口径</th></tr></thead><tbody><tr><td class="nowrap-cell">已付款</td><td><strong>待结算</strong></td><td>展示预计返利；卡片底部提示「待确认收货 · 收货后进入结算」；此时已占用下单人等级累计单数名额。</td></tr><tr><td class="nowrap-cell">已收货</td><td><strong>待结算</strong></td><td>从确认收货时间起算结算等待天数；命中「0 天即收即结」档位则直接入账。</td></tr><tr><td class="nowrap-cell">已结算</td><td><strong>已到账</strong></td><td>返利已入账（即使 100% 用于抵扣待抵扣欠款，状态仍展示为「已到账」，并在底部与详情抽屉标明实际抵扣金额与净入账金额）。</td></tr><tr><td class="nowrap-cell">已失效</td><td><strong>已失效</strong></td><td>取消、退款、售后维权或联盟判违规失效，返利归零；不向用户端暴露内部风控/联盟回传术语。</td></tr></tbody></table></div>
 <hr>
 <a id="settlement"></a>
@@ -472,7 +473,7 @@
         <a class="frame-btn" href="./ui/index.html" target="_blank">独立全屏预览 ↗</a>
       </div>
     </div>
-    <iframe class="frame-box" id="ui-frame" src="./ui/index.html?v=20261230a" title="抖音返利微信小程序 高保真 UI 1（嵌入版）"></iframe>
+    <iframe class="frame-box" id="ui-frame" src="./ui/index.html?v=20261231a" title="抖音返利微信小程序 高保真 UI 1（嵌入版）"></iframe>
   </section>
 
   <section class="wb-panel" id="panel-ui2" hidden>
