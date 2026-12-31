@@ -12,14 +12,14 @@
         </view>
         <view class="hb-text-col">
           <view class="hb-title-row">
-            <text class="hb-wordmark">查券</text>
-            <text class="hb-wordmark is-brand">返利</text>
+            <text class="hb-wordmark">超级</text>
+            <text class="hb-wordmark is-brand">查券</text>
             <view class="live-pill">
               <view class="live-dot"></view>
               <text>LIVE</text>
             </view>
           </view>
-          <text class="hb-sub">复制直播口令 · 查隐藏券与返利</text>
+          <text class="hb-sub">复制商品口令/链接 · 查隐藏券省更多</text>
         </view>
       </view>
 
